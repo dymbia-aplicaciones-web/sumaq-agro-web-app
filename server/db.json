@@ -1183,8 +1183,8 @@
       "planId": 1,
       "status": "ACTIVE",
       "billingCycle": "MONTHLY",
-      "startDate": "2026-10-01",
-      "endDate": "2026-11-01",
+      "startDate": "2026-11-15",
+      "endDate": "2026-12-15",
       "autoRenew": true
     },
     {
@@ -1193,8 +1193,8 @@
       "planId": 2,
       "status": "ACTIVE",
       "billingCycle": "MONTHLY",
-      "startDate": "2026-10-01",
-      "endDate": "2026-11-01",
+      "startDate": "2026-11-15",
+      "endDate": "2026-12-15",
       "autoRenew": true
     },
     {
@@ -1235,6 +1235,24 @@
       "transactionToken": "demo-tx-1793459706235",
       "status": "COMPLETED",
       "paidAt": "2026-10-31T15:15:06.235Z"
+    },
+    {
+      "subscriptionId": 1,
+      "amount": 49,
+      "currency": "PEN",
+      "transactionToken": "demo-tx-876ae467-59c3-4963-9869-ab642c91d4cb",
+      "status": "COMPLETED",
+      "paidAt": "2026-11-15T07:10:47.005Z",
+      "id": 4
+    },
+    {
+      "subscriptionId": 2,
+      "amount": 189,
+      "currency": "PEN",
+      "transactionToken": "demo-tx-65f7768f-b2a3-4091-89a3-05147ab4e27a",
+      "status": "COMPLETED",
+      "paidAt": "2026-11-15T07:11:17.485Z",
+      "id": 5
     }
   ],
   "plot-advisor-assignments": [
