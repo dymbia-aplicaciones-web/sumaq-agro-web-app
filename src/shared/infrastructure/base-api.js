@@ -5,7 +5,7 @@ const platformApi = import.meta.env.VITE_SUMAQAGRO_PLATFORM_API_URL || '/api/v1'
 
 /**
  * Shared infrastructure base class that configures the HTTP client.
- * Points to the json-server Fake API until the SumaqAgro RESTful API is deployed.
+ * Uses the C# REST API through the configured base URL or the same-origin proxy.
  *
  * @class BaseApi
  */

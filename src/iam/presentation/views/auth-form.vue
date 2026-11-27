@@ -2,7 +2,6 @@
 import {computed, reactive, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
-import {developmentAccounts, mockAuthentication} from '../../infrastructure/mock/development-authentication.js';
 import AuthLayout from "../components/auth-layout.vue";
 import {canOpenWorkspace} from '../../infrastructure/workspace-access.js';
 import useIamStore from '../../application/iam.store.js';
@@ -13,18 +12,13 @@ const {t} = useI18n();
 const route = useRoute();
 const router = useRouter();
 const iam = useIamStore();
-function fillDevelopmentAccount(email) {
-    fields.email = email;
-    fields.password = 'SumaqAgroDemo2026!';
-}
-
 const fields = reactive({email: '', password: '', confirmation: '', firstName: '', lastName: '', role: null});
 const busy = ref(false);
 const completed = ref(false);
 const showPassword = ref(false);
 const error = ref('');
 const recovery = computed(() => ['forgot', 'reset'].includes(props.mode));
-const recoveryPreview = computed(() => mockAuthentication && recovery.value);
+const recoveryPreview = computed(() => false);
 const key = computed(() => recovery.value ? 'iam.recovery.' + props.mode : 'iam.' + props.mode);
 const token = computed(() => typeof route.query.token === 'string' ? route.query.token.trim() : '');
 const roles = computed(() => Object.values(UserRole).map(value => ({value, label: t('iam.roles.' + value)})));
@@ -45,7 +39,7 @@ function validate(mode) {
     if (mode === 'forgot') return '';
     if (!fields.password) return 'iam.validation.required';
     if (mode === 'signIn') return '';
-    if (fields.password.length < 8) return 'iam.validation.passwordLength';
+    if (fields.password.length < 8 || new TextEncoder().encode(fields.password).length > 72) return 'iam.validation.passwordLength';
     if (fields.password !== fields.confirmation) return 'iam.validation.passwordMismatch';
     if (mode === 'signUp') {
         if (!fields.firstName.trim() || !fields.lastName.trim() || !fields.role) return 'iam.validation.required';
@@ -164,15 +158,7 @@ async function submit() {
                        :to="{name: 'iam-reset-password', query: {token: 'preview'}}">{{ t('iam.recovery.previewReset') }}</router-link>
           <router-link v-if="mode === 'reset' && !completed" :to="{name: 'iam-forgot-password'}">{{ t('iam.recovery.requestNewLink') }}</router-link>
         </div>
-    <details v-if="mode === 'signIn' && developmentAccounts.length" class="demo-accounts">
-      <summary>{{ t('iam.demoAccounts.title') }}</summary>
-      <p>{{ t('iam.demoAccounts.description') }}</p>
-      <pv-button v-for="account in developmentAccounts" :key="account.id" type="button" outlined
-                 :disabled="busy" @click="fillDevelopmentAccount(account.email)">
-        <span><strong>{{ t('iam.roles.' + account.role) }}</strong><small>{{ account.email }}</small></span>
-      </pv-button>
-      <p>{{ t('iam.demoAccounts.hint') }}</p>
-    </details>
+
   </auth-layout>
 </template>
 

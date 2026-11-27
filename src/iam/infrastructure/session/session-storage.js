@@ -1,8 +1,6 @@
 import {AuthenticatedUser} from '../../domain/model/entities/authenticated-user.entity.js';
-import {mockAuthentication} from '../mock/development-authentication.js';
 
 const key = 'sumaq-agro.iam.session.v1';
-const demoDuration = 30 * 60 * 1000;
 
 function tokenExpiration(token) {
     if (typeof token !== 'string') throw new Error('Missing session token');
@@ -20,7 +18,7 @@ export function clearSession() {
 }
 
 export function saveSession(user) {
-    const expiresAt = mockAuthentication ? Date.now() + demoDuration : tokenExpiration(user.token);
+    const expiresAt = tokenExpiration(user.token);
     if (expiresAt <= Date.now()) throw new Error('The session has expired');
     try {
         sessionStorage.setItem(key, JSON.stringify({ user, expiresAt }));
@@ -33,8 +31,7 @@ export function restoreSession() {
         const raw = sessionStorage.getItem(key);
         if (!raw) return null;
         const { user, expiresAt } = JSON.parse(raw);
-        const validToken = mockAuthentication ? user?.token?.startsWith('mock-session-')
-            : tokenExpiration(user?.token) === expiresAt;
+        const validToken = tokenExpiration(user?.token) === expiresAt;
         if (!validToken || !Number.isSafeInteger(expiresAt) || expiresAt <= Date.now())
             throw new Error('Invalid or expired session');
         return { user: new AuthenticatedUser(user), expiresAt };
