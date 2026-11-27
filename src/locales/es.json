@@ -1282,7 +1282,9 @@
       "REGISTRATION_CONFLICT": "No se pudo crear la cuenta con esos datos.",
       "ACCESS_DENIED": "No tienes permiso para realizar esta operación.",
       "CONNECTION_ERROR": "No pudimos conectarnos. Revisa tu conexión e inténtalo nuevamente.",
-      "UNEXPECTED_ERROR": "Ocurrió un error. Inténtalo nuevamente."
+      "UNEXPECTED_ERROR": "Ocurrió un error. Inténtalo nuevamente.",
+      "SERVICE_UNAVAILABLE": "No se pudo conectar con el servicio de cuentas. Verifica que el backend esté iniciado e inténtalo nuevamente.",
+      "REQUEST_REJECTED": "El servicio rechazó los datos de registro. Revisa los campos e inténtalo nuevamente."
     }
   },
   "subscriptions": {

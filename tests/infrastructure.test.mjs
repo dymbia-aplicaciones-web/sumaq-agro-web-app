@@ -303,3 +303,10 @@ test('IAM interceptor protects C# requests without leaking JWT to public or exte
  await assert.rejects(api.http.get('/protected-expired'));assert.equal(invalidated,1);
  configureIamInterceptor(()=>null,()=>{});
 });
+
+test('Registration distinguishes unavailable gateways, validation and duplicate accounts', async () => {
+ const {authenticationErrorKey}=await load('iam/application/authentication-error.js');
+ for(const status of [502,503,504])assert.equal(authenticationErrorKey({response:{status}},'signUp'),'iam.errors.SERVICE_UNAVAILABLE');
+ assert.equal(authenticationErrorKey({response:{status:409}},'signUp'),'iam.errors.REGISTRATION_CONFLICT');
+ assert.equal(authenticationErrorKey({response:{status:400}},'signUp'),'iam.errors.REQUEST_REJECTED');
+});
