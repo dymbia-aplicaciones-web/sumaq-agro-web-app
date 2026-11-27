@@ -1,4 +1,8 @@
 <script setup>
+import {ref} from 'vue';
+import {SubscriptionsApi} from '../../infrastructure/subscriptions-api.js';
+import {paymentCheckoutAvailable, demoPaymentsAvailable, validatedCheckoutUrl} from '../../infrastructure/payment-checkout.js';
+import {apiError} from '../../../shared/infrastructure/api-error.js';
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
 import useIamStore from "../../../iam/application/iam.store.js";
@@ -14,6 +18,11 @@ const { t } = useI18n();
 const router = useRouter();
 const store = useSubscriptionsStore();
 const iam = useIamStore();
+
+const redirecting = ref(false); const checkoutError = ref('');
+async function pay(){if(redirecting.value||!store.selectedPlan||!paymentCheckoutAvailable)return;
+redirecting.value=true;checkoutError.value='';try{const checkout=await new SubscriptionsApi().startPaymentCheckout({planCode:store.selectedPlan.code,billingCycle:store.billingCycle});window.location.assign(validatedCheckoutUrl(checkout.checkoutUrl));}
+catch(e){checkoutError.value=apiError(e,t('integration.saveError')).message;redirecting.value=false;}}
 
 const breadcrumbs = [
   { label: 'subscriptions.catalog.title', link: '/subscriptions/plans' },
@@ -60,6 +69,8 @@ const onReturnToCatalog = () => {
 
     <page-header :breadcrumbs="breadcrumbs" :title="t('subscriptions.checkout.title')" :subtitle="t('subscriptions.checkout.subtitle')"/>
 
+    <pv-message v-if="checkoutError" severity="error">{{checkoutError}}</pv-message>
+    <pv-message v-if="!paymentCheckoutAvailable && !demoPaymentsAvailable" severity="info">{{t('integration.paymentPending')}}</pv-message>
     <message-card v-if="store.error" icon="pi pi-times-circle" :message="t(store.error)" alert/>
 
     <message-card v-if="store.paymentResult"
@@ -109,7 +120,7 @@ const onReturnToCatalog = () => {
 
         <pv-card class="sa-card">
           <template #content>
-            <p class="demo-notice">
+            <p v-if="demoPaymentsAvailable" class="demo-notice">
               <i class="pi pi-info-circle" aria-hidden="true"/>
               {{ t('subscriptions.checkout.demo-notice') }}
             </p>
@@ -118,7 +129,8 @@ const onReturnToCatalog = () => {
 
         <div class="payment-actions">
           <pv-button outlined :label="t('subscriptions.checkout.back')" :disabled="store.processing" @click="onReturnToCatalog"/>
-          <div v-if="store.paymentResult !== PaymentStatus.COMPLETED" class="demo-payment-actions">
+          <pv-button v-if="paymentCheckoutAvailable" icon="pi pi-lock" :label="t('integration.pay')" :loading="redirecting" :disabled="store.processing" @click="pay"/>
+           <div v-if="demoPaymentsAvailable && store.paymentResult !== PaymentStatus.COMPLETED" class="demo-payment-actions">
             <pv-button outlined :label="t('subscriptions.checkout.simulate-rejection')" :disabled="store.processing || !store.checkoutAmount"
                        @click="onPay(PaymentStatus.REJECTED)"/>
             <pv-button icon="pi pi-lock" :label="t('subscriptions.checkout.simulate-payment')" :disabled="store.processing || !store.checkoutAmount"

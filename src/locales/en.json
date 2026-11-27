@@ -1429,6 +1429,10 @@
     "importObservations": "Import satellite observations",
     "invalidDates": "Start date must not follow end date.",
     "confirmApplication": "Confirm application",
-    "applied": "Applied"
+    "applied": "Applied",
+    "paymentPending": "Online payment is not available yet. Please try again when the payment service is enabled.",
+    "pay": "Continue to Mercado Pago",
+    "paymentResult": "Payment result",
+    "invalidPayment": "The payment reference is invalid."
   }
 }

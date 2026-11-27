@@ -24,6 +24,7 @@ const subscriptionsRoutes = [
         component: subscriptionsShell,
         children: [
             { path: 'plans', name: 'subscriptions-plans', component: plansCatalog, meta: { title: 'routes.subscriptions-plans' } },
+            { path: 'payment-result', name: 'subscriptions-payment-result', component: () => import('./views/payment-result.vue'), meta: {title: 'integration.paymentResult'} },
             { path: 'checkout', name: 'subscriptions-checkout', component: checkout, meta: { title: 'routes.subscriptions-checkout' } }
         ]
     }
