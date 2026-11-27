@@ -1,3 +1,4 @@
+import {Cooperative} from '../domain/model/entities/cooperative.entity.js';
 import {PlotAdvisorAssignmentsApi} from '../infrastructure/plot-advisor-assignments.api.js';
 import {FieldManagementApi} from '../../field-management/infrastructure/field-management-api.js';
 import {HarvestCertificationApi} from '../../harvest-certification/infrastructure/harvest-certification-api.js';
@@ -13,7 +14,7 @@ import useIamStore from "../../iam/application/iam.store.js";
  * @module useProfilesStore
  */
 import {defineStore} from "pinia";
-import {computed, ref} from "vue";
+import {computed, ref, watch} from "vue";
 import {ProfilesApi} from "../infrastructure/profiles-api.js";
 import {UpdateFarmerAccountCommand} from "../domain/model/commands/update-farmer-account.command.js";
 import {FarmerProfile} from "../domain/model/entities/farmer-profile.entity.js";
@@ -30,6 +31,7 @@ const harvestApi = new HarvestCertificationApi();
  * @returns {Object} Store state and actions.
  */
 const useProfilesStore = defineStore('profiles', () => {
+    let scopeRevision = 0;
     /** @type {import('vue').Ref<FarmerProfile|null>} */
     const profile = ref(null);
     /** @type {import('vue').Ref<import('../domain/model/entities/cooperative.entity.js').Cooperative|null>} */
@@ -60,12 +62,13 @@ const useProfilesStore = defineStore('profiles', () => {
      * @param {number} userId - Farmer.
      */
     function loadFarmerProfile(userId) {
+        const request = scopeRevision;
         contactSaved.value = false;
         profile.value = null;
         loading.value = true;
         error.value = null;
         profilesApi.getFarmerProfile(userId)
-            .then(loaded => { loaded.email = iam.currentUser?.id === userId ? iam.currentUser.email : loaded.email; profile.value = loaded; })
+            .then(loaded => { if (request !== scopeRevision) return; loaded.email = iam.currentUser?.id === userId ? iam.currentUser.email : loaded.email; profile.value = loaded; })
             .catch(cause => error.value = cause.message)
             .finally(() => loading.value = false);
     }
@@ -110,6 +113,7 @@ const useProfilesStore = defineStore('profiles', () => {
         error.value = null;
         profilesApi.updateFarmerProfile(updated)
             .then(saved => {
+                if (iam.currentUserId !== current.userId) return;
                 saved.email = current.email;
                 profile.value = saved;
                 contactSaved.value = true;
@@ -137,7 +141,9 @@ const useProfilesStore = defineStore('profiles', () => {
             const activeMembers = directory.filter(member => member.active);
             const accountIds = [...new Set(activeMembers.map(member => member.userId).filter(Boolean))];
             const plots = (await Promise.all(accountIds.map(id => fieldsApi.getPlotsByOwner(id)))).flat();
+            const assignments = await profilesApi.getAssignmentsByCooperative(organization.id);
             if (iam.currentUser === director) dashboard.value = {
+                assignedAdvisors: new Set(assignments.filter(item => item.active).map(item => item.agronomistUserId)).size,
                 cooperativeName: organization.legalName,
                 activeMembers: activeMembers.length,
                 monitoredHectares: plots.reduce((total, plot) => total + plot.areaHectares, 0)
@@ -154,10 +160,12 @@ const useProfilesStore = defineStore('profiles', () => {
      * @param {number} directorUserId - Director.
      */
     function loadInstitutionalDashboard(directorUserId) {
+        const request = scopeRevision;
         loading.value = true;
         error.value = null;
         profilesApi.getCooperativeByDirector(directorUserId)
             .then(found => {
+                if (request !== scopeRevision) return {loadedMembers: [], advisors: []};
                 cooperative.value = found;
                 if (!found) return { loadedMembers: [], advisors: [] };
                 return profilesApi.getCooperativeMembers(found.id)
@@ -165,6 +173,7 @@ const useProfilesStore = defineStore('profiles', () => {
                         .then(advisors => ({ loadedMembers, advisors })));
             })
             .then(({ loadedMembers, advisors }) => {
+                if (request !== scopeRevision) return;
                 members.value = loadedMembers;
                 technicalAdvisors.value = advisors;
             })
@@ -191,19 +200,16 @@ const useProfilesStore = defineStore('profiles', () => {
      */
     function saveCooperative(command) {
         const current = cooperative.value;
-        if (!current) return;
-        try {
-            current.updateInstitutionalData(command);
-        } catch (cause) {
-            error.value = cause instanceof Error ? cause.message : 'Invalid institutional data.';
-            return;
-        }
-        saving.value = true;
-        error.value = null;
-        profilesApi.updateCooperative(current)
-            .then(saved => cooperative.value = saved)
-            .catch(cause => error.value = cause.message)
-            .finally(() => saving.value = false);
+        if (!current || saving.value) return;
+        const request = scopeRevision;
+        const updated = new Cooperative({...current});
+        try { updated.updateInstitutionalData(command); }
+        catch (cause) { error.value = cause.message; return; }
+        saving.value = true; error.value = null;
+        profilesApi.updateCooperative(updated)
+            .then(saved => { if(request === scopeRevision) cooperative.value = saved; })
+            .catch(cause => { if(request === scopeRevision) error.value = cause.message; })
+            .finally(() => { if(request === scopeRevision) saving.value = false; });
     }
 
     /**
@@ -261,6 +267,12 @@ const useProfilesStore = defineStore('profiles', () => {
     }
 
     const iam = useIamStore();
+    watch(() => iam.currentUser, () => {
+        scopeRevision++;
+        profile.value = null; cooperative.value = null; dashboard.value = null;
+        members.value = []; technicalAdvisors.value = []; error.value = null;
+        loading.value = false; saving.value = false; contactSaved.value = false;
+    }, {flush: 'sync'});
 
     async function registerCooperative(details) {
         const director = iam.currentUser;
@@ -287,6 +299,16 @@ const useProfilesStore = defineStore('profiles', () => {
         const organization = await profilesApi.getCooperativeByDirector(directorId);
         if (!organization) return null;
         const directory = await profilesApi.getCooperativeMembers(organization.id);
+        await Promise.all(directory.filter(member => member.userId).map(async member => {
+            const plots = await fieldsApi.getPlotsByOwner(member.userId);
+            member.plots = await Promise.all(plots.map(async plot => {
+                const campaigns = await fieldsApi.getCampaignsByPlot(plot.id);
+                const campaign = campaigns.find(item => item.isActive());
+                return {id: plot.id, name: plot.name, region: plot.region,
+                    coordinates: plot.boundary[0] ? `${plot.boundary[0].latitude}, ${plot.boundary[0].longitude}` : '',
+                    campaignId: campaign?.id, cropType: campaign?.cropType, variety: campaign?.seedVariety};
+            }));
+        }));
         return { organization, directory };
     }
 
@@ -364,9 +386,9 @@ const useProfilesStore = defineStore('profiles', () => {
     async function supervisePlot(organization, memberId, plotId, advisorUserId) {
         const { member, checkSession } = await readMember(organization, memberId);
         const denied = () => new Error('profiles.advisory.errors.denied');
-        if (!member.userId || !member.plots.some(plot => plot.id === plotId)) throw denied();
+        if (!member.userId || !(await fieldsApi.getPlotsByOwner(member.userId)).some(plot => plot.id === plotId)) throw denied();
         const previous = await assignmentsApi.getByPlot(plotId);
-        if (previous && previous.producerUserId !== member.userId) throw denied();
+        if (previous && previous.cooperativeId !== organization.id) throw denied();
         const releasing = advisorUserId == null;
         if (releasing && previous?.status !== 'ACTIVE') return;
         if (!releasing) {
@@ -379,7 +401,7 @@ const useProfilesStore = defineStore('profiles', () => {
         const history = [...(previous?.history ?? [])];
         if (closing) history.push({ advisorUserId: previous.advisorUserId, assignedAt: previous.assignedAt, endedAt: now });
         return assignmentsApi.save({
-            id: previous?.id ?? plotId, plotId, producerUserId: member.userId,
+            id: previous?.id ?? plotId, cooperativeId: organization.id, plotId, producerUserId: member.userId,
             advisorUserId: releasing ? previous.advisorUserId : advisorUserId,
             status: releasing ? 'INACTIVE' : 'ACTIVE',
             assignedAt: releasing || (previous?.status === 'ACTIVE' && !closing) ? previous.assignedAt : now,
