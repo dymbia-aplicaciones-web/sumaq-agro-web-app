@@ -1282,7 +1282,9 @@
       "REGISTRATION_CONFLICT": "The account could not be created with those details.",
       "ACCESS_DENIED": "You do not have permission to perform this action.",
       "CONNECTION_ERROR": "We could not connect. Check your connection and try again.",
-      "UNEXPECTED_ERROR": "Something went wrong. Please try again."
+      "UNEXPECTED_ERROR": "Something went wrong. Please try again.",
+      "SERVICE_UNAVAILABLE": "Unable to connect to the account service. Check that the backend is running and try again.",
+      "REQUEST_REJECTED": "The service rejected the registration data. Review the fields and try again."
     }
   },
   "subscriptions": {

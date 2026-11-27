@@ -448,3 +448,9 @@ test('Certificate lookup and confirmed revocation update the visible server stat
  await page.goto('/harvest-certification/certificates');await page.locator('#certificate-lookup').fill('CERT-8');await page.locator('.batch-lookup button[type=submit]').click();await expect(page.getByText('ACTIVE · PREMIUM_GOLD',{exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Revocar certificado',exact:true})).toBeDisabled();await page.getByText('Confirmo la revocación del certificado.',{exact:false}).click();await page.getByRole('button',{name:'Revocar certificado',exact:true}).click();await expect(page.getByText('REVOKED · PREMIUM_GOLD',{exact:true})).toBeVisible();
 });
+
+test('Registration gateway failures explain backend connectivity instead of a generic error',async({page})=>{
+ await page.route('**/api/v1/users',route=>route.fulfill({status:502,body:''}));
+ await page.goto('/sign-up');await page.locator('#iam-role').click();await page.getByRole('option').first().click();await page.locator('#iam-first-name').fill('New');await page.locator('#iam-last-name').fill('Farmer');await page.locator('#iam-email').fill('new@example.com');await page.locator('#iam-password').fill('LocalTest123!');await page.locator('#iam-confirmation').fill('LocalTest123!');await page.locator('button[type=submit]').click();
+ await expect(page.getByText('No se pudo conectar con el servicio de cuentas.',{exact:false})).toBeVisible();
+});

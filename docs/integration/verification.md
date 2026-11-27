@@ -31,7 +31,7 @@ npm run test:browser
 npm run dev -- --host 127.0.0.1
 ```
 
-The dev URL is http://127.0.0.1:5173. `/api` proxies to http://127.0.0.1:5192. Existing Firebase publishes dist; Docker Nginx uses BACKEND_URL. No deployment was performed.
+The dev URL is http://127.0.0.1:5173. `/api` now proxies by default to the Docker gateway at http://127.0.0.1:8080. For a standalone C# process, set SUMAQAGRO_API_PROXY_TARGET=http://127.0.0.1:5192 before starting Vite. Existing Firebase publishes dist; Docker Nginx uses BACKEND_URL. No deployment was performed.
 
 ## Git
 
@@ -49,3 +49,15 @@ git push origin develop
 ```
 
 To publish an individual feature, replace its exact name in `git push -u origin feature/<name>`; inspect `git branch` first. Retain feature branches for review. No history rewrite or release was performed.
+
+## Real local registration follow-up
+
+The initial registration failure was a 502 from Vite: Docker exposed the API through port 8080 while the dev proxy still targeted the unavailable standalone port 5192. The proxy target is now configurable and defaults to the Docker gateway.
+
+After Docker became available, real local checks (no HTTP fixtures) confirmed:
+
+- POST /users: 201, followed by POST /tokens: 200 and GET /profiles?userId=...: 200 with the created profile.
+- Browser registration form: real 201; browser sign-in: real 200; navigation to plan selection for a new account without an active subscription.
+- Two fictitious QA accounts were created in local Docker MySQL for these checks. Passwords and JWTs were not logged or committed.
+
+This verifies registration/session/profile persistence locally; it does not establish that every other workflow has passed end to end.

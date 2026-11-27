@@ -1,4 +1,5 @@
 <script setup>
+import {authenticationErrorKey} from '../../application/authentication-error.js';
 import {computed, reactive, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
@@ -48,20 +49,6 @@ function validate(mode) {
     return '';
 }
 
-function errorKey(cause, mode) {
-    const status = cause.response?.status;
-    if (recovery.value) {
-        if (status === 429) return 'iam.recovery.errors.RATE_LIMITED';
-        if (mode === 'reset' && [400, 404, 410].includes(status)) return 'iam.recovery.errors.INVALID_LINK';
-        if (status === 400 || status === 422) return 'iam.recovery.errors.REQUEST_REJECTED';
-        return 'iam.recovery.errors.' + (cause.request && !status ? 'CONNECTION_ERROR' : 'UNEXPECTED_ERROR');
-    }
-    if (mode === 'signIn' && [400, 401].includes(status)) return 'iam.errors.INVALID_CREDENTIALS';
-    if (mode === 'signUp' && status === 409) return 'iam.errors.REGISTRATION_CONFLICT';
-    if (status === 403) return 'iam.errors.ACCESS_DENIED';
-    return 'iam.errors.' + (cause.request && !status ? 'CONNECTION_ERROR' : 'UNEXPECTED_ERROR');
-}
-
 async function submit() {
     const mode = props.mode;
     if (busy.value || completed.value || (mode === 'reset' && !token.value)) return;
@@ -89,7 +76,7 @@ async function submit() {
         }
         if (request === revision) completed.value = true;
     } catch (cause) {
-        if (request === revision) error.value = errorKey(cause, mode);
+        if (request === revision) error.value = authenticationErrorKey(cause, mode);
     } finally {
         if (request === revision) busy.value = false;
     }
