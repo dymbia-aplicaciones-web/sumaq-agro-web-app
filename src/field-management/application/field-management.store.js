@@ -550,26 +550,8 @@ const useFieldManagementStore = defineStore('field-management', () => {
     // ---------- Helpers ----------
 
     /**
-     * Deletes a plot with its campaigns and cost ledgers, one request at a time.
-     * The RESTful API deletes them in cascade; the fake API does not, so the
-     * store does it to avoid orphan campaigns. json-server rewrites its file on
-     * every change, so the requests go one after the other.
-     * @param {number} plotId - Plot to delete.
-     * @returns {Promise<void>}
-     */
-    function deletePlotWithCampaigns(plotId) {
-        return fieldManagementApi.getCampaignsByPlot(plotId)
-            .then(plotCampaigns => plotCampaigns.reduce((chain, campaign) => chain
-                .then(() => fieldManagementApi.getLedgerByCampaign(campaign.id))
-                .then(found => found ? fieldManagementApi.deleteLedger(found.id) : undefined)
-                .then(() => fieldManagementApi.deleteCampaign(campaign.id)), Promise.resolve()))
-            .then(() => fieldManagementApi.deletePlot(plotId));
-    }
-
-    /**
      * Starts a campaign, applies its setup commands and opens its ledger (policy P8).
-     * With the RESTful API the backend opens the ledger when it receives
-     * `CropCampaignStarted`; with the fake API the store creates it.
+     * The C# API persists the campaign and its ledger through separate requests.
      * @param {number} plotId - Plot of the campaign.
      * @param {CropCampaignSetup} setup - Commands of the campaign.
      * @returns {Promise<{campaign: CropCampaign, ledger: CampaignLedger}>} Created campaign and ledger.
