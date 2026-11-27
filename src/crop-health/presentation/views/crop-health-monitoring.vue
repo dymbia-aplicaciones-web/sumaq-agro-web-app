@@ -1,4 +1,5 @@
 <script setup>
+import {CropHealthApi, satelliteImageryAvailable} from '../../infrastructure/crop-health-api.js';
 import SatelliteImport from "../components/satellite-import.vue";
 import L from "leaflet";
 import {nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
@@ -30,6 +31,23 @@ const baseOptions = [
 const baseLayers = createBaseLayers();
 let map;
 let sectorLayer;
+let rasterLayer;
+let rasterRevision=0;
+const rasterError=ref('');
+async function drawRaster(){
+ const request=++rasterRevision;rasterError.value='';if(rasterLayer){rasterLayer.remove();rasterLayer=null;}
+ const plot=store.selectedPlot;const observation=store.latestObservation;
+ if(!map||!plot||!observation||!satelliteImageryAvailable)return;
+ const api=new CropHealthApi();
+ try{const metadata=await api.getSatelliteImagery(plot.id,observation.id);if(request!==rasterRevision)return;
+ const index=selectedLayer.value.toUpperCase();if(!metadata.availableIndices?.includes(index))return;
+ const urls=new Set();const layer=L.gridLayer({opacity:0.8});
+ layer.createTile=(coords,done)=>{const tile=document.createElement('img');tile.alt=index;
+ api.getSatelliteTile(plot.id,observation.id,index,coords.z,coords.x,coords.y).then(blob=>{if(request!==rasterRevision)return;const url=URL.createObjectURL(blob);urls.add(url);tile.onload=()=>done(null,tile);tile.onerror=()=>done(new Error('Satellite tile failed'),tile);tile.src=url;}).catch(e=>{if(request===rasterRevision){rasterError.value=t('integration.imageryError');done(e,tile);}});return tile;};
+ layer.on('remove',()=>{for(const url of urls)URL.revokeObjectURL(url);urls.clear();});rasterLayer=layer.addTo(map);
+ }catch{if(request===rasterRevision)rasterError.value=t('integration.imageryError');}
+}
+
 
 /** Draws the polygon of the selected plot with the color of the active layer. */
 const drawSector = () => {
@@ -54,7 +72,8 @@ onMounted(() => {
   nextTick(drawSector);
 });
 
-onBeforeUnmount(() => map?.remove());
+onBeforeUnmount(() => {rasterRevision++;map?.remove();});
+watch([()=>store.latestObservation,selectedLayer],()=>void drawRaster());
 
 watch(() => store.selectedPlot, plot => {
   if (plot) store.loadObservations(plot.id);
@@ -97,6 +116,8 @@ const downloadImage = async () => {
                      @plot-selected="store.selectPlot"/>
     </page-header>
 
+    <pv-message v-if="!satelliteImageryAvailable" severity="info">{{t('integration.imageryPending')}}</pv-message>
+    <pv-message v-if="rasterError" severity="warn">{{rasterError}}</pv-message>
     <satellite-import v-if="store.selectedPlot?.hasPolygon()" :plot-id="store.selectedPlot.id" @imported="store.loadObservations(store.selectedPlot.id)"/>
     <message-card v-if="store.observationsError" icon="pi pi-times-circle" :message="t(store.observationsError)" alert/>
     <template v-else-if="!store.observationsLoading">

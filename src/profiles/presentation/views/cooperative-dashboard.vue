@@ -24,13 +24,15 @@ onMounted(() => {
 
     <pv-card v-if="store.dashboard" class="sa-card">
       <template #title>
-        {{ t('profiles.cooperative.dashboard.title', { cooperative: store.dashboard.cooperativeName }) }}
+        <h1>{{ t('profiles.cooperative.dashboard.title', { cooperative: store.dashboard.cooperativeName }) }}</h1>
       </template>
       <template #content>
         <p>{{ t('profiles.cooperative.dashboard.subtitle', {
           members: store.dashboard.activeMembers,
-          hectares: formatNumber(store.dashboard.monitoredHectares, locale, 0, 2)
+          hectares: formatNumber(store.dashboard.monitoredHectares, locale, 2, 0)
         }) }}</p>
+        <p>{{t('integration.assignedAdvisors')}}: <strong>{{store.dashboard.assignedAdvisors}}</strong></p>
+        <pv-button outlined :label="t('option.cooperative-settings')" @click="router.push('/profiles/cooperative/settings')"/>
         <pv-button icon="pi pi-users" :label="t('profiles.cooperative.dashboard.view-members')"
                    @click="router.push('/profiles/cooperative/members')"/>
       </template>

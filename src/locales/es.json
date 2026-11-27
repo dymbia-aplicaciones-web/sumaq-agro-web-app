@@ -1273,7 +1273,7 @@
     "validation": {
       "required": "Este campo es obligatorio.",
       "email": "Ingresa un correo electrónico válido.",
-      "passwordLength": "La contraseña debe tener al menos 8 caracteres.",
+      "passwordLength": "La contraseña debe tener entre 8 y 72 bytes UTF-8.",
       "nameLength": "Utiliza como máximo 100 caracteres.",
       "passwordMismatch": "Las contraseñas no coinciden."
     },
@@ -1477,6 +1477,17 @@
       "fermentDefect": "Defecto de fermentación",
       "certificateNumber": "Número de certificado"
     },
-    "plotDeletionPending": "La eliminación de parcelas todavía no está disponible. Se conservaron las parcelas y campañas existentes."
+    "plotDeletionPending": "La eliminación de parcelas todavía no está disponible. Se conservaron las parcelas y campañas existentes.",
+    "caseUnavailable": "El caso no está disponible en tu espacio de trabajo.",
+    "noVisits": "No hay visitas registradas.",
+    "confirmTreatment": "Confirma solo después de aplicar el tratamiento indicado.",
+    "memberAccountsPending": "La búsqueda y vinculación de cuentas todavía no está disponible.",
+    "memberEditPending": "La edición de socios todavía no está disponible.",
+    "imageryPending": "El mapa muestra el lindero de la parcela. Las imágenes satelitales procesadas todavía no están disponibles en esta versión.",
+    "imageryError": "No se pudieron cargar las imágenes satelitales.",
+    "forecasts": "Pronósticos registrados",
+    "noForecasts": "No hay pronósticos registrados para esta región.",
+    "invitationAcceptancePending": "Puedes registrar una cuenta, pero la aceptación de esta invitación todavía no está disponible en esta versión.",
+    "assignedAdvisors": "Agrónomos asignados"
   }
 }

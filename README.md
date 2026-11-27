@@ -80,3 +80,7 @@ npm run build
 See `LICENSE.md`.
 
 
+
+## Frontend integration review
+
+See [coverage, C# contracts and verification notes](docs/integration/README.md).

@@ -1,5 +1,5 @@
 <script setup>
-import {computed} from "vue";
+import {computed, ref, onMounted, onBeforeUnmount} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute, useRouter} from "vue-router";
 import LanguageSwitcher from "./language-switcher.vue";
@@ -7,6 +7,11 @@ import {activeNavigationLink, navigationFor} from "./navigation-config.js";
 import useIamStore from "../../../iam/application/iam.store.js";
 import useLayoutStore from "../../application/layout.store.js";
 import logo from "../../../assets/logo-sumaqagro.png";
+
+const online = ref(navigator.onLine);
+const updateConnection = () => online.value = navigator.onLine;
+onMounted(() => { window.addEventListener('online', updateConnection); window.addEventListener('offline', updateConnection); });
+onBeforeUnmount(() => { window.removeEventListener('online', updateConnection); window.removeEventListener('offline', updateConnection); });
 
 const { t } = useI18n();
 const router = useRouter();
@@ -47,7 +52,7 @@ const activeLink = computed(() => iamStore.currentRole ? activeNavigationLink(ia
       <pv-divider v-if="index < sections.length - 1" class="my-1"/>
     </template>
 
-    <div class="offline-reference">
+    <div v-if="!online" class="offline-reference">
       <i class="pi pi-wifi" aria-hidden="true"/>
       <span>{{ t('layout.offline-mode') }}</span>
     </div>

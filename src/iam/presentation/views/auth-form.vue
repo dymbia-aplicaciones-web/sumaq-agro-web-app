@@ -98,6 +98,7 @@ async function submit() {
 
 <template>
   <auth-layout :compact="mode === 'signUp'">
+    <pv-message v-if="mode === 'signUp' && route.query.invitationToken" severity="info">{{t('integration.invitationAcceptancePending')}}</pv-message>
     <header class="auth-heading">
       <div v-if="!recovery" class="eyebrow">{{ t(key + '.eyebrow') }}</div>
       <h1>{{ t(key + '.title') }}</h1>

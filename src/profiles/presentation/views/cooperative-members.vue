@@ -1,5 +1,6 @@
 <script setup>
 import {certificateVerificationRoute} from "../../../harvest-certification/presentation/utils/certificate-verification.js";
+import {ProfilesApi} from "../../infrastructure/profiles-api.js";
 import {computed, reactive, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
@@ -20,7 +21,13 @@ const status = ref('loading');
 const filter = ref('all');
 const query = ref(history.state?.memberSearch ?? '');
 const open = ref(false);
-const demoFarmers = []; // Account lookup is pending in the C# API; never use demo identities.
+const candidateEmail = ref(''); const candidate = ref(null); const candidateError = ref(''); const candidateBusy=ref(false);
+const memberAccountsAvailable = import.meta.env.VITE_MEMBER_ACCOUNTS_ENABLED === 'true';
+async function findCandidate(){if(candidateBusy.value||!result.value||!candidateEmail.value.trim())return;candidateBusy.value=true;candidate.value=null;candidateError.value='';
+try{candidate.value=await new ProfilesApi().findMemberCandidate(result.value.organization.id,candidateEmail.value);}catch{candidateError.value=t('integration.pending');}finally{candidateBusy.value=false;}}
+async function linkCandidate(){if(!selected.value||!result.value||candidateBusy.value)return;candidateBusy.value=true;candidateError.value='';
+try{await new ProfilesApi().linkMemberByEmail(result.value.organization.id,selected.value.id,candidateEmail.value);await load();}catch{candidateError.value=t('integration.pending');}finally{candidateBusy.value=false;}}
+
 const account = ref(null);
 const plotOptions = ref(null);
 const supervision = ref(null);
@@ -210,7 +217,7 @@ async function save() {
           <label for="member-phone">{{ t(key + '.phone') }}</label>
           <pv-icon-field>
             <pv-input-icon class="pi pi-phone"/>
-            <pv-input-text id="member-phone" v-model="form.phone" type="tel" maxlength="20" required fluid/>
+            <pv-input-text id="member-phone" v-model="form.phone" type="tel" maxlength="20" disabled fluid/>
           </pv-icon-field>
           <small v-if="submitted && !validPhone">{{ t(key + '.error-phone') }}</small>
         </div>
@@ -239,13 +246,14 @@ async function save() {
             <dt>{{ t(key + '.phone') }}</dt><dd>{{ selected.phone || '—' }}</dd>
             <dt>{{ t(key + '.community') }}</dt><dd>{{ selected.community || '—' }}</dd>
           </dl>
-          <pv-button outlined icon="pi pi-pencil" :label="t(key + '.edit')" @click="start(selected)"/>
-          <div v-if="selected.active && !selected.userId && demoFarmers.length" class="flex flex-wrap gap-2 mt-3">
-            <pv-select v-model="account" :options="demoFarmers" option-label="displayName" option-value="id"
-                       :placeholder="t(key + '.demo-account')" :aria-label="t(key + '.demo-account')"/>
-            <pv-button :disabled="!account || detailsBusy" :label="t(key + '.link-account')"
-                       @click="runDetail((member, organization) => store.linkMemberAccount(organization, member.id, account), key + '.link-account-error')"/>
-          </div>
+          <pv-message severity="info">{{t('integration.memberEditPending')}}</pv-message>
+          <section v-if="!selected.userId" class="flex flex-column gap-2 mt-3">
+            <pv-message v-if="!memberAccountsAvailable" severity="info">{{t('integration.memberAccountsPending')}}</pv-message>
+            <label for="candidate-email">{{t('iam.fields.email')}}</label><pv-input-text id="candidate-email" v-model="candidateEmail" type="email" :disabled="!memberAccountsAvailable||candidateBusy"/>
+            <pv-button :label="t('integration.search')" :disabled="!memberAccountsAvailable||candidateBusy" @click="findCandidate"/>
+            <template v-if="candidate"><p>{{candidate.firstName}} {{candidate.lastName}}</p><pv-button :label="t(key+'.link-account')" :disabled="candidateBusy||candidate.alreadyMember" @click="linkCandidate"/></template>
+            <pv-message v-if="candidateError" severity="error">{{candidateError}}</pv-message>
+          </section>
           <h2>{{ t(key + '.plots') }}</h2>
           <p v-if="!selected.userId">{{ t(key + '.link-account-first') }}</p>
           <pv-button v-else :disabled="detailsBusy" :label="t(key + '.link-plot')"
