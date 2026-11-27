@@ -44,12 +44,10 @@ import {
 import router from "./router.js";
 import pinia from "./pinia.js";
 
-const primeUiLicenseKey = import.meta.env.VITE_PRIME_UI_LICENSE_KEY;
-
 // noinspection JSCheckFunctionSignatures
 createApp(App)
     .use(i18n)
-    .use(PrimeVue, {theme: { preset: SumaqAgroPreset, options: { darkModeSelector: '.app-dark' }}, ripple: true, license: primeUiLicenseKey || undefined})
+    .use(PrimeVue, {theme: { preset: SumaqAgroPreset, options: { darkModeSelector: '.app-dark' }}, ripple: true})
     .use(ConfirmationService)
     .use(DialogService)
     .use(ToastService)

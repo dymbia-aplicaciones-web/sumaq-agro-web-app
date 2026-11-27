@@ -1,5 +1,7 @@
 <script setup>
-import {watch} from "vue";
+import RegionalBulletins from "../components/regional-bulletins.vue";
+import {CropHealthApi} from '../../infrastructure/crop-health-api.js';
+import {ref,watch} from "vue";
 import {useI18n} from "vue-i18n";
 import useCropHealthStore from "../../application/crop-health.store.js";
 import PageHeader from "../../../shared/presentation/components/page-header.vue";
@@ -14,6 +16,9 @@ import {formatDate} from "../../../shared/presentation/format.js";
 const store = useCropHealthStore();
 const { t, locale } = useI18n();
 
+const forecasts=ref([]);const forecastError=ref('');let forecastRevision=0;
+watch(()=>store.selectedPlot?.region,async region=>{const request=++forecastRevision;forecasts.value=[];forecastError.value='';if(!region)return;
+try{const data=await new CropHealthApi().getForecastsByRegion(region);if(request===forecastRevision)forecasts.value=data;}catch{if(request===forecastRevision)forecastError.value=t('integration.loadError');}},{immediate:true});
 watch(() => store.selectedPlot, plot => { if (plot) store.loadAlerts(plot.region); }, { immediate: true });
 </script>
 
@@ -48,6 +53,11 @@ watch(() => store.selectedPlot, plot => { if (plot) store.loadAlerts(plot.region
       </pv-card>
       <message-card v-if="store.alerts.length === 0" icon="pi pi-check-circle" :message="t('crop-health.no-alerts')"/>
     </div>
+    <section v-if="store.selectedPlot"><h2>{{t('integration.forecasts')}}</h2><pv-message v-if="forecastError" severity="warn">{{forecastError}}</pv-message>
+      <p v-if="!forecasts.length&&!forecastError">{{t('integration.noForecasts')}}</p>
+      <pv-card v-for="forecast in forecasts" :key="forecast.id"><template #title>{{formatDate(forecast.forecastDate,locale)}}</template><template #content>{{forecast.temperatureCelsius}} °C · {{forecast.rainChance}} % · {{forecast.source}}</template></pv-card>
+    </section>
+    <regional-bulletins v-if="store.selectedPlot" :region="store.selectedPlot.region" :agronomist-id="store.activeUser?.experience === 'AGRONOMIST' ? store.activeUser.id : null"/>
     <p v-if="!store.alertsLoading && !store.alertsError && !store.selectedPlot">{{ t('crop-health.no-plots') }}</p>
   </div>
 </template>

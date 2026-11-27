@@ -1,3 +1,5 @@
+import {pendingContract} from '../../shared/infrastructure/pending-contract.js';
+export const satelliteImageryAvailable = import.meta.env.VITE_SATELLITE_IMAGERY_ENABLED === 'true';
 import {BaseApi} from "../../shared/infrastructure/base-api.js";
 import {PestReport} from "../domain/model/entities/pest-report.entity.js";
 import {PestReportAssembler} from "./assemblers/pest-report.assembler.js";
@@ -35,6 +37,45 @@ export class CropHealthApi extends BaseApi {
         this.#inspectionsEndpoint = new FieldInspectionsApiEndpoint(this);
         this.#observationsEndpoint = new SatelliteObservationsApiEndpoint(this);
         this.#prescriptionsEndpoint = new TechnicalPrescriptionsApiEndpoint(this);
+    }
+
+    async getSatelliteImagery(plotId, observationId) {
+        if (!satelliteImageryAvailable) return pendingContract('satellite-imagery');
+        const {data} = await this.http.get(`/satellite-observations/${observationId}/imagery`, {params: {plotId}});
+        return data;
+    }
+
+    async getSatelliteTile(plotId, observationId, index, zoom, x, y) {
+        if (!satelliteImageryAvailable) return pendingContract('satellite-imagery-tiles');
+        if (!['NDVI','NDWI'].includes(index)) throw new Error('Invalid satellite index');
+        const {data} = await this.http.get(`/satellite-observations/${observationId}/imagery/${index}/${zoom}/${x}/${y}`, {params: {plotId}, responseType: 'blob'});
+        return data;
+    }
+
+    async importForecasts(plotId) {
+        if (import.meta.env.VITE_FORECAST_IMPORT_ENABLED !== 'true') return pendingContract('forecast-import');
+        const {data} = await this.http.post('/climate-forecasts/imports', {plotId});
+        return data;
+    }
+
+    async importObservation(plotId, start, end) {
+        const {data} = await this.http.post('/satellite-observations/import', {plotId, start, end});
+        return data;
+    }
+
+    async getBulletinsByRegion(region) {
+        const {data} = await this.http.get('/regional-bulletins', {params: {region}});
+        return data;
+    }
+
+    async publishBulletin({agronomistId, region, title, content}) {
+        const {data} = await this.http.post('/regional-bulletins', {agronomistId, region, title: title.trim(), content: content.trim()});
+        return data;
+    }
+
+    async applyPrescription(id) {
+        const {data} = await this.http.patch(`/technical-prescriptions/${id}/application`);
+        return TechnicalPrescriptionAssembler.toEntityFromResource(data);
     }
 
     /** @param {number} plotId - Plot. @returns {Promise<Array>} Satellite observations of the plot. */

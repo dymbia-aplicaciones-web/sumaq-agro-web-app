@@ -1,5 +1,5 @@
 /**
- * Experiences (user segments) available while IAM is not implemented.
+ * Workspace roles returned by IAM.
  * @readonly
  * @enum {string}
  */
@@ -11,15 +11,14 @@ export const UserRole = Object.freeze({
 
 /**
  * User entity within the IAM bounded context.
- * While IAM is not implemented it is a demo user: there is no password and the
- * session is NOT a secure authentication.
+ * Lightweight user descriptor. Authenticated sessions use AuthenticatedUser.
  *
  * @class User
  */
 export class User {
     /**
      * @param {Object} params - Entity attributes.
-     * @param {?number} [params.id=null] - User identifier (matches the Fake API records).
+     * @param {?number} [params.id=null] - User identifier.
      * @param {string} [params.displayName=''] - Name shown in the shell.
      * @param {string} [params.experience=UserRole.FARMER] - User segment.
      * @param {string} [params.initialRoute='/'] - Page opened after choosing the user.

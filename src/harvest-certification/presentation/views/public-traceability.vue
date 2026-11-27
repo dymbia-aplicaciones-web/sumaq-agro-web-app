@@ -53,7 +53,7 @@ watch(() => [route.query.number ?? route.params.token, route.query.hash], ([numb
           <template v-if="record.plotName || record.region">
             <dt>{{ t('harvest-certification.trace.origin') }}</dt><dd>{{ [record.plotName, record.region].filter(Boolean).join(', ') }}</dd>
           </template>
-          <dt>{{ t('harvest-certification.trace.quality') }}</dt><dd>{{ t(`harvest-certification.quality-category.${record.qualityCategory}`) }}</dd>
+          <dt>{{ t('harvest-certification.trace.quality') }}</dt><dd>{{ t(`harvest-certification.quality-category.${record.qualityCategory}`) }} · {{ record.qualityScore ?? '—' }}</dd>
         </dl>
       </template>
       <template v-else>

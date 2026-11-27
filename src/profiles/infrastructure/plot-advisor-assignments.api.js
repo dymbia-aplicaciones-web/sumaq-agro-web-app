@@ -1,3 +1,4 @@
+import {pendingContract} from '../../shared/infrastructure/pending-contract.js';
 import {BaseApi} from "../../shared/infrastructure/base-api.js";
 import {resourcesFromResponse} from "../../shared/infrastructure/base-assembler.js";
 
@@ -45,12 +46,8 @@ export class PlotAdvisorAssignmentsApi extends BaseApi {
      * @returns {Promise<PlotAdvisorAssignment|null>} Current assignment, or `null`.
      */
     getByPlot(plotId) {
-        return this.http.get(plotAdvisorAssignmentsEndpointPath, { params: { plotId } })
-            .then(response => {
-                const items = resourcesFromResponse(response, 'assignments');
-                if (items.length > 1) throw new Error('profiles.advisory.errors.conflict');
-                return items[0] ?? null;
-            });
+        return this.getActiveByPlot(plotId).then(item => item && ({...item,
+            advisorUserId: item.agronomistUserId, status: item.active ? 'ACTIVE' : 'INACTIVE'}));
     }
 
     /**
@@ -60,9 +57,13 @@ export class PlotAdvisorAssignmentsApi extends BaseApi {
      * @returns {Promise<PlotAdvisorAssignment>} Saved assignment.
      */
     save(record, existing) {
+        if (!record.cooperativeId || !record.advisorUserId || record.status === 'INACTIVE')
+            return pendingContract('independent-advisor-or-release');
         const request = existing
-            ? this.http.put(`${plotAdvisorAssignmentsEndpointPath}/${record.id}`, record)
-            : this.http.post(plotAdvisorAssignmentsEndpointPath, record);
-        return request.then(response => response.data);
+            ? this.http.put(`/agronomist-assignments/${record.id}`, {agronomistUserId: record.advisorUserId})
+            : this.http.post('/agronomist-assignments', {cooperativeId: record.cooperativeId,
+                plotId: record.plotId, agronomistUserId: record.advisorUserId});
+        return request.then(({data}) => ({...data, producerUserId: record.producerUserId,
+            advisorUserId: data.agronomistUserId, status: data.active ? 'ACTIVE' : 'INACTIVE'}));
     }
 }

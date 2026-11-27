@@ -82,7 +82,7 @@ const filteredGuides = computed(() => {
 
 const resetForm = () => {
   const profile = store.profile;
-  if (profile) form.value = { firstName: profile.firstName, lastName: profile.lastName, phoneNumber: profile.phoneNumber, email: profile.email };
+  if (profile) form.value = { firstName: profile.firstName, lastName: profile.lastName, phoneNumber: profile.phoneNumber ?? '', email: profile.email ?? session.currentUser?.email ?? '' };
   submitted.value = false;
 };
 
@@ -189,7 +189,7 @@ const saveContact = () => {
                 <div class="sa-field">
                   <label for="email">{{ t('profiles.settings.email') }}</label>
                   <pv-input-text id="email" v-model="form.email" type="email" autocomplete="email"
-                                 :readonly="!editing || store.saving" :invalid="submitted && errors.email" fluid/>
+                                 :readonly="true" :invalid="submitted && errors.email" fluid/>
                   <small v-if="submitted && errors.email" class="sa-error">{{ t('profiles.settings.email-error') }}</small>
                 </div>
                 <div v-if="editing" class="form-actions">

@@ -17,6 +17,8 @@ export const intlLocale = (locale) => locale === 'en' ? 'en-US' : 'es-PE';
  * @returns {string} Formatted number.
  */
 export function formatNumber(value, locale, maximumFractionDigits = 2, minimumFractionDigits = 0) {
+    if (value == null || !Number.isFinite(Number(value))) return '—';
+    maximumFractionDigits = Math.max(minimumFractionDigits, maximumFractionDigits);
     return new Intl.NumberFormat(intlLocale(locale), { minimumFractionDigits, maximumFractionDigits }).format(value ?? 0);
 }
 

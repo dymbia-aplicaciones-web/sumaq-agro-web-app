@@ -1,3 +1,4 @@
+import {pendingContract} from '../../shared/infrastructure/pending-contract.js';
 import {BaseApi} from "../../shared/infrastructure/base-api.js";
 import {FarmerProfileAssembler} from "./assemblers/farmer-profile.assembler.js";
 import {CooperativeAssembler} from "./assemblers/cooperative.assembler.js";
@@ -30,6 +31,28 @@ export class ProfilesApi extends BaseApi {
         this.#cooperativeMembersEndpoint = new CooperativeMembersApiEndpoint(this);
         this.#cooperativeDashboardEndpoint = new CooperativeDashboardApiEndpoint(this);
         this.#technicalAdvisorsEndpoint = new TechnicalAdvisorsApiEndpoint(this);
+    }
+
+    async findMemberCandidate(cooperativeId, email) {
+        if (import.meta.env.VITE_MEMBER_ACCOUNTS_ENABLED !== 'true') return pendingContract('member-candidates');
+        const {data} = await this.http.get(`/cooperatives/${cooperativeId}/member-candidates`, {params: {email: email.trim()}});
+        return data;
+    }
+
+    async linkMemberByEmail(cooperativeId, memberId, email) {
+        if (import.meta.env.VITE_MEMBER_ACCOUNTS_ENABLED !== 'true') return pendingContract('member-account-link');
+        const {data} = await this.http.put(`/cooperatives/${cooperativeId}/members/${memberId}/account`, {email: email.trim()});
+        return data;
+    }
+
+    async inviteAgronomist(cooperativeId, email) {
+        const {data} = await this.http.post(`/cooperatives/${cooperativeId}/invitations`, {email: email.trim()});
+        return data;
+    }
+
+    async getAssignmentsByCooperative(cooperativeId) {
+        const {data} = await this.http.get('/agronomist-assignments', {params: {cooperativeId}});
+        return data;
     }
 
     async registerCooperative(directorUserId, { legalName, ruc, region }) {
