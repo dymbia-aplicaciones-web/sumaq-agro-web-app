@@ -15,7 +15,7 @@ export class SatelliteObservationAssembler {
         return new SatelliteObservation({
             id: Number(resource.id),
             plotId: resource.plotId,
-            date: resource.date,
+            date: resource.capturedAt ?? resource.date,
             ndviMean: resource.ndviMean,
             ndwiMean: resource.ndwiMean,
             surfaceTempKelvin: resource.surfaceTempKelvin,

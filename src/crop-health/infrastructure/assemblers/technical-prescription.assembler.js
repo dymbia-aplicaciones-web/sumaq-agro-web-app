@@ -18,7 +18,8 @@ export class TechnicalPrescriptionAssembler {
             agronomistId: resource.agronomistId,
             recommendedProducts: resource.product,
             dosageInstructions: [resource.dosage, resource.instructions].filter(Boolean).join('\n'),
-            applicationDate: resource.applicationDate
+            applicationDate: resource.applicationDate,
+            status: resource.status, appliedAt: resource.appliedAt
         });
     }
 

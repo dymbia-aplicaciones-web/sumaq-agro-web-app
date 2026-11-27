@@ -1,4 +1,5 @@
 <script setup>
+import SatelliteImport from "../components/satellite-import.vue";
 import L from "leaflet";
 import {nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
@@ -96,6 +97,7 @@ const downloadImage = async () => {
                      @plot-selected="store.selectPlot"/>
     </page-header>
 
+    <satellite-import v-if="store.selectedPlot?.hasPolygon()" :plot-id="store.selectedPlot.id" @imported="store.loadObservations(store.selectedPlot.id)"/>
     <message-card v-if="store.observationsError" icon="pi pi-times-circle" :message="t(store.observationsError)" alert/>
     <template v-else-if="!store.observationsLoading">
       <p v-if="!store.selectedPlot" role="status" class="m-0">{{ t('crop-health.no-plots') }}</p>

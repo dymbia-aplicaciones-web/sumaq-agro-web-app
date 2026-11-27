@@ -15,7 +15,7 @@ export class TechnicalPrescription {
      * @param {string} props.dosageInstructions - Dosage and safety instructions.
      * @param {string} props.applicationDate - Target date when the treatment should be applied.
      */
-    constructor({ id, reportId, agronomistId, recommendedProducts, dosageInstructions, applicationDate }) {
+    constructor({ id, reportId, agronomistId, recommendedProducts, dosageInstructions, applicationDate, status, appliedAt }) {
         requireId(reportId);
         requireId(agronomistId);
         requireText(recommendedProducts);
@@ -27,5 +27,7 @@ export class TechnicalPrescription {
         this.recommendedProducts = recommendedProducts;
         this.dosageInstructions = dosageInstructions;
         this.applicationDate = applicationDate;
+        this.status = status ?? 'ISSUED';
+        this.appliedAt = appliedAt ?? null;
     }
 }

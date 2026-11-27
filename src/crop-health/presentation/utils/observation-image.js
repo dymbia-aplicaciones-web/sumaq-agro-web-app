@@ -61,13 +61,13 @@ export async function observationImage(plot, observation, labels, locale) {
         text(label, x + 26, y + 45, 26, true, color);
         text(value, x + 26, y + 120, 62, true, color);
     };
-    metric('NDVI', observation.ndviMean.toFixed(2), 90, '#16803c');
-    metric('NDWI', observation.ndwiMean.toFixed(2), 620, '#0369a1');
+    metric('NDVI', (observation.ndviMean?.toFixed(2) ?? labels.noData), 90, '#16803c');
+    metric('NDWI', (observation.ndwiMean?.toFixed(2) ?? labels.noData), 620, '#0369a1');
     y += 220;
     text(`${labels.area}: ${plot.areaHectares.toFixed(2)} ha`, 90, y);
-    y += 45; text(`${labels.stress}: ${observation.stressAreaHectares.toFixed(2)} ha`, 90, y);
+    y += 45; text(`${labels.stress}: ${(observation.stressAreaHectares?.toFixed(2) ?? labels.noData)} ha`, 90, y);
     y += 45; text(`${labels.clouds}: ${observation.cloudCoveragePercent.toFixed(1)}%`, 90, y);
-    y += 45; text(`${labels.temperature}: ${(observation.surfaceTempKelvin - 273.15).toFixed(1)} °C`, 90, y);
+    y += 45; text(`${labels.temperature}: ${(observation.surfaceTempKelvin == null ? labels.noData : (observation.surfaceTempKelvin - 273.15).toFixed(1))} °C`, 90, y);
     y += 70; text(labels.recommendation, 90, y, 28, true); y += 45;
     for (const line of recommendationLines) { text(line, 90, y); y += 36; }
     context.strokeStyle = '#d3dfd5'; context.beginPath(); context.moveTo(90, canvas.height - 160); context.lineTo(1110, canvas.height - 160); context.stroke();

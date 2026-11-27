@@ -1418,6 +1418,17 @@
     "assignedAt": "Assigned at",
     "reassign": "Reassign",
     "assign": "Assign",
-    "noAssignments": "No assignments registered."
+    "noAssignments": "No assignments registered.",
+    "bulletins": "Regional bulletins",
+    "noBulletins": "No bulletins for this region.",
+    "title": "Title",
+    "content": "Content",
+    "publish": "Publish bulletin",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "importObservations": "Import satellite observations",
+    "invalidDates": "Start date must not follow end date.",
+    "confirmApplication": "Confirm application",
+    "applied": "Applied"
   }
 }
