@@ -1476,6 +1476,7 @@
       "totalScore": "Total score",
       "fermentDefect": "Ferment defect",
       "certificateNumber": "Certificate number"
-    }
+    },
+    "plotDeletionPending": "Plot deletion is not available yet. Existing plots and campaigns have been preserved."
   }
 }

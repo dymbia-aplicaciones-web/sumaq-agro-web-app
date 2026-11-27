@@ -1476,6 +1476,7 @@
       "totalScore": "Puntaje total",
       "fermentDefect": "Defecto de fermentación",
       "certificateNumber": "Número de certificado"
-    }
+    },
+    "plotDeletionPending": "La eliminación de parcelas todavía no está disponible. Se conservaron las parcelas y campañas existentes."
   }
 }

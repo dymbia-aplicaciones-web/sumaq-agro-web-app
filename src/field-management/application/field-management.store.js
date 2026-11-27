@@ -375,44 +375,7 @@ const useFieldManagementStore = defineStore('field-management', () => {
      * @param {number} id - The ID of the plot to delete.
      */
     function deletePlot(id) {
-        if (plotMutationBusy.value || loading.value) return;
-        const ownerUserId = currentUserId.value;
-        const plot = findPlot(id);
-        if (ownerUserId === null || !plotQuotaReady.value || !plot || plot.ownerUserId !== ownerUserId) {
-            error.value = 'field-management.errors.plot-not-owned';
-            return;
-        }
-        const revision = plotRevision;
-        plotMutationBusy.value = true;
-        startLoading();
-        fieldManagementApi.getPlotById(id)
-            .then(current => {
-                if (!isPlotParticipant(ownerUserId, revision) || current.id !== id || current.ownerUserId !== ownerUserId)
-                    throw new Error('field-management.errors.plot-not-owned');
-                return deletePlotWithCampaigns(id);
-            })
-            .then(() => {
-                if (!isPlotParticipant(ownerUserId, revision)) return;
-                plotsState.value = plotsState.value.filter(item => item.id !== id);
-                const nextCampaigns = new Map(campaignsByPlot.value);
-                nextCampaigns.delete(id);
-                campaignsByPlot.value = nextCampaigns;
-                plotMutationBusy.value = false;
-                loading.value = false;
-                if (selectedPlotId.value === id) {
-                    selectedPlotId.value = null;
-                    const first = plots.value[0];
-                    if (first) selectPlot(first.id);
-                }
-            })
-            .catch(cause => {
-                if (!isPlotParticipant(ownerUserId, revision)) return;
-                plotMutationBusy.value = false;
-                // Failed or ambiguous deletion never frees a local slot without confirmation.
-                fail(cause, cause instanceof Error && cause.message === 'field-management.errors.plot-not-owned'
-                    ? cause.message
-                    : 'field-management.errors.delete-plot');
-            });
+        error.value = 'integration.plotDeletionPending';
     }
 
     // ---------- CropCampaign aggregate ----------
@@ -527,13 +490,8 @@ const useFieldManagementStore = defineStore('field-management', () => {
         const plot = findPlot(campaign.plotId);
         error.value = null;
         try {
-            let content;
-            try {
-                content = await fieldManagementApi.downloadCostReport(campaign.id);
-            } catch (cause) {
-                if (cause?.response?.status !== 404 || !ledger) throw cause;
-                content = buildCostReportPdf(ledger, campaign.season, plot?.name ?? '', plot?.areaHectares ?? 0);
-            }
+            if (!ledger) throw new Error('field-management.errors.export-report');
+            const content = buildCostReportPdf(ledger, campaign.season, plot?.name ?? '', plot?.areaHectares ?? 0);
             if (owner === currentUserId.value)
                 fileDownloader.save({ fileName: `cost-report-${campaign.season}.pdf`, content });
         } catch (cause) {

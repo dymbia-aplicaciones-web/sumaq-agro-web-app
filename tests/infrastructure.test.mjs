@@ -72,3 +72,16 @@ test('Certificate lookup and revocation use confirmed C# contracts',async()=>{
  await api.findCertificate('CERT-1');assert.equal(req.url,'/quality-certificates');assert.deepEqual(req.params,{certificateNumber:'CERT-1'});
  const result=await api.revokeCertificate(4);assert.equal(req.url,'/quality-certificates/4/revocation');assert.equal(result.status,'REVOKED');
 });
+
+test('Campaign writes send only the fields accepted by the C# patch resource',async()=>{
+ const {FieldManagementApi}=await load('field-management/infrastructure/field-management-api.js');const api=new FieldManagementApi();let req;
+ api.http.defaults.adapter=async config=>{req=config;return {data:{id:1,fieldPlotId:2,season:'2026-I',cropType:'ANDEAN_POTATO',seedVariety:'Canchan',customSeedVariety:false,status:'IN_PROGRESS'},status:200,headers:{},config};};
+ await api.updateCampaign({id:1,plotId:2,season:'2026-I',cropType:'ANDEAN_POTATO',seedVariety:'Canchan',customSeedVariety:false,status:'IN_PROGRESS',sowingDate:null});
+ assert.equal(req.method,'patch');assert.deepEqual(Object.keys(JSON.parse(req.data)).sort(),['cropType','customSeedVariety','seedVariety','sowingDate']);
+ await assert.rejects(api.deletePlot(2),{name:'PendingContractError'});
+});
+test('Ledger round trip preserves expense date, currency and idempotency key',async()=>{
+ const {CampaignLedgerAssembler:A}=await load('field-management/infrastructure/assemblers/campaign-ledger.assembler.js');
+ const resource={id:2,campaignId:2,expectedYield:100,actualYield:null,yieldUnit:'SACK',frozen:false,entries:[{id:1,category:'INPUTS',description:'Fertilizer',quantity:2,unitPrice:50,expenseDate:'2026-11-20',clientSyncId:'expense-1'}]};
+ const saved=A.toResourceFromEntity(A.toEntityFromResource(resource));assert.equal(saved.entries[0].expenseDate,'2026-11-20');assert.equal(saved.entries[0].clientSyncId,'expense-1');assert.equal(saved.entries[0].unitPrice,50);
+});
