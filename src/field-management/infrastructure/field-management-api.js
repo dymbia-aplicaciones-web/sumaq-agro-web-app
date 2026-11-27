@@ -1,3 +1,4 @@
+import {pendingContract} from '../../shared/infrastructure/pending-contract.js';
 import {BaseApi} from "../../shared/infrastructure/base-api.js";
 import {FieldPlotAssembler} from "./assemblers/field-plot.assembler.js";
 import {CropCampaignAssembler} from "./assemblers/crop-campaign.assembler.js";
@@ -88,7 +89,7 @@ export class FieldManagementApi extends BaseApi {
      * @returns {Promise<void>}
      */
     deletePlot(id) {
-        return this.#plotsEndpoint.delete(id).then(() => undefined);
+        return pendingContract('delete-field-plot');
     }
 
     // ---------- Crop campaigns ----------
@@ -121,7 +122,11 @@ export class FieldManagementApi extends BaseApi {
         const path = `/crop-campaigns/${campaign.id}`;
         const request = campaign.status === 'FINISHED'
             ? this.http.post(`${path}/closures`).then(() => this.http.get(path))
-            : this.http.patch(path, CropCampaignAssembler.toResourceFromEntity(campaign));
+            : this.http.patch(path, {
+                cropType: campaign.cropType, seedVariety: campaign.seedVariety,
+                customSeedVariety: campaign.customSeedVariety,
+                sowingDate: CropCampaignAssembler.toResourceFromEntity(campaign).sowingDate
+            });
         return request
             .then(response => CropCampaignAssembler.toEntityFromResource(response.data));
     }
@@ -132,7 +137,7 @@ export class FieldManagementApi extends BaseApi {
      * @returns {Promise<void>}
      */
     deleteCampaign(id) {
-        return this.#campaignsEndpoint.delete(id).then(() => undefined);
+        return pendingContract('delete-crop-campaign');
     }
 
     /**
@@ -191,6 +196,6 @@ export class FieldManagementApi extends BaseApi {
      * @returns {Promise<void>}
      */
     deleteLedger(id) {
-        return this.#ledgersEndpoint.delete(id).then(() => undefined);
+        return pendingContract('delete-campaign-ledger');
     }
 }
