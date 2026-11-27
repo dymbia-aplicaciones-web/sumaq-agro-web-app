@@ -3,6 +3,7 @@ import {onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import useProfilesStore from "../../application/profiles.store.js";
 import useIamStore from "../../../iam/application/iam.store.js";
+import TechnicalTeam from "../components/technical-team.vue";
 import AdvisorDialog from "../components/advisor-dialog.vue";
 import ConfirmDeleteDialog from "../components/confirm-delete-dialog.vue";
 import {UpdateCooperativeCommand} from "../../domain/model/commands/update-cooperative.command.js";
@@ -19,7 +20,7 @@ const iamStore = useIamStore();
 
 const tabs = ['cooperative', 'technical-team'];
 const activeTab = ref('technical-team');
-const fields = ['legalName', 'ruc', 'region', 'headquartersAddress', 'institutionalEmail', 'switchboardPhone', 'legalRepresentative'];
+const fields = ['legalName', 'ruc', 'region'];
 const form = ref(Object.fromEntries(fields.map(field => [field, ''])));
 const submitted = ref(false);
 const dialogVisible = ref(false);
@@ -116,36 +117,8 @@ const onConfirmRemove = () => {
       </template>
     </pv-card>
 
-    <pv-card v-if="activeTab === 'technical-team'" class="settings-card">
-      <template #content>
-        <div class="flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-          <div>
-            <h2>{{ t('profiles.advisors.team-title') }}</h2>
-            <p class="sa-muted mt-1 mb-0">{{ t('profiles.advisors.team-description') }}</p>
-          </div>
-          <pv-button class="btn-invite" icon="pi pi-plus" :label="t('profiles.advisors.invite')" @click="openAdvisorDialog(null)"/>
-        </div>
-        <pv-data-table :value="store.technicalAdvisors" data-key="id" class="advisor-table" table-style="min-width: 640px">
-          <pv-column field="name" :header="t('profiles.advisors.name')" body-class="font-semibold"/>
-          <pv-column :header="t('profiles.advisors.cip')">
-            <template #body="{ data }">{{ data.cipCode.startsWith('CIP:') ? data.cipCode : `CIP: ${data.cipCode}` }}</template>
-          </pv-column>
-          <pv-column field="phone" :header="t('profiles.advisors.phone-column')"/>
-          <pv-column :header="t('profiles.advisors.plots-column')">
-            <template #body="{ data }">{{ t('profiles.advisors.plots-count', { count: data.assignedPlotsCount }, data.assignedPlotsCount) }}</template>
-          </pv-column>
-          <pv-column :header="t('profiles.advisors.actions')" header-class="text-right" body-class="text-right">
-            <template #body="{ data }">
-              <div class="flex justify-content-end gap-2">
-                <pv-button outlined size="small" :label="t('profiles.advisors.reassign')" @click="openAdvisorDialog(data)"/>
-                <pv-button outlined size="small" severity="danger" :label="t('profiles.advisors.remove')" @click="confirmRemove(data)"/>
-              </div>
-            </template>
-          </pv-column>
-          <template #empty><span class="sa-muted font-italic">{{ t('profiles.advisors.empty') }}</span></template>
-        </pv-data-table>
-      </template>
-    </pv-card>
+    <technical-team v-if="activeTab === 'technical-team'" :cooperative-id="store.cooperative?.id"/>
+    <pv-message v-if="activeTab === 'cooperative'" severity="info">{{ t('integration.institutionalFields') }}</pv-message>
 
 
     <p v-if="store.error" class="sa-error m-0" role="alert">{{ store.error }}</p>

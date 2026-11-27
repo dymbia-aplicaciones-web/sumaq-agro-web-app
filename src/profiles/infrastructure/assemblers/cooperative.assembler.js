@@ -25,11 +25,7 @@ export class CooperativeAssembler {
             managerUserId: entity.directorUserId,
             businessName: entity.legalName,
             region: entity.region,
-            institutionalEmail: entity.institutionalEmail,
-            legalRepresentative: entity.legalRepresentative,
-            ruc: entity.ruc,
-            headquartersAddress: entity.headquartersAddress,
-            switchboardPhone: entity.switchboardPhone
+            ruc: entity.ruc
         };
     }
 

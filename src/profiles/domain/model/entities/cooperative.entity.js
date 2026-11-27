@@ -38,16 +38,9 @@ export class Cooperative {
      * @throws {Error} When a value is missing or invalid.
      */
     updateInstitutionalData(data) {
-        const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, String(value).trim()]));
+        const values = Object.fromEntries(['legalName','region','ruc'].map(key => [key,String(data[key] ?? '').trim()]));
         if (Object.values(values).some(value => !value)) throw new Error('All institutional data is required.');
         if (!/^\d{11}$/.test(values.ruc)) throw new Error('The RUC must have eleven digits.');
-        if (!/^\S+@\S+\.\S+$/.test(values.institutionalEmail)) throw new Error('The institutional email is invalid.');
-        this.legalName = values.legalName;
-        this.region = values.region;
-        this.institutionalEmail = values.institutionalEmail.toLowerCase();
-        this.legalRepresentative = values.legalRepresentative;
-        this.ruc = values.ruc;
-        this.headquartersAddress = values.headquartersAddress;
-        this.switchboardPhone = values.switchboardPhone;
+        Object.assign(this, values);
     }
 }

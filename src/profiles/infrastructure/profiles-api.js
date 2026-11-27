@@ -32,6 +32,16 @@ export class ProfilesApi extends BaseApi {
         this.#technicalAdvisorsEndpoint = new TechnicalAdvisorsApiEndpoint(this);
     }
 
+    async inviteAgronomist(cooperativeId, email) {
+        const {data} = await this.http.post(`/cooperatives/${cooperativeId}/invitations`, {email: email.trim()});
+        return data;
+    }
+
+    async getAssignmentsByCooperative(cooperativeId) {
+        const {data} = await this.http.get('/agronomist-assignments', {params: {cooperativeId}});
+        return data;
+    }
+
     async registerCooperative(directorUserId, { legalName, ruc, region }) {
         const { data } = await this.#cooperativesEndpoint.create({
             managerUserId: directorUserId, businessName: legalName, ruc, region,

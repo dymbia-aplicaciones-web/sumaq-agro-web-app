@@ -1401,5 +1401,23 @@
       "COOPERATIVE_PRO": "For cooperatives",
       "TECHNICAL_ADVISOR": "For technical advisors"
     }
+  },
+  "integration": {
+    "pending": "This action is not available yet.",
+    "loadError": "Unable to load the information.",
+    "saveError": "Unable to save the changes.",
+    "institutionalFields": "Additional institutional contact fields are not available in this version.",
+    "technicalTeam": "Technical team",
+    "registerCooperative": "Register a cooperative first.",
+    "invitationEmail": "Agronomist email",
+    "invite": "Send invitation",
+    "invitationHistory": "Invitations sent here are confirmed by the service. The complete invitation history is not available yet.",
+    "assignments": "Plot assignments",
+    "plotId": "Plot ID",
+    "advisorId": "Agronomist account ID",
+    "assignedAt": "Assigned at",
+    "reassign": "Reassign",
+    "assign": "Assign",
+    "noAssignments": "No assignments registered."
   }
 }
