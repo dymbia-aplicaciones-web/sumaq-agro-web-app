@@ -26,3 +26,20 @@ test('Problem Details preserves validation errors and server messages', async ()
  assert.equal(apiError({response:{status:400,data:{errors:{email:['Invalid email']}}}}).message,'Invalid email');
  assert.equal(apiError({response:{status:409,data:{detail:'Already exists'}}}).message,'Already exists');
 });
+
+test('Profiles invitation posts email to the cooperative invitation resource', async () => {
+ const {ProfilesApi} = await load('profiles/infrastructure/profiles-api.js');
+ const api = new ProfilesApi(); let request;
+ api.http.defaults.adapter = async config => {request=config; return {data:{id:2,status:'PENDING'},status:201,headers:{},config};};
+ await api.inviteAgronomist(7,' person@example.com ');
+ assert.equal(request.url,'/cooperatives/7/invitations');
+ assert.deepEqual(JSON.parse(request.data),{email:'person@example.com'});
+});
+test('Assignment saves use C# agronomist IDs and never write a fake collection', async () => {
+ const {PlotAdvisorAssignmentsApi} = await load('profiles/infrastructure/plot-advisor-assignments.api.js');
+ const api = new PlotAdvisorAssignmentsApi(); let request;
+ api.http.defaults.adapter=async config=>{request=config;return {data:{id:5,agronomistUserId:8,active:true},status:200,headers:{},config};};
+ const result=await api.save({id:5,cooperativeId:7,advisorUserId:8,plotId:2},true);
+ assert.equal(request.url,'/agronomist-assignments/5');assert.deepEqual(JSON.parse(request.data),{agronomistUserId:8});assert.equal(result.advisorUserId,8);
+ await assert.rejects(api.save({status:'INACTIVE'},true),{name:'PendingContractError'});
+});

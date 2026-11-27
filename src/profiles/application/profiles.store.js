@@ -3,7 +3,7 @@ import {FieldManagementApi} from '../../field-management/infrastructure/field-ma
 import {HarvestCertificationApi} from '../../harvest-certification/infrastructure/harvest-certification-api.js';
 import {HarvestBatchAssembler} from '../../harvest-certification/infrastructure/harvest-batch.assembler.js';
 import {QualityCertificateAssembler} from '../../harvest-certification/infrastructure/quality-certificate.assembler.js';
-import {DEMO_USERS} from '../../iam/infrastructure/demo-session.storage.js';
+import {pendingContract} from '../../shared/infrastructure/pending-contract.js';
 import useIamStore from "../../iam/application/iam.store.js";
 /**
  * Application service store for the Profiles bounded context (Angular `ProfilesStore`).
@@ -65,7 +65,7 @@ const useProfilesStore = defineStore('profiles', () => {
         loading.value = true;
         error.value = null;
         profilesApi.getFarmerProfile(userId)
-            .then(loaded => profile.value = loaded)
+            .then(loaded => { loaded.email = iam.currentUser?.id === userId ? iam.currentUser.email : loaded.email; profile.value = loaded; })
             .catch(cause => error.value = cause.message)
             .finally(() => loading.value = false);
     }
@@ -110,6 +110,7 @@ const useProfilesStore = defineStore('profiles', () => {
         error.value = null;
         profilesApi.updateFarmerProfile(updated)
             .then(saved => {
+                saved.email = current.email;
                 profile.value = saved;
                 contactSaved.value = true;
             })
@@ -321,11 +322,8 @@ const useProfilesStore = defineStore('profiles', () => {
     }
 
     async function linkMemberAccount(organization, id, userId) {
-        const { member, directory } = await readMember(organization, id);
-        if (!member.active || member.userId || directory.some(item => item.userId === userId) ||
-            !DEMO_USERS.some(user => user.id === userId && user.experience === 'FARMER'))
-            throw new Error('profiles.cooperative.members.link-account-error');
-        return profilesApi.linkMemberAccount(id, userId);
+        await readMember(organization, id);
+        return pendingContract('cooperative-member-account-link');
     }
 
     async function linkablePlots(member) {

@@ -3,7 +3,6 @@ import {certificateVerificationRoute} from "../../../harvest-certification/prese
 import {computed, reactive, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
-import {DEMO_USERS} from '../../../iam/infrastructure/demo-session.storage.js';
 import useIamStore from '../../../iam/application/iam.store.js';
 import PlotAdvisorAssignment from '../components/plot-advisor-assignment.vue';
 import useProfilesStore from '../../application/profiles.store.js';
@@ -21,7 +20,7 @@ const status = ref('loading');
 const filter = ref('all');
 const query = ref(history.state?.memberSearch ?? '');
 const open = ref(false);
-const demoFarmers = DEMO_USERS.filter(user => user.experience === 'FARMER');
+const demoFarmers = []; // Account lookup is pending in the C# API; never use demo identities.
 const account = ref(null);
 const plotOptions = ref(null);
 const supervision = ref(null);
@@ -56,7 +55,7 @@ const stats = computed(() => ({
 }));
 const validName = computed(() => /\S/.test(form.fullName) && form.fullName.length <= 200);
 const validDni = computed(() => /^\d{8}$/.test(form.dni));
-const validPhone = computed(() => /^[+\d][\d\s()-]{6,19}$/.test(form.phone));
+const validPhone = computed(() => !form.phone || /^[+\d][\d\s()-]{6,19}$/.test(form.phone));
 
 async function load() {
     const request = ++revision;

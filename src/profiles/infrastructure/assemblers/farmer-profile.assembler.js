@@ -25,8 +25,7 @@ export class FarmerProfileAssembler {
             userId: entity.userId,
             firstName: entity.firstName,
             lastName: entity.lastName,
-            phoneNumber: entity.phoneNumber,
-            email: entity.email
+            phoneNumber: entity.phoneNumber
         };
     }
 
