@@ -1,3 +1,5 @@
+import {paymentCheckoutAvailable} from './payment-checkout.js';
+import {pendingContract} from '../../shared/infrastructure/pending-contract.js';
 import {PaymentStatus} from '../domain/model/entities/payment-status.js';
 import {BaseApi} from "../../shared/infrastructure/base-api.js";
 import {SubscriptionAssembler} from "./assemblers/subscription.assembler.js";
@@ -69,6 +71,18 @@ export class SubscriptionsApi extends BaseApi {
             subscription: data.status === PaymentStatus.COMPLETED ? await this.getSubscriptionByUserId(userId) : null,
             payment: PaymentAssembler.toEntityFromResource(data)
         };
+    }
+
+    async startPaymentCheckout({planCode, billingCycle}) {
+        if (!paymentCheckoutAvailable) return pendingContract('payment-checkout-sessions');
+        const {data} = await this.http.post('/subscriptions/me/checkout-sessions', {planCode, billingCycle});
+        return data;
+    }
+
+    async confirmPayment(paymentId) {
+        if (!paymentCheckoutAvailable) return pendingContract('payment-confirmations');
+        const {data} = await this.http.post('/subscriptions/me/payment-confirmations', {paymentId: String(paymentId)});
+        return PaymentAssembler.toEntityFromResource(data);
     }
 
     getCouponDiscount() {

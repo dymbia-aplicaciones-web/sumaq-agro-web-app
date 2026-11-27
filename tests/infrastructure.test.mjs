@@ -55,3 +55,13 @@ test('Crop import and bulletin requests match C# field names', async () => {
  await api.importObservation(2,'2026-11-01T00:00:00Z','2026-11-20T23:59:59Z');assert.equal(req.url,'/satellite-observations/import');assert.equal(JSON.parse(req.data).plotId,2);
  await api.publishBulletin({agronomistId:3,region:'Lima',title:' Alert ',content:' Content '});assert.deepEqual(JSON.parse(req.data),{agronomistId:3,region:'Lima',title:'Alert',content:'Content'});
 });
+
+test('Checkout redirects accept Mercado Pago HTTPS URLs and reject untrusted destinations', async () => {
+ const {validatedCheckoutUrl}=await load('subscriptions/infrastructure/payment-checkout.js');
+ assert.equal(validatedCheckoutUrl('https://www.mercadopago.com.pe/checkout/v1/redirect?pref_id=1'),'https://www.mercadopago.com.pe/checkout/v1/redirect?pref_id=1');
+ for(const url of ['javascript:alert(1)','https://mercadopago.com.pe.evil.test','http://www.mercadopago.com.pe'])assert.throws(()=>validatedCheckoutUrl(url));
+});
+test('Real payment is explicitly blocked until C# checkout contracts are enabled', async () => {
+ const {SubscriptionsApi}=await load('subscriptions/infrastructure/subscriptions-api.js');
+ await assert.rejects(new SubscriptionsApi().startPaymentCheckout({planCode:'SEED',billingCycle:'MONTHLY'}),{name:'PendingContractError'});
+});
