@@ -272,14 +272,15 @@ const useCropHealthStore = defineStore('crop-health', () => {
                 const allowed = reports.filter(item =>
                     scope.some(plot => plot.id === item.plotId
                         && (activeUser.value?.experience !== 'AGRONOMIST' || plot.ownerUserId === item.reporterId))
-                    && (!canReport.value || item.reporterId === activeUser.value?.id));
+                    && (!canReport.value || item.reporterId === activeUser.value?.id))
+                    .map(item => Object.assign(item, {plotName: scope.find(plot => plot.id === item.plotId)?.name ?? ''}));
                 const ids = new Set(allowed.map(item => item.id));
                 if (!ids.size) return { reports: allowed, inspections: [], prescriptions: [], followUps: [], assessments: [] };
                 return Promise.all([
-                    Promise.all([...ids].map(id => optionalCaseData(assessmentApi.getByReport(id)))),
+                    Promise.resolve([]), // The final C# workflow uses prescription application, not a demo assessment collection.
                     Promise.all(scope.map(plot => api.getInspectionsByPlot(plot.id))),
                     Promise.all(scope.map(plot => api.getPrescriptionsByPlot(plot.id))),
-                    Promise.all([...ids].map(id => optionalCaseData(followUpApi.getByReport(id))))
+                    Promise.resolve([])
                 ]).then(([assessmentGroups, inspectionGroups, prescriptionGroups, followUpGroups]) => ({
                     reports: allowed,
                     assessments: assessmentGroups.flat().filter(item => ids.has(item.data.reportId)),

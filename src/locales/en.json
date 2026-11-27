@@ -1273,7 +1273,7 @@
     "validation": {
       "required": "This field is required.",
       "email": "Enter a valid email address.",
-      "passwordLength": "The password must contain at least 8 characters.",
+      "passwordLength": "Use 8 to 72 UTF-8 bytes for the password.",
       "nameLength": "Use no more than 100 characters.",
       "passwordMismatch": "The passwords do not match."
     },
@@ -1477,6 +1477,17 @@
       "fermentDefect": "Ferment defect",
       "certificateNumber": "Certificate number"
     },
-    "plotDeletionPending": "Plot deletion is not available yet. Existing plots and campaigns have been preserved."
+    "plotDeletionPending": "Plot deletion is not available yet. Existing plots and campaigns have been preserved.",
+    "caseUnavailable": "The case is not available in your workspace.",
+    "noVisits": "No field visits registered.",
+    "confirmTreatment": "Confirm only after applying the prescribed treatment.",
+    "memberAccountsPending": "Account search and linking are not available yet.",
+    "memberEditPending": "Member editing is not available yet.",
+    "imageryPending": "The map shows the plot boundary. Satellite raster imagery is not available in this version.",
+    "imageryError": "Unable to load the satellite imagery.",
+    "forecasts": "Saved weather forecasts",
+    "noForecasts": "No saved forecasts for this region.",
+    "invitationAcceptancePending": "Account registration is available, but accepting this invitation is not supported by this version yet.",
+    "assignedAdvisors": "Assigned agronomists"
   }
 }
