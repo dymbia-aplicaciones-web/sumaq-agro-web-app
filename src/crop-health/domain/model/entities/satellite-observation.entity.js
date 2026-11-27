@@ -22,19 +22,19 @@ export class SatelliteObservation {
     constructor({ id, plotId, date, ndviMean, ndwiMean, surfaceTempKelvin, cloudCoveragePercent, stressAreaHectares, recommendation }) {
         requireId(plotId);
         requireDate(date);
-        requireRange(ndviMean, -1, 1);
-        requireRange(ndwiMean, -1, 1);
+        if (ndviMean != null) requireRange(ndviMean, -1, 1);
+        if (ndwiMean != null) requireRange(ndwiMean, -1, 1);
         if (cloudCoveragePercent !== undefined) requireRange(cloudCoveragePercent, 0, 100);
-        if (surfaceTempKelvin !== undefined) requireRange(surfaceTempKelvin, 0);
+        if (surfaceTempKelvin != null) requireRange(surfaceTempKelvin, 0);
         if (stressAreaHectares !== undefined) requireRange(stressAreaHectares, 0);
         this.id = id ?? 0;
         this.plotId = plotId;
         this.date = date;
         this.ndviMean = ndviMean;
         this.ndwiMean = ndwiMean;
-        this.surfaceTempKelvin = surfaceTempKelvin ?? 0;
+        this.surfaceTempKelvin = surfaceTempKelvin ?? null;
         this.cloudCoveragePercent = cloudCoveragePercent ?? 0;
-        this.stressAreaHectares = stressAreaHectares ?? 0;
+        this.stressAreaHectares = stressAreaHectares ?? null;
         this.recommendation = recommendation ?? '';
     }
 }

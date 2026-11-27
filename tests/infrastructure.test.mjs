@@ -43,3 +43,15 @@ test('Assignment saves use C# agronomist IDs and never write a fake collection',
  assert.equal(request.url,'/agronomist-assignments/5');assert.deepEqual(JSON.parse(request.data),{agronomistUserId:8});assert.equal(result.advisorUserId,8);
  await assert.rejects(api.save({status:'INACTIVE'},true),{name:'PendingContractError'});
 });
+
+test('Satellite C# capturedAt and nullable indices remain valid without fabricated values', async () => {
+ const {SatelliteObservationAssembler:A}=await load('crop-health/infrastructure/assemblers/satellite-observation.assembler.js');
+ const item=A.toEntityFromResource({id:1,plotId:2,capturedAt:'2026-11-20T10:00:00Z',ndviMean:null,ndwiMean:null,surfaceTempKelvin:null,cloudCoveragePercent:10});
+ assert.equal(item.date,'2026-11-20T10:00:00Z');assert.equal(item.ndviMean,null);assert.equal(item.surfaceTempKelvin,null);
+});
+test('Crop import and bulletin requests match C# field names', async () => {
+ const {CropHealthApi}=await load('crop-health/infrastructure/crop-health-api.js');const api=new CropHealthApi();let req;
+ api.http.defaults.adapter=async config=>{req=config;return {data:{id:1},status:200,headers:{},config};};
+ await api.importObservation(2,'2026-11-01T00:00:00Z','2026-11-20T23:59:59Z');assert.equal(req.url,'/satellite-observations/import');assert.equal(JSON.parse(req.data).plotId,2);
+ await api.publishBulletin({agronomistId:3,region:'Lima',title:' Alert ',content:' Content '});assert.deepEqual(JSON.parse(req.data),{agronomistId:3,region:'Lima',title:'Alert',content:'Content'});
+});

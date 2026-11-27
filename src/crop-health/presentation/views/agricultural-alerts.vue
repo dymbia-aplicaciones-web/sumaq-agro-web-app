@@ -1,4 +1,5 @@
 <script setup>
+import RegionalBulletins from "../components/regional-bulletins.vue";
 import {watch} from "vue";
 import {useI18n} from "vue-i18n";
 import useCropHealthStore from "../../application/crop-health.store.js";
@@ -48,6 +49,7 @@ watch(() => store.selectedPlot, plot => { if (plot) store.loadAlerts(plot.region
       </pv-card>
       <message-card v-if="store.alerts.length === 0" icon="pi pi-check-circle" :message="t('crop-health.no-alerts')"/>
     </div>
+    <regional-bulletins v-if="store.selectedPlot" :region="store.selectedPlot.region" :agronomist-id="store.activeUser?.experience === 'AGRONOMIST' ? store.activeUser.id : null"/>
     <p v-if="!store.alertsLoading && !store.alertsError && !store.selectedPlot">{{ t('crop-health.no-plots') }}</p>
   </div>
 </template>

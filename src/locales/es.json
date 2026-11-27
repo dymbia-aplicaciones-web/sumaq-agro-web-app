@@ -1418,6 +1418,17 @@
     "assignedAt": "Fecha de asignación",
     "reassign": "Reasignar",
     "assign": "Asignar",
-    "noAssignments": "No hay asignaciones registradas."
+    "noAssignments": "No hay asignaciones registradas.",
+    "bulletins": "Boletines regionales",
+    "noBulletins": "No hay boletines para esta región.",
+    "title": "Título",
+    "content": "Contenido",
+    "publish": "Publicar boletín",
+    "startDate": "Fecha inicial",
+    "endDate": "Fecha final",
+    "importObservations": "Importar observaciones satelitales",
+    "invalidDates": "La fecha inicial no puede ser posterior a la final.",
+    "confirmApplication": "Confirmar aplicación",
+    "applied": "Aplicado"
   }
 }

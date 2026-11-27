@@ -37,6 +37,26 @@ export class CropHealthApi extends BaseApi {
         this.#prescriptionsEndpoint = new TechnicalPrescriptionsApiEndpoint(this);
     }
 
+    async importObservation(plotId, start, end) {
+        const {data} = await this.http.post('/satellite-observations/import', {plotId, start, end});
+        return data;
+    }
+
+    async getBulletinsByRegion(region) {
+        const {data} = await this.http.get('/regional-bulletins', {params: {region}});
+        return data;
+    }
+
+    async publishBulletin({agronomistId, region, title, content}) {
+        const {data} = await this.http.post('/regional-bulletins', {agronomistId, region, title: title.trim(), content: content.trim()});
+        return data;
+    }
+
+    async applyPrescription(id) {
+        const {data} = await this.http.patch(`/technical-prescriptions/${id}/application`);
+        return TechnicalPrescriptionAssembler.toEntityFromResource(data);
+    }
+
     /** @param {number} plotId - Plot. @returns {Promise<Array>} Satellite observations of the plot. */
     getObservationsByPlot(plotId) {
         return this.#observationsEndpoint.getByPlot(plotId);
