@@ -6,9 +6,6 @@ const qualityCertificatesEndpointPath  = import.meta.env.VITE_QUALITY_CERTIFICAT
 
 /**
  * Infrastructure gateway for Harvest Certification bounded-context endpoints.
- * `/public-traceability` has no Fake API collection: the public page joins
- * the certificate and its batch instead (as the Angular app does).
- *
  * @class HarvestCertificationApi
  * @extends BaseApi
  */
@@ -49,6 +46,16 @@ export class HarvestCertificationApi extends BaseApi {
                 if (error.response?.status === 404) return null;
                 throw error;
             });
+    }
+
+    async findCertificate(certificateNumber) {
+        const {data} = await this.http.get(qualityCertificatesEndpointPath, {params: {certificateNumber}});
+        return data;
+    }
+
+    async revokeCertificate(id) {
+        const {data} = await this.http.post(`${qualityCertificatesEndpointPath}/${id}/revocation`);
+        return data;
     }
 
     downloadCertificate(id) {

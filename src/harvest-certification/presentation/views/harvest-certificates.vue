@@ -1,4 +1,5 @@
 <script setup>
+import BatchWorkbench from "../components/batch-workbench.vue";
 import {computed, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import useHarvestCertificationStore from "../../application/harvest-certification.store.js";
@@ -164,6 +165,7 @@ watch(() => iamStore.currentUser, () => {
 
 <template>
   <div class="harvest">
+    <batch-workbench v-if="iamStore.currentRole==='COOPERATIVE_DIRECTOR'" :user-id="iamStore.currentUserId" :members="store.members" @changed="store.load"/>
     <pv-progress-bar v-if="store.loading" mode="indeterminate" style="height: 4px" :aria-label="t('harvest-certification.loading')"/>
 
     <!-- Farmer: own certificates with the QR -->
