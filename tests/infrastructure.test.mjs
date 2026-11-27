@@ -65,3 +65,10 @@ test('Real payment is explicitly blocked until C# checkout contracts are enabled
  const {SubscriptionsApi}=await load('subscriptions/infrastructure/subscriptions-api.js');
  await assert.rejects(new SubscriptionsApi().startPaymentCheckout({planCode:'SEED',billingCycle:'MONTHLY'}),{name:'PendingContractError'});
 });
+
+test('Certificate lookup and revocation use confirmed C# contracts',async()=>{
+ const {HarvestCertificationApi}=await load('harvest-certification/infrastructure/harvest-certification-api.js');const api=new HarvestCertificationApi();let req;
+ api.http.defaults.adapter=async config=>{req=config;return {data:{id:4,status:'REVOKED'},status:200,headers:{},config};};
+ await api.findCertificate('CERT-1');assert.equal(req.url,'/quality-certificates');assert.deepEqual(req.params,{certificateNumber:'CERT-1'});
+ const result=await api.revokeCertificate(4);assert.equal(req.url,'/quality-certificates/4/revocation');assert.equal(result.status,'REVOKED');
+});
