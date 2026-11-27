@@ -23,7 +23,22 @@ dist-ssr
 *.sln
 *.sw?
 
-# Local browser verification artifacts
-playwright-report/
-test-results/
-.qa/
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Firebase (caché y logs de despliegue)
+.firebase/
+firebase-debug.log*
+ui-debug.log*
+firestore-debug.log*
+
+# Caché de herramientas y Windows
+.vite/
+.eslintcache
+Thumbs.db
+desktop.ini
+
+# Base de datos local de prueba (descomenta si db.json cambia al hacer pruebas)
+# db.json
