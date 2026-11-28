@@ -3,7 +3,7 @@ import useIamStore from "./iam/application/iam.store.js";
 import {createRouter, createWebHistory} from "vue-router";
 import i18n from "./i18n.js";
 import iamRoutes from "./iam/presentation/iam-routes.js";
-import fieldManagementRoutes from "./field-management/presentation/field-management-routes.js";
+import farmingRoutes from "./farming/farming.routes.js";
 import cropHealthRoutes from "./crop/crop.routes.js";
 import profilesRoutes from "./profiles/presentation/profiles-routes.js";
 import harvestCertificationRoutes, {publicTraceabilityRoutes} from "./harvest-certification/presentation/harvest-certification-routes.js";
@@ -32,7 +32,7 @@ const routes = [
         component: layout,
         children: [
             { path: '',                       name: 'home',                   redirect: () => useIamStore().currentUser?.initialRoute ?? { name: 'iam-sign-in' } },
-            { path: 'field-management',       children: fieldManagementRoutes, meta: { requiresActiveSubscription: true } },
+            { path: 'field-management',       children: farmingRoutes, meta: { requiresActiveSubscription: true } },
             { path: 'crop-health',            children: cropHealthRoutes, meta: { requiresActiveSubscription: true } },
             { path: 'profiles',               children: profilesRoutes, meta: { requiresActiveSubscription: true } },
             { path: 'harvest-certification',  children: harvestCertificationRoutes, meta: { requiresActiveSubscription: true } },
