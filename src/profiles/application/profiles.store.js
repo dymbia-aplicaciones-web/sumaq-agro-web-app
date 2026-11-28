@@ -1,6 +1,6 @@
 import {Cooperative} from '../domain/model/entities/cooperative.entity.js';
 import {PlotAdvisorAssignmentsApi} from '../infrastructure/plot-advisor-assignments.api.js';
-import {FieldManagementApi} from '../../field-management/infrastructure/field-management-api.js';
+import {FarmingApi} from '../../farming/infrastructure/farming-api.js';
 import {HarvestCertificationApi} from '../../harvest-certification/infrastructure/harvest-certification-api.js';
 import {HarvestBatchAssembler} from '../../harvest-certification/infrastructure/harvest-batch.assembler.js';
 import {QualityCertificateAssembler} from '../../harvest-certification/infrastructure/quality-certificate.assembler.js';
@@ -22,7 +22,7 @@ import {TechnicalAdvisor} from "../domain/model/entities/technical-advisor.entit
 
 const profilesApi = new ProfilesApi();
 const assignmentsApi = new PlotAdvisorAssignmentsApi();
-const fieldsApi = new FieldManagementApi();
+const fieldsApi = new FarmingApi();
 const harvestApi = new HarvestCertificationApi();
 
 /**

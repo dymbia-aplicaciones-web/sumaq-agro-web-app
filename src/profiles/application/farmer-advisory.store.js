@@ -8,14 +8,14 @@
 import {defineStore} from "pinia";
 import {computed, ref, watch} from "vue";
 import useIamStore from "../../iam/application/iam.store.js";
-import useFieldManagementStore from "../../field-management/application/field-management.store.js";
-import {FieldManagementApi} from "../../field-management/infrastructure/field-management-api.js";
+import useFarmingStore from "../../farming/application/farming.store.js";
+import {FarmingApi} from "../../farming/infrastructure/farming-api.js";
 import {ProfilesApi} from "../infrastructure/profiles-api.js";
 import {PlotAdvisorAssignmentsApi} from "../infrastructure/plot-advisor-assignments.api.js";
 
 const profiles = new ProfilesApi();
 const api = new PlotAdvisorAssignmentsApi();
-const fieldsApi = new FieldManagementApi();
+const fieldsApi = new FarmingApi();
 
 /**
  * Reactive store that exposes the advisor of each plot of the farmer.
@@ -24,7 +24,7 @@ const fieldsApi = new FieldManagementApi();
  */
 const useFarmerAdvisoryStore = defineStore('farmer-advisory', () => {
     const session = useIamStore();
-    const fields = useFieldManagementStore();
+    const fields = useFarmingStore();
 
     const participant = ref(null);
     const advisorState = ref([]);
