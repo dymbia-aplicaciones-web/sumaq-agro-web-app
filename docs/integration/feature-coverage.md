@@ -24,15 +24,15 @@ Reference is the completed Angular frontend. Destination is Vue/PrimeVue and the
 | farming/plot-registration | `src/field-management/presentation/views/plot-registration.vue` | Existing/adapted; see verification and backend gaps |
 | farming/registered-plots | `src/field-management/presentation/views/registered-plots.vue` | Adapted: real list/register; deletion explicitly unavailable until C# defines it (C) |
 | farming/soil-analysis | `src/field-management/presentation/views/soil-baseline.vue` | Existing/adapted; see verification and backend gaps |
-| crop/advisor-plots | `src/crop-health/presentation/views/advisor-plots.vue` | Existing/adapted; see verification and backend gaps |
-| crop/agricultural-alerts | `src/crop-health/presentation/views/agricultural-alerts.vue` | Adapted: saved alerts/forecasts and bulletin read/publish; forecast provider import pending (B) |
-| crop/crop-health | `src/crop-health/presentation/views/crop-health-monitoring.vue` | Partial: observation read/import and boundary viewer; authenticated raster prepared, pending C# imagery (B) |
-| crop/diagnosis-inbox | `src/crop-health/presentation/views/diagnosis-inbox.vue` | Existing/adapted; see verification and backend gaps |
-| crop/farmer-case | `src/crop-health/presentation/views/farmer-case.vue` | Adapted to reference final prescription application workflow; demo follow-up collections no longer loaded |
-| crop/field-inspections | `src/crop-health/presentation/views/field-inspections.vue` | Existing/adapted; see verification and backend gaps |
-| crop/pest-report-form | `src/crop-health/presentation/views/pest-report-form.vue` | Existing/adapted; see verification and backend gaps |
-| crop/prescription-form | `src/crop-health/presentation/views/prescription-form.vue` | Existing/adapted; see verification and backend gaps |
-| crop/prescriptions | `src/crop-health/presentation/views/prescriptions.vue` | Existing/adapted; see verification and backend gaps |
+| crop/advisor-plots | `src/crop/presentation/views/advisor-plots/advisor-plots.vue` | Existing/adapted; see verification and backend gaps |
+| crop/agricultural-alerts | `src/crop/presentation/views/agricultural-alerts/agricultural-alerts.vue` | Adapted: saved alerts/forecasts and bulletin read/publish; forecast provider import pending (B) |
+| crop/crop-health | `src/crop/presentation/views/crop-health/crop-health.vue` | Partial: observation read/import and boundary viewer; authenticated raster prepared, pending C# imagery (B) |
+| crop/diagnosis-inbox | `src/crop/presentation/views/diagnosis-inbox/diagnosis-inbox.vue` | Existing/adapted; see verification and backend gaps |
+| crop/farmer-case | `src/crop/presentation/views/farmer-case/farmer-case.vue` | Adapted to reference final prescription application workflow; demo follow-up collections no longer loaded |
+| crop/field-inspections | `src/crop/presentation/views/field-inspections/field-inspections.vue` | Existing/adapted; see verification and backend gaps |
+| crop/pest-report-form | `src/crop/presentation/views/pest-report-form/pest-report-form.vue` | Existing/adapted; see verification and backend gaps |
+| crop/prescription-form | `src/crop/presentation/views/prescription-form/prescription-form.vue` | Existing/adapted; see verification and backend gaps |
+| crop/prescriptions | `src/crop/presentation/views/prescriptions/prescriptions.vue` | Existing/adapted; see verification and backend gaps |
 | certification/harvest-certificates | `src/harvest-certification/presentation/views/harvest-certificates.vue` | Adapted: stepwise processing, issue, lookup, revoke and PDF; real persistence test pending local backend |
 | certification/public-traceability | `src/harvest-certification/presentation/views/public-traceability.vue` | Existing/adapted; see verification and backend gaps |
 | subscriptions/billing-history | `src/subscriptions/presentation/views/billing-history.vue` | Existing/adapted; see verification and backend gaps |
