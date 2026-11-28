@@ -177,17 +177,31 @@ test("Checkout redirects accept Mercado Pago HTTPS URLs and reject untrusted des
   ])
     assert.throws(() => validatedCheckoutUrl(url));
 });
-test("Real payment is explicitly blocked until C# checkout contracts are enabled", async () => {
-  const { SubscriptionsApi } = await load(
-    "subscriptions/infrastructure/subscriptions-api.js",
-  );
-  await assert.rejects(
-    new SubscriptionsApi().startPaymentCheckout({
-      planCode: "SEED",
-      billingCycle: "MONTHLY",
-    }),
-    { name: "PendingContractError" },
-  );
+test("Subscriptions use the current C# cancellation and provider contracts", async () => {
+  const { SubscriptionsApi } = await load("subscriptions/infrastructure/subscriptions-api.js");
+  const api = new SubscriptionsApi();
+  const requests = [];
+  api.http.defaults.adapter = async config => {
+    requests.push({url: config.url, body: config.data && JSON.parse(config.data)});
+    const data = config.url.endsWith('/cancellation')
+      ? {id: 3, planCode: 'SEED', billingCycle: 'MONTHLY', status: 'CANCELLED', startDate: '2026-11-01', endDate: '2026-12-01'}
+      : config.url.endsWith('/checkout-sessions')
+        ? {reference: 'ref-1', amount: 49, currency: 'PEN', checkoutUrl: 'https://www.mercadopago.com.pe/checkout/v1/redirect?pref_id=1'}
+        : {reference: 'ref-1', subscriptionId: 3, amount: 49, currency: 'PEN', status: 'COMPLETED', attemptedAt: '2026-11-28T12:00:00Z'};
+    return {data, status: 200, headers: {}, config};
+  };
+  await api.updateSubscription({id: 3, userId: 7});
+  const checkout = await api.startPaymentCheckout({planCode: 'SEED', billingCycle: 'MONTHLY'});
+  assert.equal(checkout.reference, 'ref-1');
+  const payment = await api.confirmPayment('123456');
+  assert.equal(payment.status, 'COMPLETED');
+  assert.equal(payment.transactionToken, 'ref-1');
+  assert.equal(payment.paidAt.toISOString(), '2026-11-28T12:00:00.000Z');
+  assert.deepEqual(requests, [
+    {url: '/subscriptions/me/cancellation', body: undefined},
+    {url: '/subscriptions/me/checkout-sessions', body: {planCode: 'SEED', billingCycle: 'MONTHLY'}},
+    {url: '/subscriptions/me/payment-confirmations', body: {paymentId: '123456'}}
+  ]);
 });
 
 test("Certificate lookup and revocation use confirmed C# contracts", async () => {
