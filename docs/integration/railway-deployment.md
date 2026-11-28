@@ -25,3 +25,17 @@ VITE_PAYMENT_CHECKOUT_ENABLED is a build argument (default true); false disables
 Backend Release build and 315 internal checks pass without external services. Frontend infrastructure tests verify cancellation and the provider request/response contract. Live registration and profile reads must also be checked through the deployed gateway; these are separate from fixture-based browser tests.
 
 Deployments can be uploaded from the checked local directory with Railway CLI without pushing Git. Git feature commits and merges remain local until the owner pushes develop.
+
+## Verified deployment, 2026-11-28
+
+- Existing production project: gregarious-unity. MySQL volume was retained.
+- Backend upload: 3b6e3752-1fe7-41a8-9cbd-3a056632ba9c (SUCCESS).
+- Frontend upload: d43b68f2-cf50-43ae-ab3f-375000d921ff (SUCCESS).
+- Public application: https://frontend-production-34d97a40.up.railway.app
+- Backend host/database/user/password were compared in memory against the MySQL service variables and matched; no credentials were printed.
+- Real API requests through the public gateway: registration 201, sign-in 200, saved profile 200, plans 200 (three plans), absent subscription 204 for a newly registered account.
+- Real Chrome form, without intercepted HTTP: registration 201, sign-in 200, redirect to subscription plans.
+- Two new registration records were created for this deployment verification. Passwords and JWTs were generated only in memory, never logged or committed.
+- Frontend infrastructure checks: 15 passed. Browser suite: 19 passed initially; the remaining confirmation scenario passed after adapting it to the explicit second confirmation step. Production build passed.
+- Provider checkout is wired to the current C# contracts. Actual Mercado Pago authorization/charge remains unverified and unavailable until the owner configures Payments__MercadoPago__AccessToken in backend Railway variables. No simulated successful payments were created.
+- Backend and frontend were uploaded with Railway CLI. Git commits/merges remain local; no Git push was executed.
