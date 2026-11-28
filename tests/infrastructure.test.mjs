@@ -114,7 +114,7 @@ test("Assignment saves use C# agronomist IDs and never write a fake collection",
 
 test("Satellite C# capturedAt and nullable indices remain valid without fabricated values", async () => {
   const { SatelliteObservationAssembler: A } = await load(
-    "crop-health/infrastructure/assemblers/satellite-observation.assembler.js",
+    "crop/infrastructure/assemblers/satellite-observation.assembler.js",
   );
   const item = A.toEntityFromResource({
     id: 1,
@@ -131,7 +131,7 @@ test("Satellite C# capturedAt and nullable indices remain valid without fabricat
 });
 test("Crop import and bulletin requests match C# field names", async () => {
   const { CropHealthApi } = await load(
-    "crop-health/infrastructure/crop-health-api.js",
+    "crop/infrastructure/crop-api.js",
   );
   const api = new CropHealthApi();
   let req;
@@ -228,10 +228,10 @@ test("Certificate lookup and revocation use confirmed C# contracts", async () =>
 });
 
 test("Campaign writes send only the fields accepted by the C# patch resource", async () => {
-  const { FieldManagementApi } = await load(
-    "field-management/infrastructure/field-management-api.js",
+  const { FarmingApi } = await load(
+    "farming/infrastructure/farming-api.js",
   );
-  const api = new FieldManagementApi();
+  const api = new FarmingApi();
   let req;
   api.http.defaults.adapter = async (config) => {
     req = config;
@@ -271,7 +271,7 @@ test("Campaign writes send only the fields accepted by the C# patch resource", a
 });
 test("Ledger round trip preserves expense date, currency and idempotency key", async () => {
   const { CampaignLedgerAssembler: A } = await load(
-    "field-management/infrastructure/assemblers/campaign-ledger.assembler.js",
+    "farming/infrastructure/assemblers/campaign-ledger.assembler.js",
   );
   const resource = {
     id: 2,
