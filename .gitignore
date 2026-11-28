@@ -42,3 +42,8 @@ desktop.ini
 
 # Base de datos local de prueba (descomenta si db.json cambia al hacer pruebas)
 # db.json
+
+# Browser verification artifacts
+.qa/
+test-results/
+playwright-report/
