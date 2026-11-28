@@ -13,14 +13,14 @@ import {QualityCertificateAssembler} from "../infrastructure/quality-certificate
 import {HarvestBatch} from "../domain/model/harvest-batch.entity.js";
 import {BatchStatus, HarvestCropType} from "../domain/model/harvest-certification.enums.js";
 import {classifyQuality, validateEvaluation} from "../domain/model/quality-grading.js";
-import {FieldManagementApi} from "../../field-management/infrastructure/field-management-api.js";
+import {FarmingApi} from "../../farming/infrastructure/farming-api.js";
 import {ProfilesApi} from "../../profiles/infrastructure/profiles-api.js";
 import useIamStore from "../../iam/application/iam.store.js";
 
 const harvestCertificationApi = new HarvestCertificationApi();
 
 const profiles = new ProfilesApi();
-const fields = new FieldManagementApi();
+const fields = new FarmingApi();
 
 /**
  * Reactive store that exposes Harvest Certification commands and queries.

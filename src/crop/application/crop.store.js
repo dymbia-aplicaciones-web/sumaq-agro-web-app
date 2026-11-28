@@ -11,8 +11,8 @@
 import {defineStore} from "pinia";
 import {computed, ref, watch} from "vue";
 import useIamStore from "../../iam/application/iam.store.js";
-import useFieldManagementStore from "../../field-management/application/field-management.store.js";
-import {FieldManagementApi} from "../../field-management/infrastructure/field-management-api.js";
+import useFarmingStore from "../../farming/application/farming.store.js";
+import {FarmingApi} from "../../farming/infrastructure/farming-api.js";
 import {ProfilesApi} from "../../profiles/infrastructure/profiles-api.js";
 import {PlotAdvisorAssignmentsApi} from "../../profiles/infrastructure/plot-advisor-assignments.api.js";
 import {CropHealthApi} from "../infrastructure/crop-api.js";
@@ -31,7 +31,7 @@ const assignmentApi = new PlotAdvisorAssignmentsApi();
 const assessmentApi = new CaseAssessmentsApi();
 const followUpApi = new TreatmentFollowUpsApi();
 const profiles = new ProfilesApi();
-const fields = new FieldManagementApi();
+const fields = new FarmingApi();
 
 /**
  * Runs a request again up to `retries` times when it fails (RxJS `retry(2)`).
@@ -57,7 +57,7 @@ const message = (error, fallback) =>
  */
 const useCropHealthStore = defineStore('crop-health', () => {
     const session = useIamStore();
-    const fieldStore = useFieldManagementStore();
+    const fieldStore = useFarmingStore();
 
     const busy = ref({});
     const errors = ref({});
