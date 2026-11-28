@@ -5,10 +5,12 @@ import { useI18n } from "vue-i18n";
 import { SubscriptionsApi } from "../../infrastructure/subscriptions-api.js";
 import { apiError } from "../../../shared/infrastructure/api-error.js";
 import { paymentCheckoutAvailable } from "../../infrastructure/payment-checkout.js";
+import useIamStore from "../../../iam/application/iam.store.js";
 import useSubscriptionsStore from "../../application/subscriptions.store.js";
 const { t } = useI18n();
 const route = useRoute();
 const store = useSubscriptionsStore();
+const iam = useIamStore();
 const result = ref(null);
 const busy = ref(false);
 const error = ref("");
@@ -32,7 +34,7 @@ watch(
       const payment = await new SubscriptionsApi().confirmPayment(id);
       if (request === revision) {
         result.value = payment;
-        store.loadMySubscription();
+        await store.loadMySubscription(iam.currentUserId);
       }
     } catch (e) {
       if (request === revision)
