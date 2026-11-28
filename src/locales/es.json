@@ -461,6 +461,7 @@
       "save-report": "No se pudo guardar el reporte. Tus datos se conservaron; intenta nuevamente.",
       "save-inspection": "No se pudo programar la inspección. Tus datos se conservaron; intenta nuevamente.",
       "save-prescription": "No se pudo guardar la receta. Tus datos se conservaron; intenta nuevamente.",
+      "apply-prescription": "No se pudo registrar la aplicación de la prescripción.",
       "session-required": "Selecciona un usuario en el acceso demo para enviar un reporte.",
       "load-plots": "No se pudieron cargar tus parcelas.",
       "not-authorized": "Tu rol no permite esta acción o el registro está fuera de tus parcelas.",
@@ -533,7 +534,7 @@
     "inspection-saved": "La inspección se programó correctamente.",
     "report-status": "Estado",
     "view-photo": "Ver foto",
-    "workflow-demo": "Los datos se guardan en la API de prueba. Las acciones disponibles dependen del rol demo seleccionado.",
+    "applied-at": "Aplicada el",
     "report-statuses": {
       "PENDING": "Pendiente",
       "INSPECTED": "Inspeccionado",
