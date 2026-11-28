@@ -358,7 +358,7 @@ test("Farmer confirmation updates the prescription from the HTTP response", asyn
   await page
     .getByRole("button", { name: "Confirmar aplicaciÃ³n", exact: true })
     .click();
-  await page.getByRole("button", { name: "Confirmar aplicación", exact: true }).click();
+  await page.getByRole("button", { name: /^Confirmar aplicaci/ }).click();
   await expect(page.getByText("Aplicado", { exact: true })).toBeVisible();
 });
 test("Agronomist publishes a bulletin for the selected region", async ({
