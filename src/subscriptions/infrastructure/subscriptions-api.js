@@ -48,7 +48,7 @@ export class SubscriptionsApi extends BaseApi {
     }
 
     async updateSubscription(subscription) {
-        const {data} = await this.http.post("/subscriptions/me/cancel");
+        const {data} = await this.http.post("/subscriptions/me/cancellation");
         return SubscriptionAssembler.toEntityFromResource({...data, userId: subscription.userId});
     }
 

@@ -1,5 +1,5 @@
-/** C# does not yet expose the Angular/Java payment-provider contracts. */
-export const paymentCheckoutAvailable = import.meta.env.VITE_PAYMENT_CHECKOUT_ENABLED === 'true';
+/** Provider checkout is supported by the C# API and can be disabled per deployment. */
+export const paymentCheckoutAvailable = import.meta.env.VITE_PAYMENT_CHECKOUT_ENABLED !== 'false';
 export const demoPaymentsAvailable = import.meta.env.DEV && import.meta.env.VITE_DEMO_PAYMENTS_ENABLED === 'true';
 export function validatedCheckoutUrl(value) {
     const url = new URL(value);
