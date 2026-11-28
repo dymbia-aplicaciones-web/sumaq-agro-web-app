@@ -2,7 +2,7 @@
 import {ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
-import useCropHealthStore from "../../../crop-health/application/crop-health.store.js";
+import useCropHealthStore from "../../../crop/application/crop.store.js";
 import AuthenticationSection from "../../../iam/presentation/components/authentication-section.vue";
 import useLayoutStore from "../../application/layout.store.js";
 

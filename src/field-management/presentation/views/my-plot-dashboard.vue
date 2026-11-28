@@ -3,7 +3,7 @@ import {computed, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
 import useIamStore from "../../../iam/application/iam.store.js";
-import useCropHealthStore from "../../../crop-health/application/crop-health.store.js";
+import useCropHealthStore from "../../../crop/application/crop.store.js";
 import useFieldManagementStore from "../../application/field-management.store.js";
 import PageHeader from "../../../shared/presentation/components/page-header.vue";
 import MessageCard from "../../../shared/presentation/components/message-card.vue";

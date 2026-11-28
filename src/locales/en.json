@@ -461,6 +461,7 @@
       "save-report": "The report could not be saved. Your data was kept; please try again.",
       "save-inspection": "The inspection could not be scheduled. Your data was kept; please try again.",
       "save-prescription": "The prescription could not be saved. Your data was kept; please try again.",
+      "apply-prescription": "Unable to record the prescription application.",
       "session-required": "Select a user on the demo access page to submit a report.",
       "load-plots": "Your plots could not be loaded.",
       "not-authorized": "Your role does not permit this action or the record is outside your plots.",
@@ -533,7 +534,7 @@
     "inspection-saved": "The inspection was scheduled successfully.",
     "report-status": "Status",
     "view-photo": "View photo",
-    "workflow-demo": "Records are saved to the test API. Available actions depend on the selected demo role.",
+    "applied-at": "Applied on",
     "report-statuses": {
       "PENDING": "Pending",
       "INSPECTED": "Inspected",
