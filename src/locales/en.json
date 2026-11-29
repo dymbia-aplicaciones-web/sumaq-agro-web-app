@@ -31,6 +31,11 @@
     "assigned-plots": "Assigned plots"
   },
   "layout": {
+    "workspace-search": "Find a section or plot…",
+    "workspace-search-short": "Search…",
+    "no-search-matches": "No matches found. Try the name of a section, plot, or region.",
+    "skip-content": "Skip to content",
+    "navigation": "Main navigation",
     "search": "Search plots…",
     "menu": "Open menu",
     "connection": "Connection status",
@@ -77,6 +82,14 @@
   },
   "field-management": {
     "dashboard": {
+      "workspace-intro": "See how your plot is doing and pick up your fieldwork.",
+      "first-plot-title": "Register your first plot",
+      "first-plot-description": "Your first plot lets you manage a campaign, record expenses, and check crop vigor.",
+      "boundary-next": "Draw the boundaries to complete this plot’s registration.",
+      "campaign-next": "Start a campaign to track expenses and yield for this plot.",
+      "campaign-current": "Campaign {season}",
+      "plot-loading": "Loading your plots…",
+      "summary-loading": "Updating the plot summary…",
       "good-morning": "Good morning, {name}!",
       "good-afternoon": "Good afternoon, {name}!",
       "good-evening": "Good evening, {name}!",
@@ -103,7 +116,7 @@
       "load-error": "We couldn't load your plot. Check your connection and try again.",
       "no-plots": "You don't have any registered plots yet.",
       "register-plot": "Register my plot",
-      "ndvi-subtitle": "NDVI index of the current season"
+      "ndvi-subtitle": "Observations for the selected plot"
     },
     "expense-category": {
       "INPUTS": "Inputs",
@@ -257,6 +270,7 @@
       "subtitle": "{plot} {'|'} Season {season}",
       "register-expense": "Register expense",
       "no-ledger": "Select a plot with an active campaign to see its expenses.",
+      "start-campaign": "Start a campaign on {plot} to begin tracking its expenses.",
       "select-plot": "View my plots",
       "ledger-closed": "This campaign is closed, so it does not accept new expenses.",
       "summary": "Cost summary",
