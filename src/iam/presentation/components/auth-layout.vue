@@ -1,4 +1,5 @@
 <script setup>
+import LegalFooter from '../../../shared/presentation/components/legal-footer.vue';
 import {useI18n} from 'vue-i18n';
 import LanguageSwitcher from '../../../shared/presentation/components/language-switcher.vue';
 
@@ -24,6 +25,7 @@ const images = import.meta.env.BASE_URL + 'images/';
         <slot/>
         <footer class="auth-footer"><i class="pi pi-leaf" aria-hidden="true"/>{{ t('iam.layout.footer') }}</footer>
       </div>
+      <legal-footer/>
     </main>
     <aside class="auth-visual" aria-hidden="true">
       <img class="auth-cover" :src="images + 'img-login-register.jpg'" alt=""/>

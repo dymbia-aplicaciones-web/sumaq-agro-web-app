@@ -14,10 +14,10 @@ export class IamApi extends BaseApi {
     }
 
     async requestPasswordReset(email) {
-        return this.http.post('/authentication/password-recovery/request', {email});
+        return this.http.post('/password-recovery-requests', {email});
     }
 
     async resetPassword(token, newPassword) {
-        return this.http.post('/authentication/password-recovery/reset', {token, newPassword});
+        return this.http.post('/password-resets', {token, newPassword});
     }
 }
