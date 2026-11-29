@@ -22,6 +22,11 @@ export class CampaignLedgersApiEndpoint extends BaseEndpoint {
      * The ledger, or `null` if the campaign has none yet.
      */
     getByCampaign(campaignId) {
-        return this.getAllBy({ campaignId }).then(response => CampaignLedgerAssembler.toEntitiesFromResponse(response)[0] ?? null);
+        return this.http.get(`/crop-campaigns/${campaignId}/campaign-ledger`)
+            .then(({data}) => CampaignLedgerAssembler.toEntityFromResource(data))
+            .catch(error => {
+                if (error.response?.status === 404) return null;
+                throw error;
+            });
     }
 }

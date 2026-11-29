@@ -1,5 +1,5 @@
 import {pendingContract} from '../../shared/infrastructure/pending-contract.js';
-export const satelliteImageryAvailable = import.meta.env.VITE_SATELLITE_IMAGERY_ENABLED === 'true';
+export const satelliteImageryAvailable = import.meta.env.VITE_SATELLITE_IMAGERY_ENABLED !== 'false';
 import {BaseApi} from "../../shared/infrastructure/base-api.js";
 import {PestReport} from "../domain/model/entities/pest-report.entity.js";
 import {PestReportAssembler} from "./assemblers/pest-report.assembler.js";
@@ -53,13 +53,18 @@ export class CropHealthApi extends BaseApi {
     }
 
     async importForecasts(plotId) {
-        if (import.meta.env.VITE_FORECAST_IMPORT_ENABLED !== 'true') return pendingContract('forecast-import');
+        if (import.meta.env.VITE_FORECAST_IMPORT_ENABLED === 'false') return pendingContract('forecast-import');
         const {data} = await this.http.post('/climate-forecasts/imports', {plotId});
         return data;
     }
 
     async importObservation(plotId, start, end) {
-        const {data} = await this.http.post('/satellite-observations/import', {plotId, start, end});
+        const {data} = await this.http.post('/satellite-observations/imports', {plotId, start, end});
+        return data;
+    }
+
+    async importLatestObservation(plotId) {
+        const {data} = await this.http.post('/satellite-observations/imports/latest', {plotId});
         return data;
     }
 
@@ -74,7 +79,7 @@ export class CropHealthApi extends BaseApi {
     }
 
     async applyPrescription(id) {
-        const {data} = await this.http.patch(`/technical-prescriptions/${id}/application`);
+        const {data} = await this.http.post(`/technical-prescriptions/${id}/application`);
         return TechnicalPrescriptionAssembler.toEntityFromResource(data);
     }
 
@@ -156,7 +161,7 @@ export class CropHealthApi extends BaseApi {
     }
 
     completeInspection(id, findings) {
-        return this.http.patch(`${this.#inspectionsEndpoint.endpointPath}/${id}/completion`, { findings })
+        return this.http.post(`${this.#inspectionsEndpoint.endpointPath}/${id}/completion`, { findings })
             .then(response => FieldInspectionAssembler.toEntityFromResource(response.data));
     }
 }

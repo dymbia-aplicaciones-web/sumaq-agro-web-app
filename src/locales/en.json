@@ -1,4 +1,5 @@
 {
+  "legalFooter": {"label":"Legal information","rights":"All rights reserved.","terms":"Terms of service","privacy":"Privacy policy","cookies":"Cookie policy"},
   "app": {
     "title": "SumaqAgro",
     "tagline": "Cultivating a better tomorrow"
@@ -121,6 +122,7 @@
     },
     "plot-status": {
       "WITHOUT_POLYGON": "Without polygon",
+      "BOUNDARY_SAVED": "Boundary saved · not synced",
       "ACTIVE_MONITORING": "Active monitoring"
     },
     "crop-type": {
@@ -217,6 +219,10 @@
       "quota": "Slots Used",
       "quota-value": "{used} of {quota} active plots",
       "sync": "Satellite Sync",
+      "subtitle-pending": "The boundary was saved. AgroMonitoring has not confirmed the link.",
+      "sync-value-pending": "Not linked",
+      "next-pending": "Open the boundary and save it again to retry synchronization.",
+      "retry": "Retry monitoring",
       "sync-value": "Active Sentinel-2/AgroMonitoring",
       "next": "You can now check the leaf vigor (NDVI) and record your expenses",
       "view-crop-health": "View Crop Health",
@@ -275,6 +281,8 @@
       "all-categories": "All"
     },
     "expense-form": {
+      "positive-integer": "Enter a whole number of at least 1.",
+      "future-date": "The expense date must be today or earlier.",
       "title": "Register an expense",
       "subtitle": "It is added to the cost ledger of {plot}.",
       "types": "Expense type",
@@ -304,6 +312,7 @@
       "HARVEST": "Harvest"
     },
     "campaigns": {
+      "choose-plot": "Plot",
       "title": "My Campaigns",
       "subtitle": "{plot} · {count} campaign(s)",
       "new": "Start New Campaign",
@@ -1385,7 +1394,7 @@
       "apply-coupon": "Apply coupon",
       "total": "Total due",
       "payment-title": "Payment",
-      "demo-notice": "This is a demo: it is not connected to Niubiz yet, and you should not enter card details. The button simulates an approved payment.",
+      "demo-notice": "The simulation buttons record test payments in SumaqAgro without sending data to Mercado Pago.",
       "back": "Back to plans",
       "simulate-payment": "Simulate approved payment",
       "payment-approved": "Demo payment approved. Your plan has been updated.",
@@ -1420,6 +1429,10 @@
     "registerCooperative": "Register a cooperative first.",
     "invitationEmail": "Agronomist email",
     "invite": "Send invitation",
+    "plotChoice": "Member plot",
+    "advisorChoice": "Team agronomist",
+    "needMemberPlots": "Link a member with registered plots in the roster.",
+    "needAdvisor": "Invite an agronomist. You can select them once they join the team.",
     "invitationHistory": "Invitations sent here are confirmed by the service. The complete invitation history is not available yet.",
     "assignments": "Plot assignments",
     "plotId": "Plot ID",
@@ -1435,12 +1448,17 @@
     "publish": "Publish bulletin",
     "startDate": "Start date",
     "endDate": "End date",
+    "importLatestObservation": "Import latest observation",
     "importObservations": "Import satellite observations",
     "invalidDates": "Start date must not follow end date.",
     "confirmApplication": "Confirm application",
     "applied": "Applied",
     "paymentPending": "Online payment is not available yet. Please try again when the payment service is enabled.",
     "pay": "Continue to Mercado Pago",
+    "checkoutTabBlocked": "Allow the browser to open the Mercado Pago tab and try again.",
+    "checkoutWaiting": "Complete your payment in the Mercado Pago tab. We will check for confirmation here.",
+    "reopenCheckout": "Reopen Mercado Pago",
+    "checkPayment": "Check payment",
     "paymentResult": "Payment result",
     "invalidPayment": "The payment reference is invalid.",
     "batchWorkspace": "Batch processing",
@@ -1493,6 +1511,7 @@
     "memberAccountsPending": "Account search and linking are not available yet.",
     "memberEditPending": "Member editing is not available yet.",
     "imageryPending": "The map shows the plot boundary. Satellite raster imagery is not available in this version.",
+    "imageryUnavailable": "This capture has recorded values, but no NDVI or NDWI map layers are available.",
     "imageryError": "Unable to load the satellite imagery.",
     "forecasts": "Saved weather forecasts",
     "noForecasts": "No saved forecasts for this region.",

@@ -1,9 +1,10 @@
 <script setup>
 import {certificateVerificationRoute} from "../../../harvest-certification/presentation/utils/certificate-verification.js";
-import {ProfilesApi} from "../../infrastructure/profiles-api.js";
+import {ProfilesApi, memberAccountsAvailable} from "../../infrastructure/profiles-api.js";
 import {computed, reactive, ref, watch} from 'vue';
 import {useI18n} from 'vue-i18n';
 import {useRoute, useRouter} from 'vue-router';
+import {apiError} from '../../../shared/infrastructure/api-error.js';
 import useIamStore from '../../../iam/application/iam.store.js';
 import PlotAdvisorAssignment from '../components/plot-advisor-assignment.vue';
 import useProfilesStore from '../../application/profiles.store.js';
@@ -21,15 +22,54 @@ const status = ref('loading');
 const filter = ref('all');
 const query = ref(history.state?.memberSearch ?? '');
 const open = ref(false);
-const candidateEmail = ref(''); const candidate = ref(null); const candidateError = ref(''); const candidateBusy=ref(false);
-const memberAccountsAvailable = import.meta.env.VITE_MEMBER_ACCOUNTS_ENABLED === 'true';
-async function findCandidate(){if(candidateBusy.value||!result.value||!candidateEmail.value.trim())return;candidateBusy.value=true;candidate.value=null;candidateError.value='';
-try{candidate.value=await new ProfilesApi().findMemberCandidate(result.value.organization.id,candidateEmail.value);}catch{candidateError.value=t('integration.pending');}finally{candidateBusy.value=false;}}
-async function linkCandidate(){if(!selected.value||!result.value||candidateBusy.value)return;candidateBusy.value=true;candidateError.value='';
-try{await new ProfilesApi().linkMemberByEmail(result.value.organization.id,selected.value.id,candidateEmail.value);await load();}catch{candidateError.value=t('integration.pending');}finally{candidateBusy.value=false;}}
+const candidateEmail = ref('');
+const candidate = ref(null);
+const candidateError = ref('');
+const candidateBusy = ref(false);
+const profilesApi = new ProfilesApi();
+
+async function findCandidate() {
+    const organization = result.value?.organization;
+    const memberId = selected.value?.id;
+    const email = candidateEmail.value.trim();
+    if (candidateBusy.value || !organization || !memberId || !email) return;
+
+    candidateBusy.value = true;
+    candidate.value = null;
+    candidateError.value = '';
+    try {
+        const match = await profilesApi.findMemberCandidate(organization.id, email);
+        if (selected.value?.id === memberId && candidateEmail.value.trim() === email) {
+            candidate.value = match;
+        }
+    } catch (error) {
+        candidateError.value = apiError(error, t('integration.loadError')).message;
+    } finally {
+        candidateBusy.value = false;
+    }
+}
+
+async function linkCandidate() {
+    const member = selected.value;
+    const organization = result.value?.organization;
+    const match = candidate.value;
+    if (!member || !organization || !match || match.alreadyMember || candidateBusy.value) return;
+
+    candidateBusy.value = true;
+    candidateError.value = '';
+    try {
+        await profilesApi.linkMemberByEmail(organization.id, member.id, match.email);
+        candidate.value = null;
+        candidateEmail.value = '';
+        await load();
+    } catch (error) {
+        candidateError.value = apiError(error, t('integration.loadError')).message;
+    } finally {
+        candidateBusy.value = false;
+    }
+}
 
 const account = ref(null);
-const plotOptions = ref(null);
 const supervision = ref(null);
 const harvest = ref(null);
 const detailsError = ref('');
@@ -83,14 +123,18 @@ watch(() => iam.currentUser, () => {
     open.value = false;
     void load();
 }, { immediate: true });
-watch(() => route.params.id, () => { open.value = false; });
+watch(() => route.params.id, () => {
+    open.value = false;
+    candidate.value = null;
+    candidateEmail.value = '';
+    candidateError.value = '';
+});
 watch(selected, async (member, _, onCleanup) => {
     let current = true;
     onCleanup(() => { current = false; });
     harvest.value = null;
     supervision.value = null;
     detailsError.value = '';
-    plotOptions.value = null;
     account.value = null;
     if (!member) return;
     const requests = await Promise.allSettled([
@@ -104,16 +148,15 @@ watch(selected, async (member, _, onCleanup) => {
     if (requests.some(request => request.status === 'rejected')) detailsError.value = key + '.error';
 });
 
-async function runDetail(action, errorKey, refresh = true) {
+async function runDetail(action, errorKey) {
     if (detailsBusy.value || !selected.value) return;
     const member = selected.value;
     detailsBusy.value = true;
     detailsError.value = '';
     try {
-        const value = await action(member, result.value.organization);
+        await action(member, result.value.organization);
         if (selected.value !== member) return;
-        if (refresh) await load();
-        else plotOptions.value = value;
+        await load();
     } catch {
         if (selected.value === member) detailsError.value = errorKey;
     } finally {
@@ -249,20 +292,13 @@ async function save() {
           <pv-message severity="info">{{t('integration.memberEditPending')}}</pv-message>
           <section v-if="!selected.userId" class="flex flex-column gap-2 mt-3">
             <pv-message v-if="!memberAccountsAvailable" severity="info">{{t('integration.memberAccountsPending')}}</pv-message>
-            <label for="candidate-email">{{t('iam.fields.email')}}</label><pv-input-text id="candidate-email" v-model="candidateEmail" type="email" :disabled="!memberAccountsAvailable||candidateBusy"/>
+            <label for="candidate-email">{{t('iam.fields.email')}}</label><pv-input-text id="candidate-email" v-model="candidateEmail" @update:model-value="candidate = null" type="email" :disabled="!memberAccountsAvailable||candidateBusy"/>
             <pv-button :label="t('integration.search')" :disabled="!memberAccountsAvailable||candidateBusy" @click="findCandidate"/>
             <template v-if="candidate"><p>{{candidate.firstName}} {{candidate.lastName}}</p><pv-button :label="t(key+'.link-account')" :disabled="candidateBusy||candidate.alreadyMember" @click="linkCandidate"/></template>
             <pv-message v-if="candidateError" severity="error">{{candidateError}}</pv-message>
           </section>
           <h2>{{ t(key + '.plots') }}</h2>
           <p v-if="!selected.userId">{{ t(key + '.link-account-first') }}</p>
-          <pv-button v-else :disabled="detailsBusy" :label="t(key + '.link-plot')"
-                     @click="runDetail(member => store.linkablePlots(member), key + '.link-error', false)"/>
-          <p v-if="plotOptions && !plotOptions.length">{{ t(key + '.no-linkable-plots') }}</p>
-          <div v-if="plotOptions?.length" class="flex flex-wrap gap-2">
-            <pv-button v-for="plot in plotOptions" :key="plot.id" outlined :disabled="detailsBusy" :label="plot.name"
-                       @click="runDetail((member, organization) => store.linkMemberPlot(organization, member.id, plot.id), key + '.link-error')"/>
-          </div>
           <p v-if="!selected.plots.length">{{ t(key + '.no-plots') }}</p>
           <ul v-else>
             <li v-for="(plot, index) in selected.plots" :key="plot.id">

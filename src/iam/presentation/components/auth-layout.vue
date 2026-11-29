@@ -1,4 +1,5 @@
 <script setup>
+import LegalFooter from '../../../shared/presentation/components/legal-footer.vue';
 import {useI18n} from 'vue-i18n';
 import LanguageSwitcher from '../../../shared/presentation/components/language-switcher.vue';
 
@@ -23,6 +24,7 @@ const images = import.meta.env.BASE_URL + 'images/';
         </header>
         <slot/>
         <footer class="auth-footer"><i class="pi pi-leaf" aria-hidden="true"/>{{ t('iam.layout.footer') }}</footer>
+        <legal-footer class="auth-legal-footer"/>
       </div>
     </main>
     <aside class="auth-visual" aria-hidden="true">
@@ -115,6 +117,14 @@ const images = import.meta.env.BASE_URL + 'images/';
   font-size: 11px;
   line-height: 1.6;
   text-align: center;
+}
+.auth-legal-footer {
+  justify-content: center;
+  color: #52665a;
+  text-align: center;
+}
+.auth-legal-footer :deep(nav) {
+  justify-content: center;
 }
 .auth-footer .pi {
   width: 17px;

@@ -10,11 +10,9 @@ const props = defineProps({
   /** @type {import('../../../domain/model/entities/crop-campaign.entity.js').CropCampaign} Current campaign of the plot, if it has one. */
   campaign: { type: Object, default: null },
   /** Position of the plot in the plan (1, 2, 3...). */
-  position: { type: Number, required: true },
-  /** Prevents overlapping plot mutations or deletion before ownership has loaded. */
-  deletionDisabled: { type: Boolean, default: false }
+  position: { type: Number, required: true }
 });
-const emit = defineEmits(['view-on-dashboard', 'view-monitoring', 'delineate', 'view-detail', 'record-soil', 'remove']);
+const emit = defineEmits(['view-on-dashboard', 'view-monitoring', 'delineate', 'view-detail', 'record-soil']);
 
 const { t, locale } = useI18n();
 const menu = ref();
@@ -22,8 +20,7 @@ const menuItems = computed(() => [
   { label: 'field-management.plots.view-on-dashboard', icon: 'pi pi-home', command: () => emit('view-on-dashboard', props.plot) },
   { label: 'field-management.plots.view-detail', icon: 'pi pi-map', command: () => emit('view-detail', props.plot) },
   { label: 'field-management.soil.title', icon: 'pi pi-list-check', command: () => emit('record-soil', props.plot) },
-  { label: 'field-management.plots.delineate', icon: 'pi pi-pencil', command: () => emit('delineate', props.plot) },
-  { label: 'common.delete', icon: 'pi pi-trash', disabled: props.deletionDisabled, command: () => emit('remove', props.plot) }
+  { label: 'field-management.plots.delineate', icon: 'pi pi-pencil', command: () => emit('delineate', props.plot) }
 ]);
 </script>
 
@@ -43,7 +40,7 @@ const menuItems = computed(() => [
     <template #content>
       <span class="sa-chip">
         <i :class="plot.isMonitored() ? 'pi pi-sun' : 'pi pi-clock'" aria-hidden="true"/>
-        {{ t(`field-management.plot-status.${plot.status}`) }}
+        {{ t(`field-management.plot-status.${plot.monitoringStatus}`) }}
       </span>
       <h2 class="plot-name">{{ plot.name }}</h2>
       <pv-divider class="plot-divider"/>
@@ -60,7 +57,7 @@ const menuItems = computed(() => [
       <pv-button v-if="plot.isMonitored()" class="card-action" icon="pi pi-arrow-right" icon-pos="right"
                  :label="t('field-management.plots.view-monitoring')" @click="emit('view-monitoring', plot)"/>
       <pv-button v-else class="card-action" icon="pi pi-arrow-right" icon-pos="right"
-                 :label="t('field-management.plots.delineate')" @click="emit('delineate', plot)"/>
+                 :label="t(plot.hasPolygon() ? 'field-management.saved.retry' : 'field-management.plots.delineate')" @click="emit('delineate', plot)"/>
     </template>
   </pv-card>
 </template>

@@ -96,8 +96,14 @@ export class FieldPlot {
         return this.boundary.length >= 3;
     }
 
-    /** @returns {boolean} `true` when the plot is linked to AgroMonitoring. */
+    /** Display status combines the saved boundary and the confirmed provider link. */
+    get monitoringStatus() {
+        if (this.isMonitored()) return PlotStatus.ACTIVE_MONITORING;
+        return this.hasPolygon() ? 'BOUNDARY_SAVED' : PlotStatus.WITHOUT_POLYGON;
+    }
+
+    /** @returns {boolean} Whether the plot has a confirmed AgroMonitoring link. */
     isMonitored() {
-        return this.status === PlotStatus.ACTIVE_MONITORING;
+        return this.status === PlotStatus.ACTIVE_MONITORING && Boolean(this.agroMonitoringPolygonId);
     }
 }

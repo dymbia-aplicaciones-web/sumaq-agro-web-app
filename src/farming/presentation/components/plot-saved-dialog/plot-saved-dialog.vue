@@ -29,7 +29,7 @@ const close = (result) => {
     <div class="flex flex-column align-items-center text-center pt-4">
       <i class="pi pi-check-circle saved-icon" aria-hidden="true"/>
       <h2>{{ t('field-management.saved.title') }}</h2>
-      <p class="sa-muted mt-1 mb-3">{{ t('field-management.saved.subtitle') }}</p>
+      <p class="sa-muted mt-1 mb-3">{{ t(plot.isMonitored() ? 'field-management.saved.subtitle' : 'field-management.saved.subtitle-pending') }}</p>
 
       <section class="saved-summary">
         <h3>{{ t('field-management.saved.summary') }}</h3>
@@ -43,15 +43,15 @@ const close = (result) => {
           <dt>{{ t('field-management.saved.quota') }}</dt>
           <dd>{{ t('field-management.saved.quota-value', { used: plotCount, quota: plotQuota }) }}</dd>
           <dt>{{ t('field-management.saved.sync') }}</dt>
-          <dd><span class="sync-pill">{{ t('field-management.saved.sync-value') }}</span></dd>
+          <dd><span class="sync-pill">{{ t(plot.isMonitored() ? 'field-management.saved.sync-value' : 'field-management.saved.sync-value-pending') }}</span></dd>
         </dl>
       </section>
 
       <pv-divider/>
-      <p class="mt-3">{{ t('field-management.saved.next') }}</p>
+      <p class="mt-3">{{ t(plot.isMonitored() ? 'field-management.saved.next' : 'field-management.saved.next-pending') }}</p>
     </div>
-    <div class="saved-actions">
-      <pv-button outlined class="sa-pill" :label="t('field-management.saved.view-crop-health')" @click="close('crop-health')"/>
+    <div class="saved-actions" :class="{ 'single-action': !plot.isMonitored() }">
+      <pv-button v-if="plot.isMonitored()" outlined class="sa-pill" :label="t('field-management.saved.view-crop-health')" @click="close('crop-health')"/>
       <pv-button class="sa-pill" :label="t('field-management.saved.manage-plots')" @click="close('plots')"/>
     </div>
   </pv-dialog>
@@ -113,6 +113,10 @@ h2 {
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   padding-bottom: 8px;
+}
+
+.saved-actions.single-action {
+  grid-template-columns: 1fr;
 }
 
 @media (max-width: 479.98px) {

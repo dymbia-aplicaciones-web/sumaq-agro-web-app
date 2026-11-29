@@ -6,7 +6,7 @@ const emit = defineEmits(["changed", "imported"]);
 const { t } = useI18n();
 const {
   email,
-  assignments,
+  plots, advisors, assignments,
   sent,
   busy,
   loading,
@@ -42,9 +42,6 @@ const {
             :loading="busy"
           />
         </form>
-        <pv-message severity="info">{{
-          t("integration.invitationHistory")
-        }}</pv-message>
         <p v-for="item in sent" :key="item.id">
           {{ item.email }} · {{ item.status }}
         </p>
@@ -59,11 +56,8 @@ const {
           data-key="id"
           responsive-layout="scroll"
         >
-          <pv-column field="plotId" :header="t('integration.plotId')" />
-          <pv-column
-            field="agronomistUserId"
-            :header="t('integration.advisorId')"
-          />
+          <pv-column :header="t('integration.plotChoice')"><template #body="{data}">{{ plots.find(p => p.id === data.plotId)?.label ?? '—' }}</template></pv-column>
+          <pv-column :header="t('integration.advisorChoice')"><template #body="{data}">{{ advisors.find(a => a.agronomistUserId === data.agronomistUserId)?.email ?? '—' }}</template></pv-column>
           <pv-column field="assignedAt" :header="t('integration.assignedAt')" />
           <pv-column
             ><template #body="{ data }"
@@ -80,25 +74,16 @@ const {
           <template #empty>{{ t("integration.noAssignments") }}</template>
         </pv-data-table>
         <form class="team-form" @submit.prevent="assign">
-          <label for="team-plot">{{
-            t("integration.plotId")
-          }}</label><pv-input-number
-            input-id="team-plot"
-            v-model="plotId"
-            :min="1"
-            :disabled="busy || !!editing"
-          />
-          <label for="team-advisor">{{
-            t("integration.advisorId")
-          }}</label><pv-input-number
-            input-id="team-advisor"
-            v-model="advisorId"
-            :min="1"
-            :disabled="busy"
-          />
+          <label for="team-plot">{{ t('integration.plotChoice') }}</label>
+          <pv-select input-id="team-plot" v-model="plotId" :options="plots" option-label="label" option-value="id" filter :placeholder="t('integration.plotChoice')" :disabled="busy || !!editing" />
+          <label for="team-advisor">{{ t('integration.advisorChoice') }}</label>
+          <pv-select input-id="team-advisor" v-model="advisorId" :options="advisors" option-label="email" option-value="agronomistUserId" filter :placeholder="t('integration.advisorChoice')" :disabled="busy" />
+          <span v-if="!loading && !error && !plots.length">{{ t('integration.needMemberPlots') }}</span>
+          <span v-if="!loading && !error && !advisors.length">{{ t('integration.needAdvisor') }}</span>
           <pv-button
             type="submit"
             :loading="busy"
+            :disabled="!plotId || !advisorId || loading"
             :label="t(editing ? 'integration.reassign' : 'integration.assign')"
           />
           <pv-button

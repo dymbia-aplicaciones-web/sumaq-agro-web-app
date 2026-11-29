@@ -7,7 +7,7 @@ const { t } = useI18n();
 const { start, end, busy, error, run } = useSatelliteImport(props, t, emit);
 </script>
 <template>
-  <form class="import-form" @submit.prevent="run">
+  <form class="import-form" @submit.prevent="run()">
     <label for="sat-start">{{
       t("integration.startDate")
     }}</label><pv-input-text
@@ -30,6 +30,8 @@ const { start, end, busy, error, run } = useSatelliteImport(props, t, emit);
       :label="t('integration.importObservations')"
       :loading="busy"
     />
+    <pv-button type="button" severity="secondary" :disabled="busy"
+      :label="t('integration.importLatestObservation')" @click="run(true)" />
     <pv-message v-if="error" severity="error">{{ error }}</pv-message>
   </form>
 </template>

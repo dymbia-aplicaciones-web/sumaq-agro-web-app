@@ -41,6 +41,7 @@ export default defineStore('satellite-imagery', () => {
             const data = await api.getSatelliteTile(selection.plotId, selection.observationId, index, z, x, y, signal);
             if (request === current && !current.signal.aborted && !signal.aborted) return data;
         } catch (cause) {
+            if (cause.response?.status === 404) return;
             if (request === current && !current.signal.aborted && !signal.aborted) {
                 error.value = true;
                 throw cause;

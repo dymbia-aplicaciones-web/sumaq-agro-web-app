@@ -83,6 +83,12 @@ const onExport = (summary) => store.exportCostReport(new ExportCampaignCostRepor
     <pv-progress-bar v-if="store.loading" mode="indeterminate" style="height: 4px" :aria-label="t('common.loading')"/>
 
     <page-header :breadcrumbs="breadcrumbs" :title="t('field-management.campaigns.title')" :subtitle="subtitle">
+      <div v-if="store.plots.length > 1" class="campaign-plot-picker">
+        <label for="campaign-plot">{{ t('field-management.campaigns.choose-plot') }}</label>
+        <pv-select input-id="campaign-plot" :model-value="store.selectedPlot?.id"
+                   :options="store.plots" option-label="name" option-value="id"
+                   :disabled="store.loading || store.syncing" fluid @update:model-value="store.selectPlot"/>
+      </div>
       <pv-button v-if="store.selectedPlot && !store.hasCampaignInProgress" class="sa-pill start" icon="pi pi-plus"
                  :label="t('field-management.campaigns.new')" @click="router.push('/field-management/campaigns/new')"/>
     </page-header>
@@ -123,6 +129,12 @@ const onExport = (summary) => store.exportCostReport(new ExportCampaignCostRepor
 </template>
 
 <style scoped>
+.campaign-plot-picker {
+  display: grid;
+  gap: 4px;
+  width: min(16rem, 100%);
+}
+
 .start.p-button {
   height: 48px;
 }

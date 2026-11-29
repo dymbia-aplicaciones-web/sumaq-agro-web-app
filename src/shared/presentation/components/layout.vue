@@ -1,4 +1,5 @@
 <script setup>
+import LegalFooter from './legal-footer.vue';
 import LeftSidebar from "./left-sidebar.vue";
 import Toolbar from "./toolbar.vue";
 import useLayoutStore from "../../application/layout.store.js";
@@ -28,6 +29,7 @@ const layoutStore = useLayoutStore();
       <toolbar/>
       <main class="content">
         <router-view/>
+      <legal-footer/>
       </main>
     </div>
   </div>

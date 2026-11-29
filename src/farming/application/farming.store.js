@@ -418,8 +418,8 @@ const useFarmingStore = defineStore('farming', () => {
         if (loading.value || !campaign?.isActive() || ledgersByCampaign.value.get(campaignId) !== null) return;
         const revision = sessionRevision;
         startLoading();
-        const ledger = new CampaignLedger({ id: 0, campaignId, yieldUnit: yieldUnitOf(campaign.cropType) });
-        fieldManagementApi.createLedger(ledger)
+
+        fieldManagementApi.getLedgerByCampaign(campaignId)
             .then(saved => {
                 if (revision !== sessionRevision) return;
                 setLedger(campaignId, saved);
@@ -468,23 +468,24 @@ const useFarmingStore = defineStore('farming', () => {
             return;
         }
         const revision = sessionRevision;
-        const closedLedger = currentLedger && !currentLedger.frozen ? copyLedger(currentLedger) : null;
-        try {
-            if (closedLedger && actualYield) closedLedger.actualYield = actualYield.actualYield;
-            if (closedLedger) closedLedger.frozen = true;
-        } catch (cause) {
-            fail(cause, 'field-management.errors.close-campaign');
-            return;
-        }
         startLoading();
-        const closing = current.isActive()
-            ? fieldManagementApi.updateCampaign(new CropCampaign({ ...current, status: CampaignStatus.FINISHED }))
-            : Promise.resolve(current);
+        const prior = current.isActive() && currentLedger && actualYield
+            ? fieldManagementApi.updateLedgerYield({...currentLedger, actualYield: actualYield.actualYield})
+                .then(saved => {
+                    if (revision === sessionRevision) setLedger(current.id, saved);
+                })
+            : Promise.resolve();
+        const closing = prior.then(() => {
+            if (revision !== sessionRevision) return null;
+            return current.isActive()
+                ? fieldManagementApi.updateCampaign(new CropCampaign({...current, status: CampaignStatus.FINISHED}))
+                : current;
+        });
         closing
             .then(savedCampaign => {
                 if (revision !== sessionRevision) return null;
                 replaceCampaign(savedCampaign);
-                return closedLedger ? fieldManagementApi.updateLedger(closedLedger) : null;
+                return fieldManagementApi.getLedgerByCampaign(current.id);
             })
             .then(savedLedger => {
                 if (revision !== sessionRevision) return;
@@ -510,7 +511,7 @@ const useFarmingStore = defineStore('farming', () => {
             return;
         }
         saveLedger(command.ledgerId, copy => applyExpense(copy, command), 'field-management.errors.record-expense',
-            onRecorded, () => recordOffline(command, onRecorded));
+            onRecorded, () => recordOffline(command, onRecorded), () => fieldManagementApi.recordLedgerExpense(command));
     }
 
     /**
@@ -573,18 +574,13 @@ const useFarmingStore = defineStore('farming', () => {
         ledgerIds.reduce((chain, ledgerId) => chain.then(() => {
             if (revision !== sessionRevision) return;
             const operations = pending.filter(operation => operation.payload.ledgerId === ledgerId);
-            return fieldManagementApi.getLedgerById(ledgerId)
-                .then(saved => {
-                    if (revision !== sessionRevision) return null;
-                    const copy = copyLedger(saved);
-                    operations.forEach(operation => applyExpense(copy, PendingExpenseAssembler.toCommand(operation)));
-                    return fieldManagementApi.updateLedger(copy);
-                })
-                .then(updated => {
-                    if (!updated || revision !== sessionRevision) return;
-                    offlineSync.remove(operations.map(operation => operation.uuid));
-                    setLedger(updated.campaignId, updated);
-                })
+            return operations.reduce((previous, operation) => previous.then(async () => {
+                if (revision !== sessionRevision) return;
+                const updated = await fieldManagementApi.recordLedgerExpense(PendingExpenseAssembler.toCommand(operation));
+                if (revision !== sessionRevision) return;
+                offlineSync.remove([operation.uuid]);
+                setLedger(updated.campaignId, updated);
+            }), Promise.resolve())
                 // A ledger that fails (for example, it was deleted) does not stop the others.
                 .catch(cause => console.error(cause));
         }), Promise.resolve())
@@ -645,10 +641,14 @@ const useFarmingStore = defineStore('farming', () => {
             campaignsByPlot.value = new Map(campaignsByPlot.value)
                 .set(plotId, [...known.filter(item => item.id !== created.id), created]);
             setLedger(created.id, null);
-            // Policy P8: Whenever CropCampaignStarted Then OpenCampaignLedger.
-            const newLedger = new CampaignLedger({ id: 0, campaignId: created.id, yieldUnit: yieldUnitOf(created.cropType) });
-            if (setup.expectedYield) newLedger.expectedYield = setup.expectedYield.expectedYield;
-            return fieldManagementApi.createLedger(newLedger).then(createdLedger => ({ campaign: created, ledger: createdLedger }));
+            return fieldManagementApi.getLedgerByCampaign(created.id).then(async ledger => {
+                if (revision !== sessionRevision) throw new Error('Session changed');
+                if (!ledger) throw new Error('field-management.errors.campaign-ledger-pending');
+                const saved = setup.expectedYield
+                    ? await fieldManagementApi.updateLedgerYield({...ledger, expectedYield: setup.expectedYield.expectedYield})
+                    : ledger;
+                return {campaign: created, ledger: saved};
+            });
         });
     }
 
@@ -694,7 +694,7 @@ const useFarmingStore = defineStore('farming', () => {
      * @param {function(): void} [onSaved] - Called after the API confirms.
      * @param {function(): void} [onOffline] - Called instead of failing when the connection was lost.
      */
-    function saveLedger(ledgerId, change, errorKey, onSaved, onOffline) {
+    function saveLedger(ledgerId, change, errorKey, onSaved, onOffline, persist = ledger => fieldManagementApi.updateLedgerYield(ledger)) {
         const current = findLedger(ledgerId);
         if (!current || loading.value || syncing.value || !findCampaign(current.campaignId)?.isActive()) return;
         const revision = sessionRevision;
@@ -706,7 +706,7 @@ const useFarmingStore = defineStore('farming', () => {
             return;
         }
         startLoading();
-        fieldManagementApi.updateLedger(copy)
+        persist(copy)
             .then(saved => {
                 if (revision !== sessionRevision) return;
                 setLedger(saved.campaignId, saved);

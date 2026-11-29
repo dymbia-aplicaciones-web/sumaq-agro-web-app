@@ -1,6 +1,6 @@
 const publicAuthentication = new Set([
-    '/tokens', '/users', '/authentication/password-recovery/request',
-    '/authentication/password-recovery/reset', '/public/traceability'
+    '/tokens', '/users', '/password-recovery-requests',
+    '/password-resets', '/public/traceability'
 ]);
 
 let readSession = () => null;

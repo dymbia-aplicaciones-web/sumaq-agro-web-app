@@ -1,4 +1,5 @@
 import {pendingContract} from '../../shared/infrastructure/pending-contract.js';
+export const memberAccountsAvailable = import.meta.env.VITE_MEMBER_ACCOUNTS_ENABLED !== 'false';
 import {BaseApi} from "../../shared/infrastructure/base-api.js";
 import {FarmerProfileAssembler} from "./assemblers/farmer-profile.assembler.js";
 import {CooperativeAssembler} from "./assemblers/cooperative.assembler.js";
@@ -34,14 +35,19 @@ export class ProfilesApi extends BaseApi {
     }
 
     async findMemberCandidate(cooperativeId, email) {
-        if (import.meta.env.VITE_MEMBER_ACCOUNTS_ENABLED !== 'true') return pendingContract('member-candidates');
+        if (!memberAccountsAvailable) return pendingContract('member-candidates');
         const {data} = await this.http.get(`/cooperatives/${cooperativeId}/member-candidates`, {params: {email: email.trim()}});
         return data;
     }
 
     async linkMemberByEmail(cooperativeId, memberId, email) {
-        if (import.meta.env.VITE_MEMBER_ACCOUNTS_ENABLED !== 'true') return pendingContract('member-account-link');
+        if (!memberAccountsAvailable) return pendingContract('member-account-link');
         const {data} = await this.http.put(`/cooperatives/${cooperativeId}/members/${memberId}/account`, {email: email.trim()});
+        return data;
+    }
+
+    async getInvitations(cooperativeId) {
+        const {data} = await this.http.get(`/cooperatives/${cooperativeId}/invitations`);
         return data;
     }
 
@@ -57,9 +63,7 @@ export class ProfilesApi extends BaseApi {
 
     async registerCooperative(directorUserId, { legalName, ruc, region }) {
         const { data } = await this.#cooperativesEndpoint.create({
-            managerUserId: directorUserId, businessName: legalName, ruc, region,
-            institutionalEmail: '', legalRepresentative: '',
-            headquartersAddress: '', switchboardPhone: ''
+            managerUserId: directorUserId, businessName: legalName, ruc, region
         });
         return CooperativeAssembler.toEntityFromResource(data);
     }

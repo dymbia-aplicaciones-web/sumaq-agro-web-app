@@ -39,7 +39,10 @@ function drawRaster() {
   rasterLayer = undefined;
   const index = selectedLayer.value.toUpperCase();
   if (map && imagery.metadata?.availableIndices.includes(index)) {
-    rasterLayer = createSatelliteIndexTileLayer(index, imagery.tile).addTo(map);
+    const boundary = store.selectedPlot?.boundary;
+    if (!boundary?.length) return;
+    const bounds = L.latLngBounds(boundary.map(vertex => [vertex.latitude, vertex.longitude]));
+    rasterLayer = createSatelliteIndexTileLayer(index, imagery.tile, bounds).addTo(map);
   }
 }
 
@@ -122,6 +125,7 @@ const downloadImage = async () => {
     </page-header>
 
     <pv-message v-if="!imagery.enabled" severity="info">{{ t('integration.imageryPending') }}</pv-message>
+    <pv-message v-if="imagery.metadata && !imagery.metadata.availableIndices.length" severity="info">{{ t('integration.imageryUnavailable') }}</pv-message>
     <pv-message v-if="imagery.error" severity="warn">{{ t('integration.imageryError') }}</pv-message>
     <satellite-import v-if="store.selectedPlot?.hasPolygon()" :plot-id="store.selectedPlot.id" @imported="store.loadObservations(store.selectedPlot.id)"/>
     <message-card v-if="store.observationsError" icon="pi pi-times-circle" :message="t(store.observationsError)" alert/>
@@ -136,7 +140,7 @@ const downloadImage = async () => {
       <label class="flex align-items-center gap-2"><pv-radio-button v-model="selectedLayer" value="ndvi" name="layer"/>NDVI</label>
       <label class="flex align-items-center gap-2"><pv-radio-button v-model="selectedLayer" value="ndwi" name="layer"/>NDWI</label>
     </div>
-    <p class="m-0">{{ t('crop-health.map-boundary-note') }}</p>
+    <p class="m-0" v-if="!imagery.metadata?.availableIndices.includes(selectedLayer.toUpperCase()) || imagery.error">{{ t('crop-health.map-boundary-note') }}</p>
 
     <div class="content-grid">
       <div class="map-card">
