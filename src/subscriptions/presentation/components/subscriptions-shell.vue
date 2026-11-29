@@ -1,4 +1,5 @@
 <script setup>
+import LegalFooter from '../../../shared/presentation/components/legal-footer.vue';
 import {useRouter} from 'vue-router';
 import {useI18n} from 'vue-i18n';
 import LanguageSwitcher from '../../../shared/presentation/components/language-switcher.vue';
@@ -23,6 +24,7 @@ const router = useRouter();
     </header>
     <main class="px-4 py-3 mx-auto" style="max-width: 72rem">
       <router-view/>
+      <legal-footer/>
     </main>
   </div>
 </template>
