@@ -21,7 +21,7 @@ const { t, locale } = useI18n();
         <span class="text-lg">{{ t('field-management.plot-detail.cadastre') }}</span>
         <span class="sa-chip ml-auto" :class="{ muted: !plot.isMonitored() }">
           <i :class="plot.isMonitored() ? 'pi pi-globe' : 'pi pi-clock'" aria-hidden="true"/>
-          {{ t(`field-management.plot-status.${plot.status}`) }}
+          {{ t(`field-management.plot-status.${plot.monitoringStatus}`) }}
         </span>
       </div>
     </template>

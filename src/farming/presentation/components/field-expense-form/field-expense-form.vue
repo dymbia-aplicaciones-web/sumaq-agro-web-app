@@ -28,6 +28,8 @@ const form = ref({
   expenseDate: new Date()
 });
 const submitted = ref(false);
+const today = new Date();
+today.setHours(23, 59, 59, 999);
 
 const activities = computed(() => LABOR_ACTIVITIES.map(key => ({ label: t(`field-management.labor-activity.${key}`) })));
 
@@ -40,11 +42,19 @@ const errors = computed(() => {
   if (props.category === ExpenseCategory.INPUTS) {
     text('inputName', 60); positive('quantity', 0.01); positive('unitPrice', 0.01);
   } else if (props.category === ExpenseCategory.LABOR) {
-    text('activity', 60); positive('workers', 1); positive('days', 0.5); positive('dailyWage', 0.01);
+    text('activity', 60); positive('dailyWage', 0.01);
+    for (const field of ['workers', 'days']) {
+      if (!Number.isInteger(value[field]) || value[field] < 1)
+        result[field] = 'field-management.expense-form.positive-integer';
+    }
   } else {
     text('route', 80); positive('cost', 0.01);
   }
-  if (!value.expenseDate) result.expenseDate = REQUIRED;
+  if (!(value.expenseDate instanceof Date) || !Number.isFinite(value.expenseDate.getTime())) {
+    result.expenseDate = REQUIRED;
+  } else if (value.expenseDate > today) {
+    result.expenseDate = 'field-management.expense-form.future-date';
+  }
   return result;
 });
 
@@ -110,7 +120,7 @@ const onSubmit = () => {
       </div>
       <div class="sa-field">
         <label for="days">{{ t('field-management.expense-form.days') }}</label>
-        <pv-input-number v-model="form.days" input-id="days" :min="0" :step="0.5" :max-fraction-digits="1" :invalid="!!errorOf('days')" fluid/>
+        <pv-input-number v-model="form.days" input-id="days" :min="1" :max-fraction-digits="0" :invalid="!!errorOf('days')" fluid/>
         <small v-if="errorOf('days')" class="sa-error">{{ errorOf('days') }}</small>
       </div>
       <div class="sa-field">
@@ -136,7 +146,7 @@ const onSubmit = () => {
 
     <div class="sa-field">
       <label for="expense-date">{{ t('field-management.expense-form.date') }}</label>
-      <pv-date-picker v-model="form.expenseDate" input-id="expense-date" date-format="dd/mm/yy" show-icon :invalid="!!errorOf('expenseDate')" fluid/>
+      <pv-date-picker v-model="form.expenseDate" input-id="expense-date" :max-date="today" date-format="dd/mm/yy" show-icon :invalid="!!errorOf('expenseDate')" fluid/>
       <small v-if="errorOf('expenseDate')" class="sa-error">{{ errorOf('expenseDate') }}</small>
     </div>
   </form>

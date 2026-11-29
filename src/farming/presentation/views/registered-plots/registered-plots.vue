@@ -2,7 +2,6 @@
 import {computed} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
-import {useConfirm} from "primevue";
 import useFarmingStore from "../../../application/farming.store.js";
 import PageHeader from "../../../../shared/presentation/components/page-header.vue";
 import MessageCard from "../../../../shared/presentation/components/message-card.vue";
@@ -13,7 +12,6 @@ import PlotSlotCard from "../../components/plot-slot-card/plot-slot-card.vue";
 /** "My registered plots": one card per plot and one per free slot of the plan (Angular `RegisteredPlotsView`, US-22, US-28). */
 const { t } = useI18n();
 const router = useRouter();
-const confirm = useConfirm();
 const store = useFarmingStore();
 
 const breadcrumbs = [
@@ -55,20 +53,6 @@ const onViewDetail = (plot) => router.push(`/field-management/plots/${plot.id}`)
 /** @param {Object} plot - Plot whose soil analysis is recorded. */
 const onRecordSoil = (plot) => router.push(`/field-management/plots/${plot.id}/soil`);
 
-/**
- * Deletes the plot only if the producer confirms.
- * @param {Object} plot - Plot to delete.
- */
-const onDeletePlot = (plot) => {
-  confirm.require({
-    message: t('field-management.plots.delete-confirm', { name: plot.name }),
-    header: t('common.delete'),
-    icon: 'pi pi-exclamation-triangle',
-    acceptProps: { label: t('common.delete'), severity: 'danger' },
-    rejectProps: { label: t('common.cancel'), severity: 'secondary', outlined: true },
-    accept: () => store.deletePlot(plot.id)
-  });
-};
 </script>
 
 <template>
@@ -93,13 +77,11 @@ const onDeletePlot = (plot) => {
           :plot="plot"
           :campaign="campaigns.get(plot.id)"
           :position="index + 1"
-          :deletion-disabled="store.loading || !store.plotQuotaReady"
           @view-on-dashboard="onSelectPlot"
           @view-monitoring="onViewMonitoring"
           @delineate="onDelineate"
           @view-detail="onViewDetail"
-          @record-soil="onRecordSoil"
-          @remove="onDeletePlot"/>
+          @record-soil="onRecordSoil"/>
       <!-- Free slots of the plan (US-22) -->
       <plot-slot-card v-for="number in freeSlots" :key="number" :position="number" @register="onRegisterNewPlot"/>
     </section>
