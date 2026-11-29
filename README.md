@@ -161,13 +161,12 @@ Business bounded contexts are organized directly under `src/`, with four layers:
 
 ```text
 sumaqAgro-app-web-/
-├── public/                                # Static assets copied into the build
+├── public/                                # Static assets (assets/ and images/) copied into the build
 ├── server/
 │   ├── db.json                            # Mock API collections
 │   ├── routes.json                        # Mock API resource mappings
 │   └── start.sh                           # Fake API startup script
 ├── src/
-│   ├── assets/                            # Assets imported by the application
 │   ├── locales/
 │   │   ├── es.json                        # Spanish translations
 │   │   └── en.json                        # English translations

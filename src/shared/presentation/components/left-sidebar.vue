@@ -6,7 +6,7 @@ import LanguageSwitcher from "./language-switcher.vue";
 import {activeNavigationLink, navigationFor} from "./navigation-config.js";
 import useIamStore from "../../../iam/application/iam.store.js";
 import useLayoutStore from "../../application/layout.store.js";
-import logo from "../../../assets/logo-sumaqagro.png";
+const logo = import.meta.env.BASE_URL + 'assets/logo-sumaqagro.png';
 
 const online = ref(navigator.onLine);
 const updateConnection = () => online.value = navigator.onLine;
