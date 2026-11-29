@@ -7,6 +7,7 @@ import {SetExpectedYieldCommand} from "../../../domain/model/commands/set-expect
 import {ExpenseCategory} from "../../../domain/model/entities/expense-entry.entity.js";
 import PageHeader from "../../../../shared/presentation/components/page-header.vue";
 import MessageCard from "../../../../shared/presentation/components/message-card.vue";
+import PlotSelector from "../../../../crop/presentation/components/plot-selector/plot-selector.vue";
 import LedgerSummaryCards, {EXPENSE_CATEGORY_ICONS} from "../../components/ledger-summary-cards/ledger-summary-cards.vue";
 import ExpenseCategoryFilter from "../../components/expense-category-filter/expense-category-filter.vue";
 import ExpenseList from "../../components/expense-list/expense-list.vue";
@@ -41,9 +42,10 @@ const categoryFilter = ref(null);
 const expenseHistory = computed(() => store.ledger ? store.ledger.expenseHistory(categoryFilter.value) : []);
 
 /** Subtitle, e.g. "Pampa Alta | Season 2026-I". */
-const subtitle = computed(() => store.selectedPlot
-    ? t('field-management.finances.subtitle', { plot: store.selectedPlot.name, season: store.activeCampaign?.season ?? '' })
-    : '');
+const subtitle = computed(() => store.selectedPlot && store.activeCampaign
+    ? t('field-management.finances.subtitle', {plot: store.selectedPlot.name, season: store.activeCampaign.season})
+    : store.selectedPlot?.name ?? '');
+const canStartCampaign = computed(() => store.selectedPlot && !store.hasCampaignInProgress);
 
 /** @param {number} expectedYield - New expected yield. */
 const onExpectedYieldChange = (expectedYield) => {
@@ -75,6 +77,9 @@ const onExpectedYieldChange = (expectedYield) => {
       </div>
     </page-header>
 
+    <plot-selector v-if="store.plots.length > 1" class="finance-plot-selector" :plots="store.plots"
+                   :selected-plot-id="store.selectedPlotId" :disabled="store.loading" @plot-selected="store.selectPlot"/>
+
     <offline-sync-banner :online="store.online" :pending="store.pendingExpenseCount" :syncing="store.syncing" @sync="store.syncPendingExpenses()"/>
 
     <message-card v-if="store.error" icon="pi pi-times-circle" :message="t(store.error)" alert/>
@@ -91,9 +96,12 @@ const onExpectedYieldChange = (expectedYield) => {
                          @expected-yield-change="onExpectedYieldChange"/>
       </div>
     </template>
-    <message-card v-else-if="!store.loading" icon="pi pi-receipt" :message="t('field-management.finances.no-ledger')">
+    <message-card v-else-if="!store.loading && !store.error" icon="pi pi-receipt"
+                  :message="canStartCampaign ? t('field-management.finances.start-campaign', {plot: store.selectedPlot.name}) : t('field-management.finances.no-ledger')">
       <template #actions>
-        <pv-button :label="t('field-management.finances.select-plot')" @click="router.push('/field-management/plots')"/>
+        <pv-button v-if="canStartCampaign" :label="t('field-management.campaigns.new')" icon="pi pi-plus"
+                   @click="router.push({name: 'field-management-campaign-new'})"/>
+        <pv-button v-else :label="t('field-management.finances.select-plot')" @click="router.push('/field-management/plots')"/>
       </template>
     </message-card>
   </div>
@@ -108,6 +116,11 @@ const onExpectedYieldChange = (expectedYield) => {
 
 .register.p-button {
   height: 48px;
+}
+
+.finance-plot-selector {
+  width: min(280px, 100%);
+  min-width: 0;
 }
 
 .finances-grid {

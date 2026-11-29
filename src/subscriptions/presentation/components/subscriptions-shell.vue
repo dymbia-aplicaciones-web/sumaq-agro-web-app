@@ -1,5 +1,6 @@
 <script setup>
 import LegalFooter from '../../../shared/presentation/components/legal-footer.vue';
+import RouteContent from '../../../shared/presentation/components/route-content.vue';
 import {useRouter} from 'vue-router';
 import {useI18n} from 'vue-i18n';
 import LanguageSwitcher from '../../../shared/presentation/components/language-switcher.vue';
@@ -23,14 +24,15 @@ const router = useRouter();
       </div>
     </header>
     <main class="px-4 py-3 mx-auto" style="max-width: 72rem">
-      <router-view/>
+      <route-content/>
       <legal-footer/>
     </main>
   </div>
 </template>
 
 <style scoped>
-.subscriptions-shell { background: #f1f2ea; }
+.subscriptions-shell { background: var(--sa-surface-container-low); }
+.subscriptions-shell > header { background: var(--sa-surface); border-bottom: 1px solid var(--sa-outline-variant); }
 strong { font-size: 1.35rem; }
 strong span { color: #076600; }
 .shell-language { width: auto; }

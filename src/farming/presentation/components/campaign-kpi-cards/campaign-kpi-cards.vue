@@ -10,6 +10,7 @@ const props = defineProps({
   campaign: { type: Object, default: null },
   ledger: { type: Object, default: null },
   observation: { type: Object, default: null },
+  showMapAction: { type: Boolean, default: true },
   satelliteLoading: { type: Boolean, default: false },
   satelliteError: { type: Boolean, default: false }
 });
@@ -28,7 +29,7 @@ const categoryShares = computed(() => props.ledger
 <template>
   <section class="kpi-grid" role="region" :aria-label="t('field-management.dashboard.summary')">
     <!-- Leaf health from the selected plot observations -->
-    <pv-card class="kpi-card sa-dark-card">
+    <pv-card class="kpi-card sa-card">
       <template #title>
         <span class="kpi-title"><i class="pi pi-sun" aria-hidden="true"/>{{ t('field-management.dashboard.leaf-health') }}</span>
       </template>
@@ -41,13 +42,13 @@ const categoryShares = computed(() => props.ledger
         </template>
         <p v-else class="kpi-note">{{ t('field-management.dashboard.leaf-health-pending') }}</p>
       </template>
-      <template #footer>
-        <pv-button class="kpi-action" icon="pi pi-map" :label="t('field-management.dashboard.view-satellite-map')" @click="router.push('/crop-health/monitoring')"/>
+      <template v-if="showMapAction" #footer>
+        <pv-button text class="kpi-action" icon="pi pi-arrow-right" icon-pos="right" :label="t('field-management.dashboard.view-satellite-map')" @click="router.push('/crop-health/monitoring')"/>
       </template>
     </pv-card>
 
     <!-- Total spend (US-16, US-17, US-19) -->
-    <pv-card class="kpi-card sa-dark-card">
+    <pv-card v-if="campaign" class="kpi-card sa-card">
       <template #title>
         <span class="kpi-title">
           <i class="pi pi-dollar" aria-hidden="true"/>{{ t('field-management.dashboard.total-spend') }}
@@ -66,12 +67,12 @@ const categoryShares = computed(() => props.ledger
         <p v-else class="kpi-note">{{ t('field-management.dashboard.no-expenses') }}</p>
       </template>
       <template #footer>
-        <pv-button class="kpi-action" icon="pi pi-receipt" :label="t('field-management.dashboard.view-expenses')" @click="router.push('/field-management/finances')"/>
+        <pv-button text class="kpi-action" icon="pi pi-arrow-right" icon-pos="right" :label="t('field-management.dashboard.view-expenses')" @click="router.push('/field-management/finances')"/>
       </template>
     </pv-card>
 
     <!-- Breakeven price (US-18) -->
-    <pv-card class="kpi-card sa-dark-card">
+    <pv-card v-if="campaign" class="kpi-card sa-card">
       <template #title>
         <span class="kpi-title"><i class="pi pi-chart-line" aria-hidden="true"/>{{ t('field-management.dashboard.breakeven-title') }}</span>
       </template>
@@ -103,8 +104,8 @@ const categoryShares = computed(() => props.ledger
 <style scoped>
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 20px;
 }
 
 .kpi-card {
@@ -122,13 +123,21 @@ const categoryShares = computed(() => props.ledger
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  color: var(--sa-on-tertiary);
-  font-size: 18px;
+  gap: 9px;
+  color: var(--sa-on-surface);
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .kpi-title > i {
-  font-size: 1.6rem;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sa-radius-control);
+  background: var(--sa-surface-container-low);
+  color: var(--sa-primary);
+  font-size: 0.95rem;
 }
 
 .kpi-label {
@@ -138,26 +147,25 @@ const categoryShares = computed(() => props.ledger
 
 .kpi-value {
   margin: 0;
-  color: var(--sa-tertiary-fixed-dim);
+  color: var(--sa-forest);
   font-size: 28px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .kpi-unit {
-  color: var(--sa-on-tertiary);
+  color: var(--sa-on-surface-variant);
   font-size: 14px;
   font-weight: 400;
 }
 
 .kpi-note {
   margin: 4px 0 0;
-  opacity: 0.9;
+  color: var(--sa-on-surface-variant);
 }
 
 .kpi-action.p-button {
-  border-color: var(--sa-surface);
-  border-radius: 9999px;
-  background: var(--sa-surface);
-  color: var(--sa-on-surface);
+  margin-inline-start: -0.5rem;
+  padding-inline: 0.5rem;
 }
 </style>

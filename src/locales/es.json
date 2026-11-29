@@ -31,6 +31,11 @@
     "assigned-plots": "Parcelas asignadas"
   },
   "layout": {
+    "workspace-search": "Buscar sección o parcela…",
+    "workspace-search-short": "Buscar…",
+    "no-search-matches": "No encontramos coincidencias. Prueba con el nombre de una sección, parcela o región.",
+    "skip-content": "Saltar al contenido",
+    "navigation": "Navegación principal",
     "search": "Buscar parcela…",
     "menu": "Abrir menú",
     "connection": "Estado de conexión",
@@ -77,16 +82,24 @@
   },
   "field-management": {
     "dashboard": {
+      "workspace-intro": "Consulta el estado de tu parcela y continúa con el trabajo de campo.",
+      "first-plot-title": "Registra tu primera parcela",
+      "first-plot-description": "Con tu primera parcela podrás organizar una campaña, registrar gastos y consultar el vigor del cultivo.",
+      "boundary-next": "Dibuja los límites para completar el registro de esta parcela.",
+      "campaign-next": "Inicia una campaña para llevar los gastos y el rendimiento de esta parcela.",
+      "campaign-current": "Campaña {season}",
+      "plot-loading": "Cargando tus parcelas…",
+      "summary-loading": "Actualizando el resumen de la parcela…",
       "good-morning": "¡Buen día, {name}!",
       "good-afternoon": "¡Buenas tardes, {name}!",
       "good-evening": "¡Buenas noches, {name}!",
       "campaign": "Campaña",
-      "view-all-plots": "Ver todos mis lotes",
+      "view-all-plots": "Ver todas mis parcelas",
       "summary": "Resumen de mi parcela",
-      "leaf-health": "Salud Foliar",
+      "leaf-health": "Salud foliar",
       "leaf-health-pending": "El vigor de tu cultivo (NDVI) aparecerá aquí cuando se active el monitoreo satelital.",
       "view-satellite-map": "Ver mapa satelital",
-      "total-spend": "Gasto Total",
+      "total-spend": "Gasto total",
       "total-invested": "Total invertido",
       "view-expenses": "Ver mis gastos",
       "breakeven-title": "Precio para no perder",
@@ -103,7 +116,7 @@
       "load-error": "No pudimos cargar tu parcela. Revisa tu conexión e inténtalo de nuevo.",
       "no-plots": "Aún no tienes parcelas registradas.",
       "register-plot": "Registrar mi parcela",
-      "ndvi-subtitle": "Índice NDVI de la campaña actual"
+      "ndvi-subtitle": "Observaciones de la parcela seleccionada"
     },
     "expense-category": {
       "INPUTS": "Insumos",
@@ -257,6 +270,7 @@
       "subtitle": "{plot} {'|'} Campaña {season}",
       "register-expense": "Registrar gasto",
       "no-ledger": "Selecciona una parcela con una campaña activa para ver sus gastos.",
+      "start-campaign": "Inicia una campaña en {plot} para empezar a registrar sus gastos.",
       "select-plot": "Ver mis parcelas",
       "ledger-closed": "Esta campaña está cerrada, por eso no acepta gastos nuevos.",
       "summary": "Resumen de costos",

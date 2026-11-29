@@ -51,6 +51,11 @@ const { t } = useI18n();
   gap: 16px;
 }
 
+.page-header > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .breadcrumb {
   display: flex;
   flex-wrap: wrap;
@@ -67,6 +72,7 @@ const { t } = useI18n();
 
 .breadcrumb a:hover {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .breadcrumb i {
@@ -84,6 +90,7 @@ h1 {
   font-size: 36px;
   line-height: 44px;
   font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 h1.compact {
@@ -92,7 +99,8 @@ h1.compact {
 }
 
 .subtitle {
-  margin: 0;
+  max-width: 66ch;
+  margin: 4px 0 0;
   color: var(--sa-on-surface-variant);
 }
 
