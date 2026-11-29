@@ -1,5 +1,5 @@
 <script setup>
-import {ref} from 'vue';
+import {onBeforeUnmount, onMounted, ref} from 'vue';
 import {SubscriptionsApi} from '../../infrastructure/subscriptions-api.js';
 import {paymentCheckoutAvailable, demoPaymentsAvailable, validatedCheckoutUrl} from '../../infrastructure/payment-checkout.js';
 import {apiError} from '../../../shared/infrastructure/api-error.js';
@@ -19,10 +19,111 @@ const router = useRouter();
 const store = useSubscriptionsStore();
 const iam = useIamStore();
 
-const redirecting = ref(false); const checkoutError = ref('');
-async function pay(){if(redirecting.value||!store.selectedPlan||!paymentCheckoutAvailable)return;
-redirecting.value=true;checkoutError.value='';try{const checkout=await new SubscriptionsApi().startPaymentCheckout({planCode:store.selectedPlan.code,billingCycle:store.billingCycle});window.location.assign(validatedCheckoutUrl(checkout.checkoutUrl));}
-catch(e){checkoutError.value=apiError(e,t('integration.saveError')).message;redirecting.value=false;}}
+const api = new SubscriptionsApi();
+const redirecting = ref(false);
+const checkoutError = ref('');
+const checkoutReference = ref('');
+const checkoutUrl = ref('');
+const checking = ref(false);
+const storageKey = `sumaqagro.checkout.${iam.currentUserId}`;
+const checkoutUser = iam.currentUser;
+const pollingController = new AbortController();
+let pollTimer;
+
+async function checkPayment() {
+  if (!checkoutReference.value || checking.value || iam.currentUser !== checkoutUser) return;
+  checking.value = true;
+  checkoutError.value = '';
+  try {
+    const payment = await api.confirmCheckout(checkoutReference.value, pollingController.signal);
+    if (pollingController.signal.aborted || iam.currentUser !== checkoutUser) return;
+    if (payment.status === PaymentStatus.COMPLETED) {
+      await store.loadMySubscription(iam.currentUserId, false);
+      if (pollingController.signal.aborted || iam.currentUser !== checkoutUser) return;
+      if (store.hasActivePlan) {
+        sessionStorage.removeItem(storageKey);
+        checkoutReference.value = '';
+        checkoutUrl.value = '';
+        clearInterval(pollTimer);
+        await router.replace(iam.currentUser.initialRoute);
+      } else {
+        checkoutError.value = t('integration.loadError');
+      }
+    } else if (payment.status === PaymentStatus.REJECTED) {
+      sessionStorage.removeItem(storageKey);
+      checkoutReference.value = '';
+      checkoutUrl.value = '';
+      clearInterval(pollTimer);
+      checkoutError.value = t('subscriptions.checkout.payment-rejected');
+    }
+  } catch (error) {
+    if (!pollingController.signal.aborted) {
+      checkoutError.value = apiError(error, t('integration.loadError')).message;
+      clearInterval(pollTimer);
+    }
+  } finally {
+    checking.value = false;
+  }
+}
+
+function watchPayment() {
+  clearInterval(pollTimer);
+  let remaining = 36;
+  pollTimer = setInterval(() => {
+    if (--remaining === 0) clearInterval(pollTimer);
+    void checkPayment();
+  }, 8000);
+  void checkPayment();
+}
+
+onMounted(() => {
+  if (!paymentCheckoutAvailable) return;
+  const saved = sessionStorage.getItem(storageKey);
+  if (!saved) return;
+  try {
+    const checkout = JSON.parse(saved);
+    checkoutUrl.value = validatedCheckoutUrl(checkout.url);
+    checkoutReference.value = checkout.reference;
+    watchPayment();
+  } catch {
+    sessionStorage.removeItem(storageKey);
+  }
+});
+
+onBeforeUnmount(() => {
+  clearInterval(pollTimer);
+  pollingController.abort();
+});
+
+async function pay() {
+  if (redirecting.value || checkoutReference.value || !store.selectedPlan || !paymentCheckoutAvailable) return;
+  checkoutError.value = '';
+  const paymentTab = window.open('about:blank', '_blank');
+  if (!paymentTab) {
+    checkoutError.value = t('integration.checkoutTabBlocked');
+    return;
+  }
+  paymentTab.opener = null;
+  redirecting.value = true;
+  try {
+    const checkout = await api.startPaymentCheckout({planCode: store.selectedPlan.code, billingCycle: store.billingCycle});
+    if (pollingController.signal.aborted || iam.currentUser !== checkoutUser) {
+      paymentTab.close();
+      return;
+    }
+    const url = validatedCheckoutUrl(checkout.checkoutUrl);
+    paymentTab.location.replace(url);
+    checkoutReference.value = checkout.reference;
+    checkoutUrl.value = url;
+    sessionStorage.setItem(storageKey, JSON.stringify({reference: checkout.reference, url}));
+    watchPayment();
+  } catch (error) {
+    paymentTab.close();
+    checkoutError.value = apiError(error, t('integration.saveError')).message;
+  } finally {
+    redirecting.value = false;
+  }
+}
 
 const breadcrumbs = [
   { label: 'subscriptions.catalog.title', link: '/subscriptions/plans' },
@@ -45,15 +146,16 @@ const onApplyCoupon = (code) => store.applyCoupon(new ApplyCouponCommand({ subsc
  * Submits a demo payment without collecting card details.
  * @param {string} status - `COMPLETED` or `REJECTED`.
  */
-const onPay = (status) => {
+const onPay = async (status) => {
   const amount = store.checkoutAmount;
   if (!amount || !store.selectedPlan || store.processing) return;
-  store.submitPayment(new SubmitPaymentCommand({
+  const activated = await store.submitPayment(new SubmitPaymentCommand({
     subscriptionId: subscriptionId(),
     cardToken: 'demo-payment-token',
     amount,
     simulatedStatus: status
   }));
+  if (activated && iam.currentUser?.initialRoute) await router.replace(iam.currentUser.initialRoute);
 };
 
 /** Leaves checkout and clears its transient state. */
@@ -69,6 +171,11 @@ const onReturnToCatalog = () => {
 
     <page-header :breadcrumbs="breadcrumbs" :title="t('subscriptions.checkout.title')" :subtitle="t('subscriptions.checkout.subtitle')"/>
 
+    <pv-message v-if="checkoutReference" severity="info">
+      {{ t('integration.checkoutWaiting') }}
+      <a v-if="checkoutUrl" :href="checkoutUrl" target="_blank" rel="noopener noreferrer">{{ t('integration.reopenCheckout') }}</a>
+      <pv-button text :label="t('integration.checkPayment')" :loading="checking" @click="watchPayment" />
+    </pv-message>
     <pv-message v-if="checkoutError" severity="error">{{checkoutError}}</pv-message>
     <pv-message v-if="!paymentCheckoutAvailable && !demoPaymentsAvailable" severity="info">{{t('integration.paymentPending')}}</pv-message>
     <message-card v-if="store.error" icon="pi pi-times-circle" :message="t(store.error)" alert/>
@@ -129,8 +236,8 @@ const onReturnToCatalog = () => {
 
         <div class="payment-actions">
           <pv-button outlined :label="t('subscriptions.checkout.back')" :disabled="store.processing" @click="onReturnToCatalog"/>
-          <pv-button v-if="paymentCheckoutAvailable" icon="pi pi-lock" :label="t('integration.pay')" :loading="redirecting" :disabled="store.processing" @click="pay"/>
-           <div v-if="demoPaymentsAvailable && store.paymentResult !== PaymentStatus.COMPLETED" class="demo-payment-actions">
+          <pv-button v-if="paymentCheckoutAvailable" icon="pi pi-lock" :label="t('integration.pay')" :loading="redirecting" :disabled="store.processing || Boolean(checkoutReference)" @click="pay"/>
+           <div v-if="demoPaymentsAvailable && !checkoutReference && store.paymentResult !== PaymentStatus.COMPLETED" class="demo-payment-actions">
             <pv-button outlined :label="t('subscriptions.checkout.simulate-rejection')" :disabled="store.processing || !store.checkoutAmount"
                        @click="onPay(PaymentStatus.REJECTED)"/>
             <pv-button icon="pi pi-lock" :label="t('subscriptions.checkout.simulate-payment')" :disabled="store.processing || !store.checkoutAmount"

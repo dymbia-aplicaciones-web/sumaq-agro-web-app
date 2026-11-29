@@ -62,7 +62,7 @@ export class SubscriptionsApi extends BaseApi {
     }
 
     async submitDemoPayment({userId, plan, status, cycle}) {
-        const {data} = await this.http.post("/subscriptions/me/checkout", {
+        const {data} = await this.http.post("/subscriptions/me/demo-payments", {
             planCode: plan.code,
             billingCycle: cycle,
             simulatedOutcome: status
@@ -71,6 +71,12 @@ export class SubscriptionsApi extends BaseApi {
             subscription: data.status === PaymentStatus.COMPLETED ? await this.getSubscriptionByUserId(userId) : null,
             payment: PaymentAssembler.toEntityFromResource(data)
         };
+    }
+
+    async confirmCheckout(reference, signal) {
+        const {data} = await this.http.post('/subscriptions/me/payment-confirmations/by-reference', null,
+            {params: {reference}, signal});
+        return PaymentAssembler.toEntityFromResource(data);
     }
 
     async startPaymentCheckout({planCode, billingCycle}) {

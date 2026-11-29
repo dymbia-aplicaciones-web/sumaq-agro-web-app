@@ -206,7 +206,7 @@ const useSubscriptionsStore = defineStore('subscriptions', () => {
         processing.value = true;
         error.value = null;
 
-        subscriptionsApi.submitDemoPayment({ userId, plan, current, command, status, cycle: billingCycle.value })
+        return subscriptionsApi.submitDemoPayment({ userId, plan, current, command, status, cycle: billingCycle.value })
             .then(({ subscription: saved, payment }) => {
                 if (iamStore.currentUser !== user) return;
                 if (saved) {
@@ -216,8 +216,9 @@ const useSubscriptionsStore = defineStore('subscriptions', () => {
                     coupon.value = null;
                 }
                 if (payment) payments.value = [payment, ...payments.value];
-                paymentResult.value = status;
+                paymentResult.value = payment.status;
                 processing.value = false;
+                return payment.status === PaymentStatus.COMPLETED && saved?.hasAccess() === true;
             })
             .catch(cause => {
                 if (iamStore.currentUser !== user) return;
