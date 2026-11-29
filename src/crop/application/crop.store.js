@@ -165,8 +165,8 @@ const useCropHealthStore = defineStore('crop-health', () => {
     /** Resolves explicit active plot grants without requiring a cooperative membership. */
     async function advisorScope(user) {
         const advisor = { userId: user.id, name: user.displayName };
-        const assignments = await assignmentApi.getMine();
-        const plotIds = [...new Set(assignments.map(assignment => assignment.plotId))];
+        const assignments = await assignmentApi.getMine(user.id);
+        const plotIds = [...new Set(assignments.filter(assignment => assignment.active).map(assignment => assignment.plotId))];
         const assignedPlots = plotIds.length ? await fields.getPlotsByIds(plotIds) : [];
         return { plots: assignedPlots, advisors: [advisor], advisor };
     }

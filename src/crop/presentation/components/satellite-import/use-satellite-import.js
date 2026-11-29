@@ -16,9 +16,9 @@ export function useSatelliteImport(props, t, emit = () => {}) {
       error.value = "";
     },
   );
-  async function run() {
-    if (busy.value || !start.value || !end.value) return;
-    if (start.value > end.value) {
+  async function run(latest = false) {
+    if (busy.value || (!latest && (!start.value || !end.value))) return;
+    if (!latest && start.value > end.value) {
       error.value = t("integration.invalidDates");
       return;
     }
@@ -26,7 +26,9 @@ export function useSatelliteImport(props, t, emit = () => {}) {
     busy.value = true;
     error.value = "";
     try {
-      await new CropHealthApi().importObservation(
+      const api = new CropHealthApi();
+      if (latest) await api.importLatestObservation(props.plotId);
+      else await api.importObservation(
         props.plotId,
         new Date(start.value + "T00:00:00Z").toISOString(),
         new Date(end.value + "T23:59:59Z").toISOString(),
