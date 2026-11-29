@@ -3,7 +3,7 @@ import useSatelliteImageryStore from '../../../application/satellite-imagery.sto
 import {createSatelliteIndexTileLayer} from '../../../infrastructure/satellite-index-tile-layer.js';
 import SatelliteImport from "../../components/satellite-import/satellite-import.vue";
 import L from "leaflet";
-import {nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
+import {computed, nextTick, onBeforeUnmount, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
 import {useToast} from "primevue";
@@ -25,7 +25,21 @@ const { t, locale } = useI18n();
 const mapContainer = ref();
 const selectedBase = ref('satellite');
 const selectedLayer = ref('ndvi');
+const selectedObservationId = ref(null);
 const exportingImage = ref(false);
+const captureDate = date => formatDate(date, locale.value, {dateStyle: 'medium', timeStyle: 'short'});
+const selectedObservation = computed(() =>
+  store.observations.find(observation => observation.id === selectedObservationId.value) ??
+  store.observations.find(observation => observation.ndviMean != null && observation.ndwiMean != null) ??
+  store.latestObservation);
+const observationOptions = computed(() => store.observations.map(observation => ({
+  id: observation.id,
+  label: [
+    captureDate(observation.date), observation.source,
+    observation.ndviMean != null ? 'NDVI' : null,
+    observation.ndwiMean != null ? 'NDWI' : null
+  ].filter(Boolean).join(' · ')
+})));
 const baseOptions = [
   { value: 'satellite', label: 'crop-health.hybrid-satellite' },
   { value: 'streets', label: 'crop-health.street-map' }
@@ -76,7 +90,8 @@ onBeforeUnmount(() => {
   map = undefined;
   imagery.reset();
 });
-watch([() => store.activeUser, () => store.selectedPlot?.id, () => store.latestObservation?.id],
+watch(() => store.selectedPlot?.id, () => { selectedObservationId.value = null; }, {flush: 'sync'});
+watch([() => store.activeUser, () => store.selectedPlot?.id, () => selectedObservation.value?.id],
   ([, plotId, observationId]) => {
     if (plotId && observationId) void imagery.load(plotId, observationId);
     else imagery.reset();
@@ -90,10 +105,17 @@ watch(() => store.selectedPlot, plot => {
 watch(selectedLayer, drawSector);
 watch(selectedBase, value => map && showBaseLayer(map, baseLayers, value));
 
-/** Downloads the PNG report of the latest observation. */
+function showImported(observation) {
+  const plot = store.selectedPlot;
+  if (!plot || (observation?.plotId != null && Number(observation.plotId) !== plot.id)) return;
+  selectedObservationId.value = observation?.id == null ? null : Number(observation.id);
+  store.loadObservations(plot.id);
+}
+
+/** Downloads the PNG report of the selected observation. */
 const downloadImage = async () => {
   const plot = store.selectedPlot;
-  const observation = store.latestObservation;
+  const observation = selectedObservation.value;
   if (!plot || !observation || exportingImage.value || store.observationsLoading || store.observationsError) return;
   exportingImage.value = true;
   try {
@@ -127,13 +149,21 @@ const downloadImage = async () => {
     <pv-message v-if="!imagery.enabled" severity="info">{{ t('integration.imageryPending') }}</pv-message>
     <pv-message v-if="imagery.metadata && !imagery.metadata.availableIndices.length" severity="info">{{ t('integration.imageryUnavailable') }}</pv-message>
     <pv-message v-if="imagery.error" severity="warn">{{ t('integration.imageryError') }}</pv-message>
-    <satellite-import v-if="store.selectedPlot?.hasPolygon()" :plot-id="store.selectedPlot.id" @imported="store.loadObservations(store.selectedPlot.id)"/>
+    <satellite-import v-if="store.selectedPlot?.hasPolygon() && store.selectedPlot.ownerUserId === store.activeUser?.id"
+                      :plot-id="store.selectedPlot.id" @imported="showImported"/>
     <message-card v-if="store.observationsError" icon="pi pi-times-circle" :message="t(store.observationsError)" alert/>
     <template v-else-if="!store.observationsLoading">
       <p v-if="!store.selectedPlot" role="status" class="m-0">{{ t('crop-health.no-plots') }}</p>
       <p v-else-if="!store.selectedPlot.hasPolygon()" role="status" class="m-0">{{ t('crop-health.no-polygon') }}</p>
-      <p v-else-if="!store.latestObservation" role="status" class="m-0">{{ t('crop-health.no-observations') }}</p>
+      <p v-else-if="!selectedObservation" role="status" class="m-0">{{ t('crop-health.no-observations') }}</p>
     </template>
+
+    <div v-if="observationOptions.length > 1" class="flex flex-column align-items-start gap-2">
+      <label id="satellite-capture-label" for="satellite-capture">{{ t('crop-health.select-observation') }}</label>
+      <pv-select input-id="satellite-capture" aria-labelledby="satellite-capture-label" class="w-full md:w-auto"
+                 :model-value="selectedObservation?.id" :options="observationOptions" option-label="label" option-value="id"
+                 @update:model-value="selectedObservationId = $event"/>
+    </div>
 
     <div class="flex align-items-center gap-3" role="radiogroup" :aria-label="t('crop-health.layers')">
       <span class="font-medium layers-label">{{ t('crop-health.layers') }}</span>
@@ -156,19 +186,19 @@ const downloadImage = async () => {
       <aside>
         <pv-card class="sa-card">
           <template #title>{{ t('crop-health.observation-values') }}</template>
-          <template v-if="!store.observationsLoading && !store.observationsError && store.latestObservation" #subtitle>
-            {{ t('crop-health.capture-date') }}: {{ formatDate(store.latestObservation.date, locale, { dateStyle: 'medium', timeStyle: 'short' }) }}
+          <template v-if="!store.observationsLoading && !store.observationsError && selectedObservation" #subtitle>
+            {{ t('crop-health.capture-date') }}: {{ captureDate(selectedObservation.date) }}
           </template>
           <template #content>
-            <template v-if="!store.observationsLoading && !store.observationsError && store.latestObservation">
+            <template v-if="!store.observationsLoading && !store.observationsError && selectedObservation">
               <dl class="metrics">
-                <dt>NDVI</dt><dd>{{ formatNumber(store.latestObservation.ndviMean, locale, 2, 2) }}</dd>
-                <dt>NDWI</dt><dd>{{ formatNumber(store.latestObservation.ndwiMean, locale, 2, 2) }}</dd>
-                <dt>{{ t('crop-health.stress-detected') }}</dt><dd>{{ formatNumber(store.latestObservation.stressAreaHectares, locale, 1, 1) }} ha</dd>
+                <dt>NDVI</dt><dd>{{ selectedObservation.ndviMean == null ? t('crop-health.no-data') : formatNumber(selectedObservation.ndviMean, locale, 2, 2) }}</dd>
+                <dt>NDWI</dt><dd>{{ selectedObservation.ndwiMean == null ? t('crop-health.no-data') : formatNumber(selectedObservation.ndwiMean, locale, 2, 2) }}</dd>
+                <dt>{{ t('crop-health.stress-detected') }}</dt><dd>{{ formatNumber(selectedObservation.stressAreaHectares, locale, 1, 1) }} ha</dd>
               </dl>
-              <div v-if="store.latestObservation.recommendation" class="recommendation-box">
+              <div v-if="selectedObservation.recommendation" class="recommendation-box">
                 <strong>{{ t('crop-health.recommendation') }}</strong>
-                <p class="m-0">{{ store.latestObservation.recommendation }}</p>
+                <p class="m-0">{{ selectedObservation.recommendation }}</p>
               </div>
             </template>
             <template v-else>
@@ -183,7 +213,7 @@ const downloadImage = async () => {
             <div class="flex flex-column gap-3">
               <pv-button class="sa-pill w-full" :label="t('crop-health.btn-consult')" @click="router.push('/crop-health/inbox')"/>
               <pv-button outlined class="sa-pill w-full" icon="pi pi-image" :label="t(exportingImage ? 'common.loading' : 'crop-health.download-image')"
-                         :disabled="!store.latestObservation || store.observationsLoading || !!store.observationsError || exportingImage" @click="downloadImage"/>
+                         :disabled="!selectedObservation || store.observationsLoading || !!store.observationsError || exportingImage" @click="downloadImage"/>
             </div>
           </template>
         </pv-card>

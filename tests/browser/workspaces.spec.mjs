@@ -408,6 +408,30 @@ test("Satellite import sends an ISO date interval and selected plot", async ({
   });
 });
 
+test("Satellite viewer shows both indices when available and selects the imported capture", async ({ page }) => {
+  await login(page, "FARMER", true);
+  const captures = [
+    { id: 14, plotId: 7, capturedAt: "2026-11-26T10:00:00Z", source: "S2", ndviMean: 0.71, ndwiMean: null },
+    { id: 13, plotId: 7, capturedAt: "2026-11-21T10:00:00Z", source: "L8", ndviMean: 0.59, ndwiMean: 0 }
+  ];
+  const imported = { id: 12, plotId: 7, capturedAt: "2026-11-16T10:00:00Z", source: "L8", ndviMean: 0.53, ndwiMean: -0.14 };
+  await page.route("**/api/v1/satellite-observations?*", route => route.fulfill({ json: captures }));
+  await page.route("**/api/v1/satellite-observations/imports/latest", route => {
+    captures.push(imported);
+    return route.fulfill({ json: imported });
+  });
+  await page.goto("/crop-health/monitoring");
+  const values = page.locator(".metrics dd");
+  await expect(values.nth(0)).toHaveText(/0[.,]59/);
+  await expect(values.nth(1)).toHaveText(/0[.,]00/);
+  await page.getByRole("combobox", { name: "Captura satelital" }).click();
+  await page.getByRole("option", { name: /S2 · NDVI/ }).click();
+  await expect(values.nth(1)).toHaveText("Sin datos");
+  await page.getByRole("button", { name: "Importar última observación" }).click();
+  await expect(values.nth(0)).toHaveText(/0[.,]53/);
+  await expect(values.nth(1)).toHaveText(/-0[.,]14/);
+});
+
 test('Community PrimeVue renders without a license notification',async({page})=>{
  await page.goto('/sign-in');await expect(page.locator('#iam-email')).toBeVisible();
  await page.waitForTimeout(1500); // Observe delayed third-party notifications, not only initial DOM.

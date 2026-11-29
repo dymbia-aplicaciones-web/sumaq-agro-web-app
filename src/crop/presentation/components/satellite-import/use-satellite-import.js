@@ -27,13 +27,12 @@ export function useSatelliteImport(props, t, emit = () => {}) {
     error.value = "";
     try {
       const api = new CropHealthApi();
-      if (latest) await api.importLatestObservation(props.plotId);
-      else await api.importObservation(
+      const observation = latest ? await api.importLatestObservation(props.plotId) : await api.importObservation(
         props.plotId,
         new Date(start.value + "T00:00:00Z").toISOString(),
         new Date(end.value + "T23:59:59Z").toISOString(),
       );
-      if (request === revision) emit("imported");
+      if (request === revision) emit("imported", observation);
     } catch (e) {
       if (request === revision)
         error.value = apiError(e, t("integration.loadError")).message;

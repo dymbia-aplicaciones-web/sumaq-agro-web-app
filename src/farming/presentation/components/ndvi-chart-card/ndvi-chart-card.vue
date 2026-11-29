@@ -6,7 +6,7 @@ import {useI18n} from "vue-i18n";
 import {useRouter} from "vue-router";
 import {intlLocale} from "../../../../shared/presentation/format.js";
 
-/** NDVI evolution since the sowing date (Angular `NdviChartCard`). */
+/** Satellite indices for the selected plot, prioritizing captures in the current campaign. */
 const props = defineProps({
   observations: { type: Array, default: () => [] },
   sowingDate: { type: Date, default: null },
@@ -19,18 +19,23 @@ const router = useRouter();
 
 const chartData = computed(() => {
   const format = new Intl.DateTimeFormat(intlLocale(locale.value), { day: '2-digit', month: 'short', timeZone: 'America/Lima' });
-  const items = props.observations.filter(item => !props.sowingDate || Date.parse(item.date) >= props.sowingDate.getTime());
+  const measured = props.observations.filter(item => item.ndviMean != null || item.ndwiMean != null);
+  const campaign = measured.filter(item => !props.sowingDate || Date.parse(item.date) >= props.sowingDate.getTime());
+  const items = campaign.length ? campaign : measured;
+  const indices = [
+    { label: 'NDVI', field: 'ndviMean', color: '#008000' },
+    { label: 'NDWI', field: 'ndwiMean', color: '#0369a1' }
+  ];
   return {
     labels: items.map(item => format.format(new Date(item.date))),
-    datasets: [{
-      label: 'NDVI',
-      data: items.map(item => item.ndviMean),
-      borderColor: '#008000',
-      backgroundColor: 'rgba(0, 128, 0, 0.12)',
-      fill: true,
+    datasets: indices.filter(index => items.some(item => item[index.field] != null)).map(index => ({
+      label: index.label,
+      data: items.map(item => item[index.field] ?? null),
+      borderColor: index.color,
+      backgroundColor: index.color,
       tension: 0.25,
       pointRadius: 4
-    }]
+    }))
   };
 });
 
@@ -38,7 +43,7 @@ const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
   scales: { y: { min: -1, max: 1 } },
-  plugins: { legend: { display: false } }
+  plugins: { legend: { position: 'bottom' } }
 };
 </script>
 
@@ -50,7 +55,7 @@ const chartOptions = {
     <template #subtitle>{{ t('field-management.dashboard.ndvi-subtitle') }}</template>
     <template #content>
       <pv-divider/>
-      <div v-if="chartData.datasets[0].data.length > 0" class="ndvi-chart" role="img" :aria-label="t('field-management.dashboard.ndvi-evolution')">
+      <div v-if="chartData.datasets.length" class="ndvi-chart" role="img" :aria-label="t('field-management.dashboard.ndvi-evolution')">
         <Line :data="chartData" :options="chartOptions"/>
       </div>
       <div v-else class="chart-placeholder">
