@@ -21,8 +21,11 @@ export class HarvestCertificationApi extends BaseApi {
     }
 
     /** @param {number} cooperativeId - Cooperative. @returns {Promise<import('axios').AxiosResponse>} Batches. */
-    getBatchesByCooperative(cooperativeId, memberId) {
-        return this.#batchesEndpoint.getAllBy({ cooperativeId, memberId });
+    async getBatchesByCooperative(cooperativeId, memberId) {
+        const response = await this.#batchesEndpoint.getAllBy({cooperativeId});
+        const entries = response.data.filter(entry => memberId == null || entry.batch.memberId === memberId);
+        return {...response, data: entries.map(entry => entry.batch)};
+
     }
 
     /** @param {number} id - Batch. @returns {Promise<import('axios').AxiosResponse>} One batch. */
@@ -41,7 +44,7 @@ export class HarvestCertificationApi extends BaseApi {
     }
 
     getCertificateByBatch(batchId) {
-        return this.http.get(`${qualityCertificatesEndpointPath}/batch/${batchId}`)
+        return this.http.get(`${harvestBatchesEndpointPath}/${batchId}/quality-certificates`)
             .catch(error => {
                 if (error.response?.status === 404) return null;
                 throw error;

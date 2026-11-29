@@ -1,4 +1,5 @@
 <script setup>
+import LegalFooter from '../../../shared/presentation/components/legal-footer.vue';
 import {ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import {useRoute} from "vue-router";
@@ -61,6 +62,7 @@ watch(() => [route.query.number ?? route.params.token, route.query.hash], ([numb
         <p>{{ t('harvest-certification.trace.not-valid') }}</p>
       </template>
     </article>
+      <legal-footer/>
   </main>
 </template>
 
