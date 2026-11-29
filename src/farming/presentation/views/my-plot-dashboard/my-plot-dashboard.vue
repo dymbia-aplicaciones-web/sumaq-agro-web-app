@@ -111,7 +111,7 @@ watch(() => crop.selectedPlot, plot => { if (plot) crop.loadObservations(plot.id
         <campaign-kpi-cards
             :campaign="store.activeCampaign"
             :ledger="store.ledger"
-            :observation="observations.at(-1)"
+            :observation="observations.findLast(observation => observation.ndviMean != null)"
             :show-map-action="nextAction.route.name !== 'crop-health-monitoring'"
             :satellite-loading="crop.observationsLoading"
             :satellite-error="!!crop.observationsError"/>

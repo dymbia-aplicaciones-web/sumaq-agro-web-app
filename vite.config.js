@@ -7,6 +7,12 @@ export default defineConfig(({mode}) => {
   const apiTarget = process.env.SUMAQAGRO_API_PROXY_TARGET || env.SUMAQAGRO_API_PROXY_TARGET || 'http://127.0.0.1:5192';
   return {
     plugins: [vue()],
-    server: {proxy: {'/api': {target: apiTarget, changeOrigin: true, timeout: 15000, proxyTimeout: 15000}}}
+    server: {proxy: {
+      // Archive imports can read multiple scenes before finding both indices.
+      '^/api/v1/satellite-observations/imports(?:/latest)?(?:\\?|$)': {
+        target: apiTarget, changeOrigin: true, timeout: 120000, proxyTimeout: 120000
+      },
+      '/api': {target: apiTarget, changeOrigin: true, timeout: 15000, proxyTimeout: 15000}
+    }}
   };
 });

@@ -12,6 +12,7 @@ export class SatelliteObservation {
      * @param {number} [props.id=0] - Observation identifier.
      * @param {number} props.plotId - Plot associated with the satellite imagery.
      * @param {string} props.date - Acquisition date of the satellite capture.
+     * @param {string} [props.source] - Satellite source of the capture.
      * @param {number} props.ndviMean - Mean NDVI (-1 to 1).
      * @param {number} props.ndwiMean - Mean NDWI (-1 to 1).
      * @param {number} [props.surfaceTempKelvin=0] - Surface temperature in Kelvin.
@@ -19,7 +20,7 @@ export class SatelliteObservation {
      * @param {number} [props.stressAreaHectares=0] - Estimated stressed area in hectares.
      * @param {string} [props.recommendation=''] - Agronomic recommendation derived from the observation.
      */
-    constructor({ id, plotId, date, ndviMean, ndwiMean, surfaceTempKelvin, cloudCoveragePercent, stressAreaHectares, recommendation }) {
+    constructor({ id, plotId, date, source, ndviMean, ndwiMean, surfaceTempKelvin, cloudCoveragePercent, stressAreaHectares, recommendation }) {
         requireId(plotId);
         requireDate(date);
         if (ndviMean != null) requireRange(ndviMean, -1, 1);
@@ -30,6 +31,7 @@ export class SatelliteObservation {
         this.id = id ?? 0;
         this.plotId = plotId;
         this.date = date;
+        this.source = source ?? '';
         this.ndviMean = ndviMean;
         this.ndwiMean = ndwiMean;
         this.surfaceTempKelvin = surfaceTempKelvin ?? null;
