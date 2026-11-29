@@ -27,11 +27,12 @@ export class CampaignLedgerAssembler {
         const id = Number(resource.id);
         return new CampaignLedger({
             id,
-            campaignId: resource.campaignId,
-            entries: (resource.entries ?? []).map(entry => this.#toExpenseEntry(entry, id)),
+            campaignId: resource.cropCampaignId ?? resource.campaignId,
+            entries: (resource.entries ?? []).map(entry => this.#toExpenseEntry(entry, id, resource.currency)),
             expectedYield: resource.expectedYield,
             actualYield: resource.actualYield,
             yieldUnit: resource.yieldUnit,
+            currency: resource.currency,
             frozen: resource.frozen ?? false
         });
     }
@@ -59,14 +60,14 @@ export class CampaignLedgerAssembler {
      * @param {number} ledgerId - Ledger that owns the expense.
      * @returns {ExpenseEntry} Expense entity.
      */
-    static #toExpenseEntry(resource, ledgerId) {
+    static #toExpenseEntry(resource, ledgerId, currency) {
         return new ExpenseEntry({
             id: Number(resource.id),
             ledgerId,
             category: resource.category,
             description: resource.description,
             quantity: resource.quantity,
-            unitPrice: new Money(resource.unitPrice),
+            unitPrice: new Money(resource.unitPrice, currency),
             expenseDate: fromApiDate(resource.expenseDate),
             notes: resource.notes,
             clientSyncId: resource.clientSyncId

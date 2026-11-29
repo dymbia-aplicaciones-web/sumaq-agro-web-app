@@ -1,3 +1,5 @@
+import {PendingExpenseAssembler} from './assemblers/pending-expense.assembler.js';
+import {ExpenseCategory} from '../domain/model/entities/expense-entry.entity.js';
 import {pendingContract} from '../../shared/infrastructure/pending-contract.js';
 import {BaseApi} from "../../shared/infrastructure/base-api.js";
 import {FieldPlotAssembler} from "./assemblers/field-plot.assembler.js";
@@ -170,24 +172,20 @@ export class FarmingApi extends BaseApi {
         return this.#ledgersEndpoint.getById(id).then(response => CampaignLedgerAssembler.toEntityFromResource(response.data));
     }
 
-    /**
-     * Creates a new cost ledger.
-     * @param {import('../domain/model/entities/campaign-ledger.entity.js').CampaignLedger} ledger - The ledger to create.
-     * @returns {Promise<import('../domain/model/entities/campaign-ledger.entity.js').CampaignLedger>} The created ledger.
-     */
-    createLedger(ledger) {
-        return this.#ledgersEndpoint.create(CampaignLedgerAssembler.toResourceFromEntity(ledger))
-            .then(response => CampaignLedgerAssembler.toEntityFromResource(response.data));
+    recordLedgerExpense(command) {
+        const {ledgerId, category, ...body} = PendingExpenseAssembler.toOperation(command).payload;
+        const type = {
+            [ExpenseCategory.INPUTS]: 'inputs',
+            [ExpenseCategory.LABOR]: 'labor',
+            [ExpenseCategory.FREIGHT]: 'freight'
+        }[category];
+        return this.http.post(`/campaign-ledgers/${ledgerId}/expenses/${type}`, body)
+            .then(({data}) => CampaignLedgerAssembler.toEntityFromResource(data));
     }
 
-    /**
-     * Updates an existing cost ledger.
-     * @param {import('../domain/model/entities/campaign-ledger.entity.js').CampaignLedger} ledger - The ledger to update.
-     * @returns {Promise<import('../domain/model/entities/campaign-ledger.entity.js').CampaignLedger>} The updated ledger.
-     */
-    updateLedger(ledger) {
-        return this.#ledgersEndpoint.update(ledger.id, CampaignLedgerAssembler.toResourceFromEntity(ledger))
-            .then(response => CampaignLedgerAssembler.toEntityFromResource(response.data));
+    updateLedgerYield({id, expectedYield, actualYield}) {
+        return this.http.put(`/campaign-ledgers/${id}/yield-estimate`, {expectedYield, actualYield})
+            .then(({data}) => CampaignLedgerAssembler.toEntityFromResource(data));
     }
 
     /**
