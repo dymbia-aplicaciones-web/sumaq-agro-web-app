@@ -1,4 +1,4 @@
-import logo from "../../../assets/logo-sumaqagro.png";
+const logo = import.meta.env.BASE_URL + 'assets/logo-sumaqagro.png';
 
 /**
  * Creates a branded PNG from the recorded observation, without changing its values
