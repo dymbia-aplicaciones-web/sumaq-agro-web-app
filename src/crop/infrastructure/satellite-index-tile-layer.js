@@ -1,7 +1,7 @@
 import L from 'leaflet';
 
-export function createSatelliteIndexTileLayer(index, loadTile) {
-    const layer = L.gridLayer({ opacity: 0.8 });
+export function createSatelliteIndexTileLayer(index, loadTile, bounds) {
+    const layer = L.gridLayer({ opacity: 0.8, bounds, noWrap: true });
     const tiles = new Map();
 
     function release(tile) {
@@ -21,7 +21,12 @@ export function createSatelliteIndexTileLayer(index, loadTile) {
         const resource = { controller, url: null };
         tiles.set(tile, resource);
         loadTile(index, coords, controller.signal).then(blob => {
-            if (controller.signal.aborted || !blob) return;
+            if (controller.signal.aborted) return;
+            if (!blob) {
+                tile.style.visibility = 'hidden';
+                done(null, tile);
+                return;
+            }
             resource.url = URL.createObjectURL(blob);
             tile.onload = () => done(null, tile);
             tile.onerror = () => done(new Error('Satellite tile failed'), tile);
