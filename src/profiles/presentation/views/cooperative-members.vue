@@ -70,7 +70,6 @@ async function linkCandidate() {
 }
 
 const account = ref(null);
-const plotOptions = ref(null);
 const supervision = ref(null);
 const harvest = ref(null);
 const detailsError = ref('');
@@ -136,7 +135,6 @@ watch(selected, async (member, _, onCleanup) => {
     harvest.value = null;
     supervision.value = null;
     detailsError.value = '';
-    plotOptions.value = null;
     account.value = null;
     if (!member) return;
     const requests = await Promise.allSettled([
@@ -150,16 +148,15 @@ watch(selected, async (member, _, onCleanup) => {
     if (requests.some(request => request.status === 'rejected')) detailsError.value = key + '.error';
 });
 
-async function runDetail(action, errorKey, refresh = true) {
+async function runDetail(action, errorKey) {
     if (detailsBusy.value || !selected.value) return;
     const member = selected.value;
     detailsBusy.value = true;
     detailsError.value = '';
     try {
-        const value = await action(member, result.value.organization);
+        await action(member, result.value.organization);
         if (selected.value !== member) return;
-        if (refresh) await load();
-        else plotOptions.value = value;
+        await load();
     } catch {
         if (selected.value === member) detailsError.value = errorKey;
     } finally {
@@ -302,13 +299,6 @@ async function save() {
           </section>
           <h2>{{ t(key + '.plots') }}</h2>
           <p v-if="!selected.userId">{{ t(key + '.link-account-first') }}</p>
-          <pv-button v-else :disabled="detailsBusy" :label="t(key + '.link-plot')"
-                     @click="runDetail(member => store.linkablePlots(member), key + '.link-error', false)"/>
-          <p v-if="plotOptions && !plotOptions.length">{{ t(key + '.no-linkable-plots') }}</p>
-          <div v-if="plotOptions?.length" class="flex flex-wrap gap-2">
-            <pv-button v-for="plot in plotOptions" :key="plot.id" outlined :disabled="detailsBusy" :label="plot.name"
-                       @click="runDetail((member, organization) => store.linkMemberPlot(organization, member.id, plot.id), key + '.link-error')"/>
-          </div>
           <p v-if="!selected.plots.length">{{ t(key + '.no-plots') }}</p>
           <ul v-else>
             <li v-for="(plot, index) in selected.plots" :key="plot.id">

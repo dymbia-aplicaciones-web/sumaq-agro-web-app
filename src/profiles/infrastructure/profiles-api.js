@@ -46,6 +46,11 @@ export class ProfilesApi extends BaseApi {
         return data;
     }
 
+    async getInvitations(cooperativeId) {
+        const {data} = await this.http.get(`/cooperatives/${cooperativeId}/invitations`);
+        return data;
+    }
+
     async inviteAgronomist(cooperativeId, email) {
         const {data} = await this.http.post(`/cooperatives/${cooperativeId}/invitations`, {email: email.trim()});
         return data;

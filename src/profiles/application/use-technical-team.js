@@ -1,10 +1,14 @@
-import { ref, watch } from "vue";
+import { FarmingApi } from '../../farming/infrastructure/farming-api.js';
+import { computed, ref, watch } from "vue";
 import { ProfilesApi } from "../infrastructure/profiles-api.js";
 import { apiError } from "../../shared/infrastructure/api-error.js";
 
 /** Coordinates the technical team workflow against the C# API. */
 export function useTechnicalTeam(props, t, emit = () => {}) {
   const api = new ProfilesApi();
+  const farming = new FarmingApi();
+  const plots = ref([]);
+  const advisors = computed(() => sent.value.filter(item => item.agronomistUserId && item.status?.toUpperCase() === "ACCEPTED"));
   const email = ref("");
   const assignments = ref([]);
   const sent = ref([]);
@@ -19,14 +23,26 @@ export function useTechnicalTeam(props, t, emit = () => {}) {
     () => props.cooperativeId,
     async (id) => {
       const request = ++revision;
+      plots.value = [];
+      plotId.value = advisorId.value = editing.value = null;
       assignments.value = [];
       sent.value = [];
       error.value = "";
       if (!id) return;
       loading.value = true;
       try {
-        const data = await api.getAssignmentsByCooperative(id);
-        if (request === revision) assignments.value = data;
+        const [data, invitations, members] = await Promise.all([
+          api.getAssignmentsByCooperative(id), api.getInvitations(id), api.getCooperativeMembers(id),
+        ]);
+        if (request !== revision) return;
+        assignments.value = data;
+        sent.value = invitations;
+        const options = await Promise.all(members.filter(m => m.active && m.userId).map(async member =>
+          (await farming.getPlotsByOwner(member.userId)).map(plot => ({
+            id: plot.id, label: [plot.name, member.fullName].filter(Boolean).join(" · "),
+          }))
+        ));
+        if (request === revision) plots.value = options.flat();
       } catch (e) {
         if (request === revision)
           error.value = apiError(e, t("integration.loadError")).message;
@@ -49,7 +65,7 @@ export function useTechnicalTeam(props, t, emit = () => {}) {
     try {
       const item = await api.inviteAgronomist(props.cooperativeId, email.value);
       if (request === revision) {
-        sent.value = [item, ...sent.value];
+        sent.value = [item, ...sent.value.filter(existing => existing.id !== item.id)];
         email.value = "";
       }
     } catch (e) {
@@ -99,7 +115,7 @@ export function useTechnicalTeam(props, t, emit = () => {}) {
     }
   }
   return {
-    email,
+    plots, advisors, email,
     assignments,
     sent,
     busy,
