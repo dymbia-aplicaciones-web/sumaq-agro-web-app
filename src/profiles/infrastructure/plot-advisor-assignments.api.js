@@ -2,7 +2,7 @@ import {pendingContract} from '../../shared/infrastructure/pending-contract.js';
 import {BaseApi} from "../../shared/infrastructure/base-api.js";
 import {resourcesFromResponse} from "../../shared/infrastructure/base-assembler.js";
 
-const plotAdvisorAssignmentsEndpointPath = import.meta.env.VITE_PLOT_ADVISOR_ASSIGNMENTS_ENDPOINT_PATH || '/plot-advisor-assignments';
+const plotAdvisorAssignmentsEndpointPath = import.meta.env.VITE_PLOT_ADVISOR_ASSIGNMENTS_ENDPOINT_PATH || '/agronomist-assignments';
 
 /** @typedef {import('../domain/model/entities/plot-advisor-assignment.js').PlotAdvisorAssignment} PlotAdvisorAssignment */
 
@@ -26,18 +26,14 @@ export class PlotAdvisorAssignmentsApi extends BaseApi {
     /**
      * Loads active assignments for the authenticated agronomist.
      */
-    getMine() {
-        return this.http.get('/agronomist-assignments/me')
+    getMine(agronomistUserId) {
+        return this.http.get(plotAdvisorAssignmentsEndpointPath, {params: {agronomistUserId}})
             .then(response => resourcesFromResponse(response, 'assignments'));
     }
 
     getActiveByPlot(plotId) {
-        return this.http.get(`/agronomist-assignments/plot/${plotId}`)
-            .then(response => response.data)
-            .catch(error => {
-                if (error.response?.status === 404) return null;
-                throw error;
-            });
+        return this.http.get(plotAdvisorAssignmentsEndpointPath, {params: {plotId}})
+            .then(response => resourcesFromResponse(response, 'assignments').find(item => item.active) ?? null);
     }
 
     /**
@@ -60,7 +56,7 @@ export class PlotAdvisorAssignmentsApi extends BaseApi {
         if (!record.cooperativeId || !record.advisorUserId || record.status === 'INACTIVE')
             return pendingContract('independent-advisor-or-release');
         const request = existing
-            ? this.http.put(`/agronomist-assignments/${record.id}`, {agronomistUserId: record.advisorUserId})
+            ? this.http.post(`/agronomist-assignments/${record.id}/reassignments`, {agronomistUserId: record.advisorUserId})
             : this.http.post('/agronomist-assignments', {cooperativeId: record.cooperativeId,
                 plotId: record.plotId, agronomistUserId: record.advisorUserId});
         return request.then(({data}) => ({...data, producerUserId: record.producerUserId,
