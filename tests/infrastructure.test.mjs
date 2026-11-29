@@ -104,7 +104,8 @@ test("Assignment saves use C# agronomist IDs and never write a fake collection",
     { id: 5, cooperativeId: 7, advisorUserId: 8, plotId: 2 },
     true,
   );
-  assert.equal(request.url, "/agronomist-assignments/5");
+  assert.equal(request.url, "/agronomist-assignments/5/reassignments");
+  assert.equal(request.method, "post");
   assert.deepEqual(JSON.parse(request.data), { agronomistUserId: 8 });
   assert.equal(result.advisorUserId, 8);
   await assert.rejects(api.save({ status: "INACTIVE" }, true), {
@@ -144,8 +145,16 @@ test("Crop import and bulletin requests match C# field names", async () => {
     "2026-11-01T00:00:00Z",
     "2026-11-20T23:59:59Z",
   );
-  assert.equal(req.url, "/satellite-observations/import");
+  assert.equal(req.url, "/satellite-observations/imports");
   assert.equal(JSON.parse(req.data).plotId, 2);
+  await api.importLatestObservation(2);
+  assert.equal(req.url, "/satellite-observations/imports/latest");
+  assert.deepEqual(JSON.parse(req.data), {plotId: 2});
+  await api.getSatelliteImagery(2, 9);
+  assert.equal(req.url, "/satellite-observations/9/imagery");
+  assert.deepEqual(req.params, {plotId: 2});
+  await api.getSatelliteTile(2, 9, "NDWI", 2, 0, 1);
+  assert.equal(req.responseType, "blob");
   await api.publishBulletin({
     agronomistId: 3,
     region: "Lima",
@@ -222,6 +231,8 @@ test("Certificate lookup and revocation use confirmed C# contracts", async () =>
   await api.findCertificate("CERT-1");
   assert.equal(req.url, "/quality-certificates");
   assert.deepEqual(req.params, { certificateNumber: "CERT-1" });
+  await api.getCertificateByBatch(5);
+  assert.equal(req.url, "/harvest-batches/5/quality-certificates");
   const result = await api.revokeCertificate(4);
   assert.equal(req.url, "/quality-certificates/4/revocation");
   assert.equal(result.status, "REVOKED");
@@ -323,4 +334,28 @@ test('Registration distinguishes unavailable gateways, validation and duplicate 
  for(const status of [502,503,504])assert.equal(authenticationErrorKey({response:{status}},'signUp'),'iam.errors.SERVICE_UNAVAILABLE');
  assert.equal(authenticationErrorKey({response:{status:409}},'signUp'),'iam.errors.REGISTRATION_CONFLICT');
  assert.equal(authenticationErrorKey({response:{status:400}},'signUp'),'iam.errors.REQUEST_REJECTED');
+});
+
+test("Farming uses the campaign ledger and idempotent expense contracts", async () => {
+  const {FarmingApi} = await load("farming/infrastructure/farming-api.js");
+  const {RecordInputExpenseCommand} = await load("farming/domain/model/commands/record-input-expense.command.js");
+  const api = new FarmingApi();
+  let request;
+  api.http.defaults.adapter = async config => {
+    request = config;
+    return {data: {id: 71, cropCampaignId: 12, expectedYield: 5, entries: []}, status: 200, headers: {}, config};
+  };
+  const ledger = await api.getLedgerByCampaign(12);
+  assert.equal(request.url, "/crop-campaigns/12/campaign-ledger");
+  assert.equal(ledger.campaignId, 12);
+  await api.recordLedgerExpense(new RecordInputExpenseCommand({
+    ledgerId: 71, inputName: "Seed", quantity: 3, unitPrice: 5,
+    expenseDate: new Date(2026, 10, 10), clientSyncId: "local-expense-1"
+  }));
+  assert.equal(request.url, "/campaign-ledgers/71/expenses/inputs");
+  assert.equal(request.method, "post");
+  assert.equal(JSON.parse(request.data).clientSyncId, "local-expense-1");
+  await api.updateLedgerYield({...ledger, actualYield: 4});
+  assert.equal(request.url, "/campaign-ledgers/71/yield-estimate");
+  assert.deepEqual(JSON.parse(request.data), {expectedYield: 5, actualYield: 4});
 });

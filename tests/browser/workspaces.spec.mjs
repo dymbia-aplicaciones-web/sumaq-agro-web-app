@@ -101,7 +101,7 @@ async function fixtures(page, role, populated = false) {
     else if (populated && path === "/field-plots/7/crop-campaigns")
       data = [campaign];
     else if (populated && path === "/crop-campaigns/11") data = campaign;
-    else if (populated && path === "/campaign-ledgers") data = [ledger];
+    else if (populated && path === "/crop-campaigns/11/campaign-ledger") data = ledger;
     else if (populated && path === "/campaign-ledgers/11") data = ledger;
     else if (populated && path === "/cooperative-members") data = [member];
     else if (populated && path === "/cooperatives/1/members") data = [member];
@@ -146,7 +146,7 @@ async function fixtures(page, role, populated = false) {
         id: 19,
         publishedAt: "2026-11-26T12:00:00Z",
       };
-    } else if (populated && path === "/satellite-observations/import")
+    } else if (populated && path === "/satellite-observations/imports")
       data = {
         id: 10,
         plotId: 7,
@@ -392,7 +392,7 @@ test("Satellite import sends an ISO date interval and selected plot", async ({
   await page.locator("#sat-end").fill("2026-11-20");
   const request = page.waitForRequest(
     (r) =>
-      r.url().endsWith("/satellite-observations/import") &&
+      r.url().endsWith("/satellite-observations/imports") &&
       r.method() === "POST",
   );
   await page

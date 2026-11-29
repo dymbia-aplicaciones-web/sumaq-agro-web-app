@@ -1,4 +1,5 @@
 {
+  "legalFooter": {"label":"Legal information","rights":"All rights reserved.","terms":"Terms of service","privacy":"Privacy policy","cookies":"Cookie policy"},
   "app": {
     "title": "SumaqAgro",
     "tagline": "Cultivating a better tomorrow"
@@ -1435,6 +1436,7 @@
     "publish": "Publish bulletin",
     "startDate": "Start date",
     "endDate": "End date",
+    "importLatestObservation": "Import latest observation",
     "importObservations": "Import satellite observations",
     "invalidDates": "Start date must not follow end date.",
     "confirmApplication": "Confirm application",

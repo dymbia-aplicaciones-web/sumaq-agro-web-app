@@ -1,4 +1,5 @@
 {
+  "legalFooter": {"label":"Información legal","rights":"Todos los derechos reservados.","terms":"Términos del servicio","privacy":"Política de privacidad","cookies":"Política de cookies"},
   "app": {
     "title": "SumaqAgro",
     "tagline": "Cultivando un mejor mañana"
@@ -1435,6 +1436,7 @@
     "publish": "Publicar boletín",
     "startDate": "Fecha inicial",
     "endDate": "Fecha final",
+    "importLatestObservation": "Importar última observación",
     "importObservations": "Importar observaciones satelitales",
     "invalidDates": "La fecha inicial no puede ser posterior a la final.",
     "confirmApplication": "Confirmar aplicación",
