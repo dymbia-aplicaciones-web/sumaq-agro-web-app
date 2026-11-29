@@ -359,3 +359,18 @@ test("Farming uses the campaign ledger and idempotent expense contracts", async 
   assert.equal(request.url, "/campaign-ledgers/71/yield-estimate");
   assert.deepEqual(JSON.parse(request.data), {expectedYield: 5, actualYield: 4});
 });
+
+test("A saved plot boundary is distinct from an active AgroMonitoring link", async () => {
+  const {FieldPlotAssembler} = await load("farming/infrastructure/assemblers/field-plot.assembler.js");
+  const resource = {id: 3, status: "WITHOUT_POLYGON"};
+  const boundary = [[-12.07, -75.21], [-12.08, -75.21], [-12.08, -75.22]];
+  assert.equal(FieldPlotAssembler.toEntityFromResource(resource).monitoringStatus, "WITHOUT_POLYGON");
+  const saved = FieldPlotAssembler.toEntityFromResource({...resource, boundary});
+  assert.equal(saved.monitoringStatus, "BOUNDARY_SAVED");
+  assert.equal(saved.isMonitored(), false);
+  const linked = FieldPlotAssembler.toEntityFromResource({
+    ...resource, boundary, status: "ACTIVE_MONITORING", agroMonitoringPolygonId: "linked-1"
+  });
+  assert.equal(linked.monitoringStatus, "ACTIVE_MONITORING");
+  assert.equal(linked.isMonitored(), true);
+});

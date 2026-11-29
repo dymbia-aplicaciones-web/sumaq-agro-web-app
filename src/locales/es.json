@@ -122,6 +122,7 @@
     },
     "plot-status": {
       "WITHOUT_POLYGON": "Sin polígono",
+      "BOUNDARY_SAVED": "Lindero guardado · sin sincronizar",
       "ACTIVE_MONITORING": "Monitoreo activo"
     },
     "crop-type": {
@@ -218,6 +219,10 @@
       "quota": "Cupos Ocupados",
       "quota-value": "{used} de {quota} parcelas activas",
       "sync": "Sincronización Satelital",
+      "subtitle-pending": "El lindero se guardó. AgroMonitoring aún no confirmó la vinculación.",
+      "sync-value-pending": "Sin vincular",
+      "next-pending": "Abre el lindero y vuelve a guardar para reintentar la sincronización.",
+      "retry": "Reintentar monitoreo",
       "sync-value": "Activa Sentinel-2/AgroMonitoring",
       "next": "Ya puedes consultar el vigor de las hojas (NDVI) y registrar tus gastos",
       "view-crop-health": "Ver Salud de Cultivos",
@@ -276,6 +281,8 @@
       "all-categories": "Todos"
     },
     "expense-form": {
+      "positive-integer": "Ingresa un número entero mayor o igual a 1.",
+      "future-date": "La fecha del gasto debe ser hoy o anterior.",
       "title": "Registrar un gasto",
       "subtitle": "Se suma al libro de costos de {plot}.",
       "types": "Tipo de gasto",
@@ -305,6 +312,7 @@
       "HARVEST": "Cosecha"
     },
     "campaigns": {
+      "choose-plot": "Parcela",
       "title": "Mis Campañas",
       "subtitle": "{plot} · {count} campaña(s)",
       "new": "Iniciar Nueva Campaña",
@@ -1386,7 +1394,7 @@
       "apply-coupon": "Aplicar cupón",
       "total": "Total a pagar",
       "payment-title": "Pago",
-      "demo-notice": "Esta es una demostración: no está conectada a Niubiz y no debes ingresar datos de tarjeta. El botón simula un pago aprobado.",
+      "demo-notice": "Los botones de simulación registran pagos de prueba en SumaqAgro sin enviar datos a Mercado Pago.",
       "back": "Volver a los planes",
       "simulate-payment": "Simular pago aprobado",
       "payment-approved": "Pago de demostración aprobado. Tu plan se actualizó.",
@@ -1421,6 +1429,10 @@
     "registerCooperative": "Registra primero una cooperativa.",
     "invitationEmail": "Correo del agrónomo",
     "invite": "Enviar invitación",
+    "plotChoice": "Parcela del socio",
+    "advisorChoice": "Agrónomo del equipo",
+    "needMemberPlots": "Vincula en el padrón a un socio con parcelas registradas.",
+    "needAdvisor": "Invita a un agrónomo. Podrás seleccionarlo cuando se incorpore al equipo.",
     "invitationHistory": "Las invitaciones enviadas aquí son confirmadas por el servicio. El historial completo todavía no está disponible.",
     "assignments": "Asignaciones de parcelas",
     "plotId": "ID de parcela",
@@ -1443,6 +1455,10 @@
     "applied": "Aplicado",
     "paymentPending": "El pago en línea todavía no está disponible. Inténtalo cuando se habilite el servicio de pagos.",
     "pay": "Continuar a Mercado Pago",
+    "checkoutTabBlocked": "Permite que el navegador abra la pestaña de Mercado Pago e inténtalo otra vez.",
+    "checkoutWaiting": "Completa el pago en la pestaña de Mercado Pago. Aquí comprobaremos la confirmación.",
+    "reopenCheckout": "Reabrir Mercado Pago",
+    "checkPayment": "Comprobar pago",
     "paymentResult": "Resultado del pago",
     "invalidPayment": "La referencia de pago no es válida.",
     "batchWorkspace": "Procesamiento de lotes",
@@ -1495,6 +1511,7 @@
     "memberAccountsPending": "La búsqueda y vinculación de cuentas todavía no está disponible.",
     "memberEditPending": "La edición de socios todavía no está disponible.",
     "imageryPending": "El mapa muestra el lindero de la parcela. Las imágenes satelitales procesadas todavía no están disponibles en esta versión.",
+    "imageryUnavailable": "Esta captura tiene valores registrados, pero no hay capas NDVI o NDWI disponibles.",
     "imageryError": "No se pudieron cargar las imágenes satelitales.",
     "forecasts": "Pronósticos registrados",
     "noForecasts": "No hay pronósticos registrados para esta región.",
