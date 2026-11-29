@@ -9,6 +9,13 @@ import Material from "@primeuix/themes/material";
  */
 const SumaqAgroPreset = definePreset(Material, {
     semantic: {
+        transitionDuration: 'var(--sa-feedback-time)',
+        formField: {borderRadius: 'var(--sa-radius-control)'},
+        overlay: {
+            select: {borderRadius: 'var(--sa-radius-control)'},
+            popover: {borderRadius: 'var(--sa-radius-control)'},
+            modal: {borderRadius: 'var(--sa-radius-card)'}
+        },
         primary: {
             50: '#f0ffea',
             100: '#c9ffc0',
@@ -38,6 +45,11 @@ const SumaqAgroPreset = definePreset(Material, {
                 }
             }
         }
+    },
+    components: {
+        card: {root: {borderRadius: 'var(--sa-radius-card)'}},
+        menu: {root: {borderRadius: 'var(--sa-radius-control)'}},
+        message: {root: {borderRadius: 'var(--sa-radius-control)'}}
     }
 });
 
