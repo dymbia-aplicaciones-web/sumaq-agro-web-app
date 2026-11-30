@@ -1,0 +1,474 @@
+profile front
+
+@startuml
+' Adapted from D:/sumaq-agro-web-app-frontoscar/src/profiles
+' Vue components, Pinia stores and composables are represented as UML classifiers.
+set separator none
+hide empty members
+left to right direction
+skinparam packageStyle folder
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam dpi 110
+scale max 2200*3400
+title SumaqAgro Web Application - Profiles - Complete Class Diagram\nVue 3 | JavaScript | Pinia | Axios | PrimeVue
+
+package "src" as P1 {
+  package "profiles" as P2 {
+    package "domain" as P3 {
+      package "model" as P4 {
+        package "entities" as P5 {
+          class "FarmerProfile" as Farmer <<Entity>> {
+            +id: number
+            +userId: number
+            +firstName: string
+            +lastName: string
+            +phoneNumber: string | null
+            +email: string | null
+            +fullName: string
+            +updateName(firstName, lastName): void
+            +updateContact(phoneNumber, email): void
+            +{static} validatePhoneNumber(value): string
+            +{static} validateEmail(value): string
+          }
+          class "Cooperative" as Coop <<Entity>> {
+            +id: number
+            +directorUserId: number
+            +legalName: string
+            +region: string
+            +institutionalEmail: string
+            +legalRepresentative: string
+            +ruc: string
+            +headquartersAddress: string
+            +switchboardPhone: string
+            +updateInstitutionalData(data): void
+          }
+          class "CooperativeMember" as Member <<Read model>> {
+            +id: number
+            +cooperativeId: number
+            +fullName: string
+            +active: boolean
+            +userId: number | null
+            +dni: string
+            +phone: string
+            +community: string
+            +plots: MemberPlot[]
+            +name: string
+          }
+          class "TechnicalAdvisor" as Advisor <<Entity>> {
+            +id: number
+            +cooperativeId: number
+            +userId: number | undefined
+            +name: string
+            +cipCode: string
+            +phone: string
+            +assignedPlotsCount: number
+            +updateDetails(name, cipCode, phone, assignedPlotsCount): void
+          }
+          class "CooperativeDashboard" as Dashboard <<Read model>> {
+            +id: number
+            +directorUserId: number
+            +cooperativeName: string
+            +campaignName: string
+            +activeMembers: number
+            +monitoredHectares: number
+            +collectionTons: number
+            +collectionGoalTons: number
+            +optimalPlotsPercentage: number
+            +stressedPlotsPercentage: number
+            +averageCostPerHectare: number
+            +ndviTrend: NdviTrendPoint[]
+            +evaluatedLots: number
+            +specialtyCoffeePercentage: number
+            +firstGradePotatoPercentage: number
+            +lossLotsPercentage: number
+            +collectionProgress: number
+          }
+          class "NdviTrendPoint" as Trend <<JSDoc typedef>> {
+            +month: string
+            +value: number
+          }
+          class "MemberPlot" as Plot <<JSDoc typedef>> {
+            +id: number
+            +name: string
+            +region: string
+            +coordinates: string
+            +campaignId: number
+            +variety: string
+            +cropType: ANDEAN_POTATO | SPECIALTY_COFFEE
+          }
+          class "PlotAdvisorAssignment" as Assignment <<JSDoc typedef>> {
+            +id: number
+            +plotId: number
+            +producerUserId: number
+            +advisorUserId: number
+            +status: ACTIVE | INACTIVE
+            +assignedAt: string
+            +history: AdvisorAssignmentHistory[]
+          }
+          class "AdvisorAssignmentHistory" as History <<JSDoc typedef>> {
+            +advisorUserId: number
+            +assignedAt: string
+            +endedAt: string
+          }
+        }
+        package "commands" as P6 {
+          class "UpdateFarmerAccountCommand" as AccountCmd <<Command>> {
+            +firstName: string
+            +lastName: string
+            +phoneNumber: string
+            +email: string
+          }
+          class "UpdateFarmerContactCommand" as ContactCmd <<Command>> {
+            +phoneNumber: string
+            +email: string
+          }
+          class "UpdateCooperativeCommand" as CoopCmd <<Command>> {
+            +legalName: string
+            +region: string
+            +institutionalEmail: string
+            +legalRepresentative: string
+            +ruc: string
+            +headquartersAddress: string
+            +switchboardPhone: string
+          }
+          class "InviteTechnicalAdvisorCommand" as InviteCmd <<Command>> {
+            +cooperativeId: number
+            +name: string
+            +cipCode: string
+            +phone: string
+            +assignedPlotsCount: number
+          }
+          class "ReassignTechnicalAdvisorCommand" as ReassignCmd <<Command>> {
+            +id: number
+            +name: string
+            +cipCode: string
+            +phone: string
+            +assignedPlotsCount: number
+          }
+        }
+      }
+    }
+    package "application" as P7 {
+      class "useProfilesStore" as Store <<Pinia store>> {
+        +profile: Ref<FarmerProfile | null>
+        +cooperative: Ref<Cooperative | null>
+        +members: Ref<CooperativeMember[]>
+        +technicalAdvisors: Ref<TechnicalAdvisor[]>
+        +dashboard: Ref<Object | null>
+        +loading: Ref<boolean>
+        +saving: Ref<boolean>
+        +error: Ref<string | null>
+        +contactSaved: Ref<boolean>
+        +activeMemberCount: ComputedRef<number>
+        +loadFarmerProfile(userId)
+        +saveContact(command)
+        +saveAccount(command)
+        +saveCooperative(command)
+        +loadCooperativeDashboard(directorUserId): Promise
+        +loadInstitutionalDashboard(directorUserId)
+        +loadTechnicalAdvisors(cooperativeId)
+        +inviteTechnicalAdvisor(command)
+        +reassignTechnicalAdvisor(command)
+        +removeTechnicalAdvisor(id)
+        +registerCooperative(details): Promise
+        +loadMemberDirectory(directorId): Promise
+        +saveMember(organization, details, id): Promise
+        +linkMemberAccount(organization, id, userId): Promise
+        +linkablePlots(member): Promise
+        +linkMemberPlot(organization, id, plotId): Promise
+        +loadMemberHarvest(member): Promise
+        +supervisePlot(organization, memberId, plotId, advisorUserId): Promise
+        +loadPlotSupervision(organization, plots): Promise
+      }
+      class "useFarmerAdvisoryStore" as Advisory <<Pinia store>> {
+        +advisors: ComputedRef<Array>
+        +assignments: ComputedRef<Array>
+        +advisorAssignedByDirector: ComputedRef<boolean>
+        +loading: ComputedRef<boolean>
+        +saving: ComputedRef<boolean>
+        +error: ComputedRef<string | null>
+        +reload(): void
+        +assignmentFor(plotId)
+        +advisorFor(plotId)
+        +canAssign(plotId): boolean
+        +assign(plotId, advisorUserId, onSaved): void
+      }
+      class "useTechnicalTeam" as TeamLogic <<Vue composable>> {
+        +email: Ref<string>
+        +assignments: Ref<Array>
+        +sent: Ref<Array>
+        +busy: Ref<boolean>
+        +loading: Ref<boolean>
+        +error: Ref<string>
+        +plotId: Ref<number | null>
+        +advisorId: Ref<number | null>
+        +editing: Ref<number | null>
+        +invite(): Promise
+        +assign(): Promise
+      }
+    }
+    package "infrastructure" as P8 {
+      package "endpoints" as P9 {
+        class "FarmerProfilesApiEndpoint" as FarmerEndpoint <<Endpoint>> {
+          +getByUser(userId): Promise<FarmerProfile>
+        }
+        class "CooperativesApiEndpoint" as CoopEndpoint <<Endpoint>> {
+          +getByDirector(userId): Promise<Cooperative | null>
+        }
+        class "CooperativeMembersApiEndpoint" as MemberEndpoint <<Endpoint>> {
+          +add(cooperativeId, details): Promise<CooperativeMember>
+          +updateDetails(id, details): Promise<CooperativeMember>
+          +getByCooperative(cooperativeId): Promise<CooperativeMember[]>
+          +getByUser(userId): Promise<CooperativeMember[]>
+        }
+        class "CooperativeDashboardApiEndpoint" as DashEndpoint <<Endpoint>> {
+          +getByDirector(directorUserId): Promise<CooperativeDashboard | null>
+        }
+        class "TechnicalAdvisorsApiEndpoint" as AdvisorEndpoint <<Endpoint>> {
+          +getByCooperative(cooperativeId): Promise<TechnicalAdvisor[]>
+          +getByUser(userId): Promise<TechnicalAdvisor | null>
+        }
+      }
+      package "assemblers" as P10 {
+        class "FarmerProfileAssembler" as FarmerAssembler <<Assembler>> {
+          +{static} toEntityFromResource(resource: Object): FarmerProfile
+          +{static} toResourceFromEntity(entity: FarmerProfile): Object
+          +{static} toEntitiesFromResponse(response): FarmerProfile[]
+        }
+        class "CooperativeAssembler" as CoopAssembler <<Assembler>> {
+          +{static} toEntityFromResource(resource: Object): Cooperative
+          +{static} toResourceFromEntity(entity: Cooperative): Object
+          +{static} toEntitiesFromResponse(response): Cooperative[]
+        }
+        class "CooperativeMemberAssembler" as MemberAssembler <<Assembler>> {
+          +{static} toEntityFromResource(resource: Object): CooperativeMember
+          +{static} toResourceFromEntity(entity: CooperativeMember): Object
+          +{static} toEntitiesFromResponse(response): CooperativeMember[]
+        }
+        class "TechnicalAdvisorAssembler" as AdvisorAssembler <<Assembler>> {
+          +{static} toEntityFromResource(resource: Object): TechnicalAdvisor
+          +{static} toResourceFromEntity(entity: TechnicalAdvisor): Object
+          +{static} toEntitiesFromResponse(response): TechnicalAdvisor[]
+        }
+        class "CooperativeDashboardAssembler" as DashAssembler <<Assembler>> {
+          +{static} toEntity(resource: Object): CooperativeDashboard
+        }
+      }
+      class "ProfilesApi" as Api <<API facade>> {
+        +getFarmerProfile(userId): Promise<FarmerProfile>
+        +updateFarmerProfile(profile): Promise<FarmerProfile>
+        +getCooperativeByDirector(userId): Promise<Cooperative | null>
+        +registerCooperative(directorUserId, details): Promise<Cooperative>
+        +updateCooperative(cooperative): Promise<Cooperative>
+        +getCooperativeMembers(cooperativeId): Promise<CooperativeMember[]>
+        +addCooperativeMember(cooperativeId, details): Promise
+        +updateCooperativeMember(id, details): Promise
+        +getMembershipsByUser(userId): Promise
+        +findMemberCandidate(cooperativeId, email): Promise
+        +linkMemberByEmail(cooperativeId, memberId, email): Promise
+        +linkMemberAccount(id, userId): Promise
+        +linkMemberPlot(member, plot): Promise
+        +inviteAgronomist(cooperativeId, email): Promise<Object>
+        +getAssignmentsByCooperative(cooperativeId): Promise<Array>
+        +getInstitutionalDashboard(directorUserId): Promise<CooperativeDashboard | null>
+        +getAdvisorByUser(userId): Promise
+        +getTechnicalAdvisors(cooperativeId): Promise<TechnicalAdvisor[]>
+        +getAvailableAdvisors(): Promise
+        +createTechnicalAdvisor(advisor): Promise
+        +updateTechnicalAdvisor(advisor): Promise
+        +deleteTechnicalAdvisor(id): Promise<void>
+      }
+      class "PlotAdvisorAssignmentsApi" as AssignmentsApi <<API client>> {
+        +getByProducer(userId): Promise<Array>
+        +getMine(): Promise<Array>
+        +getActiveByPlot(plotId): Promise<Object | null>
+        +getByPlot(plotId): Promise<Object | null>
+        +save(record, existing): Promise<Object>
+      }
+    }
+    package "presentation" as P11 {
+      package "views" as P12 {
+        class "FarmerSettings" as FarmerView <<Vue component>> {
+          +tab: Ref<string>
+          +form: Ref<Object>
+          +editing: Ref<boolean>
+          +filteredGuides: ComputedRef<Array>
+        }
+        class "CooperativeSettings" as CoopView <<Vue component>> {
+          +activeTab: Ref<string>
+          +form: Ref<Object>
+          +dialogVisible: Ref<boolean>
+          +editedAdvisor: Ref<Object | null>
+        }
+        class "CooperativeRegistration" as RegView <<Vue component>> {
+          +form: Reactive<Object>
+          +submitted: Ref<boolean>
+          +error: Ref<string>
+          +submit(): Promise
+        }
+        class "CooperativeMembers" as MembersView <<Vue component>> {
+          +members: ComputedRef<Array>
+          +selected: ComputedRef<Object>
+          +candidate: Ref<Object | null>
+          +supervision: Ref<Object | null>
+          +harvest: Ref<Object | null>
+          +load(): Promise
+          +save(): Promise
+          +findCandidate(): Promise
+          +linkCandidate(): Promise
+          +updateSupervision(plotId, advisorId): void
+        }
+        class "CooperativeDashboard" as DashView <<Vue component>>
+      }
+      package "components" as P13 {
+        class "FarmerAdvisoryPanel" as Panel <<Vue component>> {
+          +plotId: number {prop}
+          +owned: boolean {prop}
+          +advisor: ComputedRef<Object>
+          +assignment: ComputedRef<Object>
+        }
+        class "PlotAdvisorAssignment" as AssignView <<Vue component>> {
+          +team: Array {prop}
+          +assignment: Object | null {prop}
+          +busy: boolean {prop}
+          +selected: Ref<number | null>
+          +change(advisorUserId): emitted event
+        }
+        class "TechnicalTeam" as TeamView <<Vue component>> {
+          +cooperativeId: number | null {prop}
+        }
+        class "AdvisorDialog" as Dialog <<Vue component>> {
+          +advisor: Object | null {prop}
+          +visible: boolean {model}
+          +form: Ref<Object>
+          +onSubmit(): void
+          +save(data): emitted event
+        }
+        class "ConfirmDeleteDialog" as DeleteDialog <<Vue component>> {
+          +confirm(): emitted event
+        }
+      }
+    }
+  }
+}
+package "Referenced elements" as P14 {
+  package "shared/infrastructure" as P15 {
+    class "BaseApi" as BaseApi <<Shared>>
+    class "BaseEndpoint" as BaseEndpoint <<Shared>>
+    class "resourcesFromResponse" as Resources <<Function>>
+    class "pendingContract" as Pending <<Function>>
+  }
+  package "iam/application" as P16 {
+    class "useIamStore" as Iam <<Pinia store>>
+  }
+  package "farming/application" as P17 {
+    class "useFarmingStore" as Fields <<Pinia store>>
+  }
+  package "farming/infrastructure" as P18 {
+    class "FarmingApi" as FieldsApi <<API>>
+  }
+  package "harvest-certification/infrastructure" as P19 {
+    class "HarvestCertificationApi" as HarvestApi <<API>>
+    class "HarvestBatchAssembler" as HarvestAsm <<Assembler>>
+    class "QualityCertificateAssembler" as CertAsm <<Assembler>>
+  }
+}
+
+Member --> Plot : plots
+Assignment --> History : history
+Dashboard --> Trend : ndviTrend
+Coop ..> CoopCmd : accepts
+Api --|> BaseApi
+AssignmentsApi --|> BaseApi
+Api --> FarmerEndpoint : delegates
+FarmerEndpoint --|> BaseEndpoint
+Api --> CoopEndpoint : delegates
+CoopEndpoint --|> BaseEndpoint
+Api --> MemberEndpoint : delegates
+MemberEndpoint --|> BaseEndpoint
+Api --> DashEndpoint : delegates
+DashEndpoint --|> BaseEndpoint
+Api --> AdvisorEndpoint : delegates
+AdvisorEndpoint --|> BaseEndpoint
+FarmerEndpoint --> FarmerAssembler
+CoopEndpoint --> CoopAssembler
+MemberEndpoint --> MemberAssembler
+DashEndpoint --> DashAssembler
+AdvisorEndpoint --> AdvisorAssembler
+AdvisorEndpoint --> FarmerEndpoint
+Api --> FarmerAssembler
+Api --> CoopAssembler
+Api --> AdvisorAssembler
+FarmerAssembler ..> Farmer : builds
+CoopAssembler ..> Coop : builds
+MemberAssembler ..> Member : builds
+AdvisorAssembler ..> Advisor : builds
+DashAssembler ..> Dashboard : builds
+FarmerAssembler --> Resources
+CoopAssembler --> Resources
+MemberAssembler --> Resources
+AdvisorAssembler --> Resources
+AssignmentsApi --> Resources
+AdvisorEndpoint --> Resources
+DashEndpoint --> Resources
+Api ..> Pending : conditional contracts
+AssignmentsApi ..> Pending : unsupported writes
+Store --> Api
+Store --> AssignmentsApi
+Store --> FieldsApi
+Store --> HarvestApi
+Store --> HarvestAsm
+Store --> CertAsm
+Store --> Iam
+Store --> Farmer
+Store --> Coop
+Store --> Member
+Store --> Advisor
+Store ..> AccountCmd : accepts
+Store ..> ContactCmd : accepts
+Store ..> CoopCmd : accepts
+Store ..> InviteCmd : accepts
+Store ..> ReassignCmd : accepts
+Store ..> Pending : account linking
+Advisory --> Api
+Advisory --> AssignmentsApi
+Advisory --> FieldsApi
+Advisory --> Iam
+Advisory --> Fields
+Advisory ..> Assignment : uses shape
+TeamLogic --> Api
+FarmerView --> Store
+CoopView --> Store
+RegView --> Store
+MembersView --> Store
+DashView --> Store
+FarmerView --> Iam
+CoopView --> Iam
+MembersView --> Iam
+DashView --> Iam
+Panel --> Iam
+MembersView --> Api
+MembersView --> AssignView : contains
+CoopView --> TeamView : contains
+CoopView --> Dialog : contains
+CoopView --> DeleteDialog : contains
+TeamView --> TeamLogic
+Panel --> Advisory
+FarmerView ..> AccountCmd : creates
+CoopView ..> CoopCmd : creates
+CoopView ..> InviteCmd : creates
+CoopView ..> ReassignCmd : creates
+note right of Advisory
+  canAssign(plotId) currently returns false.
+end note
+note right of Api
+  Invitations and candidates are JSON objects.
+  Candidate lookup and email linking require
+  VITE_MEMBER_ACCOUNTS_ENABLED=true.
+end note
+note right of AssignmentsApi
+  Independent assignment and release
+  currently call pendingContract.
+end note
+@enduml

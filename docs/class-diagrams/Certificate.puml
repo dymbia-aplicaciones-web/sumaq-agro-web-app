@@ -1,0 +1,251 @@
+certificate front
+
+@startuml
+' Adapted from D:/sumaq-agro-web-app-frontoscar/src/harvest-certification
+' Selected members of active components. Stores, modules and composables use UML classifiers.
+set separator none
+hide empty members
+left to right direction
+skinparam packageStyle folder
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+skinparam dpi 110
+scale max 3800*5500
+title SumaqAgro Web Application - Harvest Certification - Complete Diagram\nVue 3 | JavaScript | Pinia | Axios | PrimeVue | Vue Router | Vue I18n
+
+package "src" as P1 {
+  package "harvest-certification" as P2 {
+    package "domain.model" as P3 {
+      class "HarvestBatch" as HarvestBatch <<Entity>> {
+        +id: number | null
+        +code: string
+        +cooperativeId: number | null
+        +memberId: number | null
+        +memberName: string
+        +plotId: number | null
+        +plotName: string
+        +plotRegion: string
+        +coordinates: string
+        +campaignId: number | null
+        +cropType: string
+        +variety: string
+        +collectedAt: string
+        +grossKg: number
+        +tareKg: number
+        +sampleKg: number
+        +potatoGrading: Object | null
+        +coffeeCupping: Object | null
+        +qualityCategory: string | null
+        +status: string
+        +netKg: number {readOnly}
+        +canIssueCertificate: boolean {readOnly}
+      }
+      class "QualityCertificate" as QualityCertificate <<Entity>> {
+        +id: number | null
+        +harvestBatchId: number | null
+        +certificateNumber: string
+        +sha256Hash: string
+        +verificationToken: string
+        +issuedByUserId: number | null
+        +issuedByName: string
+        +issuedAt: string
+        +status: string
+        +revokedReason: string | null
+        +isActive(): boolean
+        +isDemo(): boolean
+      }
+      class "QualityCategory" as QualityCategory <<Frozen object>> {
+        PREMIUM_GOLD
+        STANDARD
+        B_GRADE_REQUIRES_SORTING
+        SPECIALTY_COFFEE
+        COMMERCIAL_COFFEE
+      }
+      class "CertificateStatus" as CertificateStatus <<Frozen object>> {
+        ACTIVE
+        REVOKED
+      }
+      class "BatchStatus" as BatchStatus <<Frozen object>> {
+        PENDING_GRADING
+        GRADED
+        CERTIFIED
+      }
+      class "HarvestCropType" as HarvestCropType <<Frozen object>> {
+        ANDEAN_POTATO
+        SPECIALTY_COFFEE
+      }
+      class "quality-grading.js" as qualityGrading <<ES module>> {
+        +netWeightKg(evaluation): number
+        +validateEvaluation(evaluation): Object | null
+        +classifyQuality(evaluation): string
+      }
+    }
+    package "application" as P4 {
+      class "useHarvestCertificationStore" as useHarvestCertificationStore <<Pinia store>> {
+        +batches: Ref<HarvestBatch[]>
+        +certificates: Ref<QualityCertificate[]>
+        +members: Ref<Object[]>
+        +loading
+        +error
+        +activeCertificates
+        +canIssue
+        +notice
+        +load()
+        +prepareDraft(form)
+        +issue(draft)
+        +verifyCertificate(number, hash)
+        +downloadCertificate(certificate)
+      }
+      class "useBatchWorkbench" as useBatchWorkbench <<Vue composable>> {
+        +batches / cooperativeId / selected
+        +busy / error / certificate
+        +lookup / confirmRevoke
+        +operation / form / fields
+        +operations / chosen
+        +reload()
+        +submit()
+        +find()
+        +revoke()
+      }
+    }
+    package "infrastructure" as P5 {
+      class "HarvestCertificationApi" as HarvestCertificationApi <<API facade>> {
+        -batchesEndpoint: BaseEndpoint
+        -certificatesEndpoint: BaseEndpoint
+        +getBatchesByCooperative(cooperativeId, memberId)
+        +getBatchById(id)
+        +createBatch(resource)
+        +recordEvaluationStep(batchId, step, payload)
+        +getCertificateByBatch(batchId)
+        +findCertificate(certificateNumber)
+        +revokeCertificate(id)
+        +downloadCertificate(id)
+        +verifyCertificate(number, hash)
+        +getCertificates()
+        +getPublicTraceability(number, hash)
+        +getCertificatesByToken(verificationToken)
+        +createCertificate(resource)
+      }
+      class "HarvestBatchAssembler" as HarvestBatchAssembler <<Assembler>> {
+        +{static} toEntityFromResource(resource)
+        +{static} toEntitiesFromResponse(response)
+        +{static} toResourceFromEntity(entity)
+      }
+      class "QualityCertificateAssembler" as QualityCertificateAssembler <<Assembler>> {
+        +{static} toEntityFromResource(resource)
+        +{static} toEntitiesFromResponse(response)
+        +{static} toResourceFromEntity(entity)
+      }
+    }
+    package "presentation" as P6 {
+      package "views" as P7 {
+        class "HarvestCertificates" as HarvestCertificates <<Vue component>> {
+          +isFarmer
+          +rows / farmerCertificates / visibleRows
+          +form / dialog / draft
+          +selectedBatch / selectedCertificate
+          +openNew()
+          +changeMember()
+          +preview()
+          +issue()
+          +showCertificate(certificate)
+          +printFarmerCertificate(certificate)
+        }
+        class "PublicTraceability" as PublicTraceability <<Vue component>> {
+          +record
+          +loading
+          +error
+        }
+      }
+      package "components" as P8 {
+        class "BatchWorkbench" as BatchWorkbench <<Vue component>> {
+          +userId: prop
+          +members: prop
+          +changed: event
+          +imported: event
+        }
+        class "HarvestBatchRegistration" as HarvestBatchRegistration <<Vue component>> {
+          +members: prop
+          +plots: prop
+          +form: model
+          +netKg
+          +plotOptions
+          +member-changed: event
+        }
+        class "HarvestGradingSheet" as HarvestGradingSheet <<Vue component>> {
+          +cropType: prop
+          +form: model
+          +gradingTotal
+        }
+        class "CertificateDocument" as CertificateDocument <<Vue component>> {
+          +batch: prop
+          +certificate: prop
+          +draft: prop
+          +verificationUrl
+          +qrImageUrl
+        }
+      }
+    }
+  }
+}
+package "Referenced elements" as Refs {
+package "shared/infrastructure" as P9 {
+  class "BaseApi" as BaseApi <<Shared>>
+  class "BaseEndpoint" as BaseEndpoint <<Shared>>
+}
+package "shared/infrastructure/base-assembler.js" as P10 {
+  class "resourcesFromResponse" as resourcesFromResponse <<Function>>
+}
+package "iam/application" as P11 {
+  class "useIamStore" as useIamStore <<Pinia store>>
+}
+package "profiles/infrastructure" as P12 {
+  class "ProfilesApi" as ProfilesApi <<API client>>
+}
+package "farming/infrastructure" as P13 {
+  class "FarmingApi" as FarmingApi <<API client>>
+}
+}
+HarvestBatchAssembler --> HarvestBatch : builds
+HarvestBatchAssembler --> resourcesFromResponse : uses
+QualityCertificateAssembler --> QualityCertificate : builds
+QualityCertificateAssembler --> resourcesFromResponse : uses
+HarvestBatch --> BatchStatus : uses
+HarvestBatch --> HarvestCropType : uses
+QualityCertificate --> CertificateStatus : uses
+qualityGrading --> HarvestCropType : uses
+qualityGrading --> QualityCategory : returns category
+HarvestCertificationApi --|> BaseApi : extends
+HarvestCertificationApi *-- BaseEndpoint : creates two clients
+useHarvestCertificationStore --> HarvestCertificationApi : uses
+useHarvestCertificationStore --> HarvestBatchAssembler : uses
+useHarvestCertificationStore --> QualityCertificateAssembler : uses
+useHarvestCertificationStore --> ProfilesApi : uses
+useHarvestCertificationStore --> FarmingApi : uses
+useHarvestCertificationStore --> useIamStore : uses
+useHarvestCertificationStore --> qualityGrading : uses
+useHarvestCertificationStore --> HarvestBatch : manages
+useHarvestCertificationStore --> QualityCertificate : manages
+useHarvestCertificationStore --> BatchStatus : uses
+useHarvestCertificationStore --> HarvestCropType : uses
+useBatchWorkbench --> HarvestCertificationApi : uses
+useBatchWorkbench --> ProfilesApi : uses
+HarvestCertificates --> useHarvestCertificationStore : uses
+HarvestCertificates --> useIamStore : uses
+PublicTraceability --> useHarvestCertificationStore : verifies number and hash
+HarvestCertificates --> BatchWorkbench : contains
+HarvestCertificates --> HarvestBatchRegistration : contains
+HarvestCertificates --> HarvestGradingSheet : contains
+HarvestCertificates --> CertificateDocument : contains
+BatchWorkbench --> useBatchWorkbench : uses
+CertificateDocument --> HarvestBatch : displays
+CertificateDocument --> QualityCertificate : displays
+note bottom of qualityGrading : Exported JavaScript functions; not a runtime class.
+note bottom of CertificateDocument : QR image URL uses api.qrserver.com.
+legend bottom left
+Selected members from the Vue / JavaScript implementation.
+Referenced elements are shown without their internal members.
+endlegend
+@enduml
+
