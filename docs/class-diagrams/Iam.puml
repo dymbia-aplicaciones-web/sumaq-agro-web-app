@@ -1,0 +1,162 @@
+front iam
+
+@startuml
+set separator none
+hide empty members
+title SumaqAgro Web Application - IAM - Complete Class Diagram\nVue 3 | JavaScript | Pinia | Axios | Vue Router
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 4
+skinparam dpi 150
+scale max 2200*2200
+package "src" as SrcRoot {
+  package "iam" as IamRoot {
+    package "domain.model" as IamDomain {
+      enum UserRole {
+        FARMER
+        COOPERATIVE_DIRECTOR
+        AGRONOMIST
+      }
+      class User <<Entity>> {
+        +id: number
+        +displayName: string
+        +experience: UserRole
+        +initialRoute: string
+        +hasRole(...roles): boolean
+      }
+      package "entities" as IamEntities {
+        class AuthenticatedUser <<Entity>> {
+          +id: number
+          +email: string
+          +fullName: string
+          +roles: UserRole[]
+          +token: string
+          +experience: UserRole
+          +displayName: string
+          +initialRoute: string
+          +hasRole(...roles): boolean
+        }
+      }
+    }
+    package "application" as IamApplication {
+      class IamStore <<Pinia Store>> {
+        -expiresAt: number | null
+        -timer
+        -revision: number
+        +currentUser: AuthenticatedUser | null
+        +currentUserId: number | null
+        +currentRole: UserRole | null
+        +isSignedIn: boolean
+        +signIn(credentials): Promise
+        +signUp(command): Promise
+        +signOut(router): void
+        +hasRole(...roles): boolean
+        +checkExpiration(): void
+        +requestPasswordReset(email): Promise
+        +resetPassword(token, password): Promise
+        -scheduleExpiration(): void
+      }
+      class "authentication-error.js" as AuthenticationError <<Module>> {
+        +authenticationErrorKey(cause, mode): string
+      }
+    }
+    package "infrastructure" as IamInfrastructure {
+      class IamApi {
+        +signIn(command): Promise
+        +signUp(command): Promise
+        +requestPasswordReset(email): Promise
+        +resetPassword(token, newPassword): Promise
+      }
+      package "assemblers" as IamAssemblers {
+        class AuthenticationAssembler <<Assembler>> {
+          +{static} signIn(data): Object
+          +{static} signUp(data): Object
+          +{static} session(data): AuthenticatedUser
+        }
+      }
+      class "authentication.guard.js" as AuthenticationGuard <<Module>> {
+        +authenticationGuard(to)
+      }
+      class "workspace-access.js" as WorkspaceAccess <<Module>> {
+        +canOpenWorkspace(role, path): boolean
+      }
+      class "iam.interceptor.js" as IamInterceptor <<Module>> {
+        +configureIamInterceptor(read, invalidate): void
+        +installIamInterceptor(http): void
+      }
+      package "session" as IamSession {
+        class "session-storage.js" as SessionStorage <<Module>> {
+          +clearSession(): void
+          +saveSession(user): number
+          +restoreSession(): Object
+          -tokenExpiration(token): number
+        }
+      }
+    }
+    package "presentation" as IamPresentation {
+      class "iam-routes.js" as IamRoutes <<Route module>>
+      package "components" as IamComponents {
+ class AuthLayout <<Vue Component>> {
+          +compact: boolean
+        }
+        class AuthenticationSection <<Vue Component>> {
+          +items: ComputedRef
+          +menu: Ref
+          +toggleMenu(event): void
+        }
+      }
+      package "views" as IamViews {
+        class AuthForm <<Vue Component>> {
+          +mode: string
+          +fields: Object
+          +busy: Ref
+          +completed: Ref
+          +showPassword: Ref
+          +error: Ref
+          +recovery: ComputedRef
+          +token: ComputedRef
+          +roles: ComputedRef
+          +validate(mode): string
+          +submit(): Promise
+        }
+      }
+    }
+  }
+}
+package "Referenced elements" as References {
+  class BaseApi
+  class LanguageSwitcher <<Vue Component>>
+  class "navigation-config.js" as NavigationConfig <<Module>>
+}
+User --> UserRole : experience
+AuthenticatedUser --> UserRole : roles and experience
+IamStore --> IamApi : uses
+IamStore --> AuthenticatedUser : manages current session
+IamStore --> SessionStorage : saves, restores and clears
+IamStore --> IamInterceptor : configures session callbacks
+IamApi --|> BaseApi : extends
+IamApi --> AuthenticationAssembler : converts payloads and session
+AuthenticationAssembler --> AuthenticatedUser : builds
+AuthenticationAssembler --> UserRole : maps roles
+SessionStorage --> AuthenticatedUser : restores
+AuthenticationGuard --> IamStore : checks session and role
+AuthenticationGuard --> WorkspaceAccess : checks access
+IamRoutes --> AuthForm : selects mode
+AuthForm --> AuthLayout : contains
+AuthForm --> IamStore : submits operations
+AuthForm --> UserRole : lists roles
+AuthForm --> AuthenticationError : maps failures
+AuthForm --> WorkspaceAccess : validates return route
+AuthLayout --> LanguageSwitcher : contains
+AuthenticationSection --> IamStore : reads session and signs out
+AuthenticationSection --> NavigationConfig : builds settings option
+note bottom of AuthForm
+  auth-form.vue:
+  signIn / signUp / forgot / reset.
+  Form feedback is local to this component.
+end note
+note bottom of UserRole
+  JavaScript object created with Object.freeze.
+end note
+
+@enduml

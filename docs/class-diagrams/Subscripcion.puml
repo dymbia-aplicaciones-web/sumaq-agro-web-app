@@ -1,0 +1,353 @@
+subscripcion front
+
+@startuml
+' Adapted from D:/sumaq-agro-web-app-frontoscar/src/subscriptions
+' Selected public members; Vue components, functions and stores use UML classifiers.
+set separator none
+hide empty members
+left to right direction
+skinparam packageStyle folder
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam dpi 110
+scale max 2400*4000
+title SumaqAgro Web Application - Subscriptions and Payments - Complete Class Diagram\nVue 3 | JavaScript | Pinia | Axios | PrimeVue
+
+package "src" as P1 {
+  package "subscriptions" as P2 {
+    package "domain" as P3 {
+      package "model" as P4 {
+        package "entities" as P5 {
+          class "Plan" as Plan <<Entity>> {
+            +id: number | string
+            +code: string
+            +name: string
+            +monthlyPrice: Money
+            +annualPrice: Money
+            +plotQuota: number
+            +features: string[]
+            +priceFor(cycle): Money
+            +annualSavings(): Money
+          }
+          class "Subscription" as Subscription <<Entity>> {
+            +id: number
+            +userId: number
+            +planId: number | string
+            -_plan: Plan | null
+            +plan: Plan | null
+            +status: string
+            +billingCycle: string
+            +startDate: Date
+            +endDate: Date | null
+            +autoRenew: boolean
+            +{static} start(props): Subscription
+            +isActive(): boolean
+            +hasAccess(today): boolean
+            +isExpired(today): boolean
+            +remainingPlotSlots(registeredPlots): number
+            +canRegisterPlot(registeredPlots): boolean
+            +changePlan(plan, cycle, startDate): void
+            +cancel(): void
+            +copy(): Subscription
+          }
+          class "Payment" as Payment <<Entity>> {
+            +id: number | string
+            +subscriptionId: number | null
+            +amount: Money
+            +transactionToken: string
+            +status: string
+            +paidAt: Date
+            +isCompleted(): boolean
+            +isRejected(): boolean
+          }
+          class "PlanCode" as PlanCode <<Frozen object>> {
+            +{static} SEED: string
+            +{static} COOPERATIVE_PRO: string
+            +{static} TECHNICAL_ADVISOR: string
+          }
+          class "BillingCycle" as BillingCycle <<Frozen object>> {
+            +{static} MONTHLY: string
+            +{static} ANNUAL: string
+          }
+          class "PaymentStatus" as PaymentStatus <<Frozen object>> {
+            +{static} PENDING: string
+            +{static} COMPLETED: string
+            +{static} REJECTED: string
+          }
+          class "SubscriptionStatus" as SubscriptionStatus <<Frozen object>> {
+            +{static} ACTIVE: string
+            +{static} CANCELLED: string
+          }
+          class "SubscriptionSegment" as SubscriptionSegment <<Frozen object>> {
+            +{static} INDEPENDENT_FARMER: string
+            +{static} COOPERATIVE: string
+            +{static} TECHNICAL_ADVISOR: string
+          }
+          class "planForRole" as planForRole <<Function>> {
+            +planForRole(role): string | null
+          }
+        }
+        package "commands" as P6 {
+          class "SelectSubscriptionPlanCommand" as SelectSubscriptionPlanCommand <<Command>> {
+            +userId: number
+            +planCode: string
+            +billingCycle: string
+          }
+          class "CancelSubscriptionCommand" as CancelSubscriptionCommand <<Command>> {
+            +subscriptionId: number
+          }
+          class "ApplyCouponCommand" as ApplyCouponCommand <<Command>> {
+            +subscriptionId: number | null
+            +couponCode: string
+          }
+          class "SubmitPaymentCommand" as SubmitPaymentCommand <<Command>> {
+            +subscriptionId: number | null
+            +cardToken: string
+            +amount: Money
+            +simulatedStatus: string | undefined
+          }
+        }
+      }
+    }
+    package "application" as P7 {
+      class "useSubscriptionsStore" as useSubscriptionsStore <<Pinia store>> {
+        +plans: Ref<Plan[]>
+        +subscription: Ref<Subscription | null>
+        +payments: Ref<Payment[]>
+        +billingCycle: Ref<string>
+        +selectedPlan: Ref<Plan | null>
+        +coupon: Ref<Object | null>
+        +paymentResult: Ref<string | null>
+        +plotQuotaReady: Ref<boolean>
+        +loading: Ref<boolean>
+        +processing: Ref<boolean>
+        +error: Ref<string | null>
+        +currentUserId: ComputedRef<number | null>
+        +eligiblePlans: ComputedRef<Plan[]>
+        +hasActivePlan: ComputedRef<boolean>
+        +currentPlan: ComputedRef<Plan | null>
+        +plotQuota: ComputedRef<number>
+        +checkoutAmount: ComputedRef<Money | null>
+        +loadPlans(): void
+        +loadMySubscription(userId, includePayments): Promise | undefined
+        +selectPlan(command: SelectSubscriptionPlanCommand): boolean
+        +toggleBillingCycle(): void
+        +applyCoupon(command: ApplyCouponCommand): void
+        +submitPayment(command: SubmitPaymentCommand): void
+        +cancelSubscription(command: CancelSubscriptionCommand): void
+        +downloadReceipt(paymentId): void
+        +resetCheckout(): void
+      }
+    }
+    package "infrastructure" as P8 {
+      package "endpoints" as P9 {
+        class "PlansApiEndpoint" as PlansApiEndpoint <<Endpoint>> {
+          +getPlans(): Promise<Plan[]>
+        }
+        class "SubscriptionsApiEndpoint" as SubscriptionsApiEndpoint <<Endpoint>> {
+          +getByUser(userId): Promise<Subscription | null>
+        }
+        class "PaymentsApiEndpoint" as PaymentsApiEndpoint <<Endpoint>> {
+          +getBySubscription(subscriptionId): Promise<Payment[]>
+        }
+      }
+      package "assemblers" as P10 {
+        class "PlanAssembler" as PlanAssembler <<Assembler>> {
+          +{static} toEntitiesFromResponse(response): Plan[]
+          +{static} toEntityFromResource(resource: Object): Plan
+          +{static} toResourceFromEntity(entity: Plan): Object
+        }
+        class "SubscriptionAssembler" as SubscriptionAssembler <<Assembler>> {
+          +{static} toEntitiesFromResponse(response): Subscription[]
+          +{static} toEntityFromResource(resource: Object): Subscription
+          +{static} toResourceFromEntity(entity: Subscription): Object
+        }
+        class "PaymentAssembler" as PaymentAssembler <<Assembler>> {
+          +{static} toEntitiesFromResponse(response): Payment[]
+          +{static} toEntityFromResource(resource: Object): Payment
+          +{static} toResourceFromEntity(entity: Payment): Object
+        }
+      }
+      class "SubscriptionsApi" as SubscriptionsApi <<API facade>> {
+        -plansEndpoint: PlansApiEndpoint
+        -subscriptionsEndpoint: SubscriptionsApiEndpoint
+        -paymentsEndpoint: PaymentsApiEndpoint
+        +getPlans(): Promise<Plan[]>
+        +getSubscriptionByUserId(userId): Promise<Subscription | null>
+        +updateSubscription(subscription): Promise<Subscription>
+        +getPayments(subscriptionId): Promise<Payment[]>
+        +submitDemoPayment(data): Promise<Object>
+        +startPaymentCheckout(data): Promise<Object>
+        +confirmPayment(paymentId): Promise<Payment>
+        +getCouponDiscount(): Promise<null>
+        +buildReceipt(payment, planName): Object
+      }
+      class "activeSubscriptionGuard" as activeSubscriptionGuard <<Router guard>> {
+        +activeSubscriptionGuard(to): Promise<boolean | Object>
+      }
+      class "payment-checkout.js" as CheckoutConfig <<ES module>> {
+        +paymentCheckoutAvailable: boolean
+        +demoPaymentsAvailable: boolean
+        +validatedCheckoutUrl(value): string
+      }
+      class "buildReceiptPdf" as buildReceiptPdf <<Function>> {
+        +buildReceiptPdf(lines: string[]): Blob
+      }
+    }
+    package "presentation" as P11 {
+      package "views" as P12 {
+        class "PlansCatalog" as PlansCatalog <<Vue component>> {
+          +cycle: WritableComputedRef<string>
+          +onSelectPlan(plan): void
+        }
+        class "Checkout" as Checkout <<Vue component>> {
+          +redirecting: Ref<boolean>
+          +checkoutError: Ref<string>
+          +pay(): Promise<void>
+          +onApplyCoupon(code): void
+          +onPay(status): void
+          +onReturnToCatalog(): void
+        }
+        class "PaymentResult" as PaymentResultView <<Vue component>> {
+          +result: Ref<Payment | null>
+          +busy: Ref<boolean>
+          +error: Ref<string>
+          -revision: number
+        }
+        class "BillingHistory" as BillingHistory <<Vue component>> {
+          +confirmingCancellation: Ref<boolean>
+          +onCancelSubscription(): void
+          +onDownloadReceipt(id): void
+        }
+      }
+      package "components" as P13 {
+        class "PlanCard" as PlanCard <<Vue component>> {
+          +plan: Object {prop}
+          +cycle: string {prop}
+          +current: boolean {prop}
+          +selected: boolean {prop}
+          +disabled: boolean {prop}
+          +choose(plan): emitted event
+        }
+        class "SubscriptionsShell" as SubscriptionsShell <<Vue component>>
+        class "CouponForm" as CouponForm <<Vue component>> {
+          +disabled: boolean {prop}
+          +couponCode: Ref<string>
+          +touched: Ref<boolean>
+          +onSubmit(): void
+          +apply(code): emitted event
+        }
+      }
+    }
+  }
+}
+package "Referenced elements" as P14 {
+  package "shared" as P15 {
+    class "Money" as Money <<Value object>>
+    class "BaseApi" as BaseApi <<Shared>>
+    class "BaseEndpoint" as BaseEndpoint <<Shared>>
+    class "FileDownloader" as FileDownloader <<Shared>>
+    class "resourcesFromResponse" as resourcesFromResponse <<Function>>
+    class "pendingContract" as pendingContract <<Function>>
+    class "fromApiDate" as fromApiDate <<Function>>
+    class "toApiDate" as toApiDate <<Function>>
+    class "LanguageSwitcher" as LanguageSwitcher <<Vue component>>
+    class "MessageCard" as MessageCard <<Vue component>>
+    class "PageHeader" as PageHeader <<Vue component>>
+  }
+  package "iam" as P16 {
+    class "useIamStore" as useIamStore <<Pinia store>>
+  }
+}
+
+Subscription --> Plan
+Plan --> Money
+Payment --> Money
+SubmitPaymentCommand --> Money
+Plan --> PlanCode
+Plan --> BillingCycle
+Payment --> PaymentStatus
+Subscription --> SubscriptionStatus
+Subscription --> BillingCycle
+planForRole --> SubscriptionSegment
+planForRole --> PlanCode
+SelectSubscriptionPlanCommand --> PlanCode
+SelectSubscriptionPlanCommand --> BillingCycle
+SubmitPaymentCommand --> PaymentStatus
+useSubscriptionsStore --> SubscriptionsApi
+useSubscriptionsStore --> useIamStore
+useSubscriptionsStore --> FileDownloader
+useSubscriptionsStore --> Plan
+useSubscriptionsStore --> Payment
+useSubscriptionsStore --> Subscription
+useSubscriptionsStore --> Money
+useSubscriptionsStore --> BillingCycle
+useSubscriptionsStore --> PaymentStatus
+useSubscriptionsStore --> planForRole
+useSubscriptionsStore ..> SelectSubscriptionPlanCommand : accepts
+useSubscriptionsStore ..> ApplyCouponCommand : accepts
+useSubscriptionsStore ..> SubmitPaymentCommand : accepts
+useSubscriptionsStore ..> CancelSubscriptionCommand : accepts
+SubscriptionsApi --|> BaseApi
+SubscriptionsApi --> PlansApiEndpoint : delegates
+PlansApiEndpoint --|> BaseEndpoint
+PlansApiEndpoint --> PlanAssembler
+PlanAssembler ..> Plan : builds
+PlanAssembler --> resourcesFromResponse
+SubscriptionsApi --> SubscriptionsApiEndpoint : delegates
+SubscriptionsApiEndpoint --|> BaseEndpoint
+SubscriptionsApiEndpoint --> SubscriptionAssembler
+SubscriptionAssembler ..> Subscription : builds
+SubscriptionAssembler --> resourcesFromResponse
+SubscriptionsApi --> PaymentsApiEndpoint : delegates
+PaymentsApiEndpoint --|> BaseEndpoint
+PaymentsApiEndpoint --> PaymentAssembler
+PaymentAssembler ..> Payment : builds
+PaymentAssembler --> resourcesFromResponse
+SubscriptionsApi --> SubscriptionAssembler
+SubscriptionsApi --> PaymentAssembler
+SubscriptionsApi --> CheckoutConfig
+SubscriptionsApi --> pendingContract
+SubscriptionsApi --> buildReceiptPdf
+SubscriptionsApi --> PaymentStatus
+PlanAssembler ..> Money : builds
+PaymentAssembler ..> Money : builds
+SubscriptionAssembler --> fromApiDate
+SubscriptionAssembler --> toApiDate
+activeSubscriptionGuard --> useIamStore
+activeSubscriptionGuard --> SubscriptionsApi
+PlansCatalog --> useSubscriptionsStore
+Checkout --> useSubscriptionsStore
+PaymentResultView --> useSubscriptionsStore
+BillingHistory --> useSubscriptionsStore
+Checkout --> SubscriptionsApi : calls directly
+Checkout --> CheckoutConfig
+PaymentResultView --> SubscriptionsApi : calls directly
+PaymentResultView --> CheckoutConfig
+Checkout --> useIamStore
+SubscriptionsShell --> useIamStore
+PlansCatalog ..> SelectSubscriptionPlanCommand : creates
+Checkout ..> ApplyCouponCommand : creates
+Checkout ..> SubmitPaymentCommand : creates
+BillingHistory ..> CancelSubscriptionCommand : creates
+PlansCatalog --> PlanCard : contains
+PlanCard --> Plan
+PlanCard --> BillingCycle
+SubscriptionsShell --> LanguageSwitcher : contains
+PlansCatalog --> MessageCard : uses
+Checkout --> MessageCard : uses
+BillingHistory --> MessageCard : uses
+Checkout --> PageHeader : uses
+BillingHistory --> PageHeader : uses
+note right of CheckoutConfig
+  Checkout requires VITE_PAYMENT_CHECKOUT_ENABLED=true.
+  Demo payment buttons require DEV and
+  VITE_DEMO_PAYMENTS_ENABLED=true.
+  validatedCheckoutUrl accepts HTTPS Mercado Pago URLs.
+end note
+note right of SubscriptionsApi
+  Checkout response is a JSON object.
+  getCouponDiscount currently resolves null.
+  buildReceipt generates the PDF locally.
+end note
+@enduml

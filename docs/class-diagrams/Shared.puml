@@ -1,0 +1,161 @@
+front shared
+
+@startuml
+' SumaqAgro Web Application - Shared
+' Source: D:/sumaq-agro-web-app-frontoscar/src/shared
+set separator none
+hide empty members
+scale max 3000*1800
+title SumaqAgro Web Application - Shared\nVue 3 | JavaScript | Pinia | Axios | Vue Router | Vue I18n
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 120
+skinparam nodesep 35
+skinparam ranksep 45
+
+package "src" {
+  package "shared" {
+    package "domain.model" as FrontDomain {
+      class Money {
+        +amount: number
+        +currency: string
+        +constructor(amount, currency = "PEN")
+        +add(other: Money): Money
+        +multiply(factor: number): Money
+        +format(locale = "es-PE"): string
+      }
+    }
+
+    package "infrastructure" as FrontInfrastructure {
+      class BaseApi {
+        -http: AxiosInstance
+        +http: AxiosInstance <<getter>>
+      }
+      class BaseEndpoint {
+        +http: AxiosInstance
+        +endpointPath: string
+        +constructor(baseApi: BaseApi, endpointPath: string)
+        +getAll(): Promise
+        +getAllBy(params): Promise
+        +getById(id): Promise
+        +create(resource): Promise
+        +update(id, resource): Promise
+        +delete(id): Promise
+      }
+      class "base-assembler.js" as AssemblerHelpers <<Module>> {
+        +resourcesFromResponse(response, key): Array
+        +fromApiDate(value): Date
+        +toApiDate(date): string
+      }
+      class "api-error.js" as ApiErrorHelper <<Module>> {
+        +apiError(error, fallback): Object
+      }
+      class FileDownloader {
+        +save(file): void
+      }
+      class PendingContractError {
+        +operation: string
+      }      class "pending-contract.js" as PendingHelper <<Module>> {
+        +pendingContract(operation): Promise
+      }
+    }
+
+    package "application" as FrontApplication {
+      class LayoutStore <<Pinia Store>> {
+        +isHandset: boolean
+        +isOnline: boolean
+        +sidebarOpened: boolean
+        +toggleSidebar(): void
+        +closeSidebarOnHandset(): void
+      }
+    }
+
+    package "presentation" as FrontPresentation {
+      package "components" {
+        class Layout <<Vue Component>>
+        class LeftSidebar <<Vue Component>> {
+          +sections: ComputedRef
+          +activeLink: ComputedRef
+          +online: Ref
+        }
+        class Toolbar <<Vue Component>> {
+          +search: Ref
+          +suggestions: Ref
+          +findPlots(event): void
+          +openPlot(event): void
+        }
+        class LanguageSwitcher <<Vue Component>> {
+          +locale
+          +availableLocales
+        }
+        class MessageCard <<Vue Component>> {
+          +icon: string
+          +message: string
+          +alert: boolean
+        }
+        class PageHeader <<Vue Component>> {
+          +breadcrumbs: Array
+          +title: string
+          +subtitle: string
+          +compact: boolean
+          +eyebrow: string
+        }
+        class "navigation-config.js" as NavigationConfig <<Module>> {
+          +farmerNavigationSections: Array
+          +cooperativeDirectorNavigationSections: Array
+          +agronomistNavigationSections: Array
+          +navigationFor(experience): Array
+          +activeNavigationLink(role, path): string
+          +settingsRouteFor(role): string
+        }
+      }
+      package "views" {
+        class PageNotFound <<Vue Component>> {
+          +navigateToHome(): void
+        }
+        class Forbidden <<Vue Component>>
+      }
+    }
+    FrontPresentation -[hidden]right-> FrontInfrastructure
+    FrontInfrastructure -[hidden]right-> FrontDomain
+    FrontPresentation -[hidden]down-> FrontApplication
+  }
+
+  package "iam" as FrontIam {
+    class IamStore <<Pinia Store>>
+    class AuthenticationSection <<Vue Component>>
+    class "authenticationGuard" as AuthGuard <<Function>>
+  }
+
+  package "crop" as FrontCrop {
+    class CropStore <<Pinia Store>>
+  }
+
+  class App <<Vue Component>>
+}
+
+BaseEndpoint --> BaseApi : receives HTTP client
+PendingHelper ..> PendingContractError : rejects with
+
+Layout --> LayoutStore : uses
+Layout --> LeftSidebar : contains
+Layout --> Toolbar : contains
+LeftSidebar --> LayoutStore : uses
+LeftSidebar --> IamStore : reads session and role
+LeftSidebar --> LanguageSwitcher : contains
+LeftSidebar --> NavigationConfig : builds menu
+Toolbar --> LayoutStore : uses
+Toolbar --> CropStore : searches plots
+Toolbar --> AuthenticationSection : contains
+AuthenticationSection --> IamStore : reads session
+AuthenticationSection --> NavigationConfig : reads settings route
+AuthGuard --> IamStore : checks session and role
+
+
+legend bottom
+  Vue Component = actual .vue component represented in UML.
+  Pinia Store = reactive store; members are exposed state.
+  Module / Function = JavaScript module or function.
+endlegend
+App --> Layout : renders through routing
+@enduml
