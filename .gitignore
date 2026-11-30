@@ -1,5 +1,18 @@
+# Dependencies
+node_modules/
+
+# Production builds
+/dist/
+/dist-ssr/
+
+# Tool caches
+.vite/
+.cache/
+.eslintcache
+*.tsbuildinfo
+
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,18 +20,52 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Environment files
+# Commit only templates containing placeholder values.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local configuration overrides
 *.local
 
-# Editor directories and files
+# JetBrains IDEs: WebStorm / IntelliJ
+.idea/
+*.iml
+
+# VS Code: preserve shared recommendations
 .vscode/*
 !.vscode/extensions.json
-.idea
+!.vscode/settings.example.json
+
+# Temporary editor files
+*.swp
+*.swo
+*~
+
+# Operating system files
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+.AppleDouble
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Firebase generated files
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Playwright generated artifacts
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/blob-report/
+
+# Local quality assurance artifacts
+/.qa/

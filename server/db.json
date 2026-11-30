@@ -3,10 +3,10 @@
     {
       "id": 1,
       "userId": 1,
+      "firstName": "Guillermo",
+      "lastName": "Quispe",
       "phoneNumber": "+51 987 654 2321",
-      "email": "guillermoquispe@gmail.com",
-      "assignedAdvisorName": "Ing. Juan A. Morales",
-      "supportPhone": "+51 1 700 8080"
+      "email": "guillermoquispe@gmail.com"
     }
   ],
   "cooperatives": [
@@ -158,7 +158,13 @@
         ]
       ],
       "areaHectares": 1.8,
-      "agroMonitoringPolygonId": "5f9a1c2b7e1d3a0012ab34cf"
+      "agroMonitoringPolygonId": "5f9a1c2b7e1d3a0012ab34cf",
+      "soilBaseline": {
+        "ph": 6.1,
+        "texture": "CLAY_LOAM",
+        "organicMatterPercentage": 3.4,
+        "recordedAt": "2026-02-10"
+      }
     },
     {
       "id": 6,
@@ -1119,5 +1125,156 @@
     }
   ],
   "field-inspections": [],
-  "technical-prescriptions": []
+  "technical-prescriptions": [],
+  "plans": [
+    {
+      "id": 1,
+      "code": "SEED",
+      "name": "Seed",
+      "monthlyPrice": 49,
+      "annualPrice": 490,
+      "currency": "PEN",
+      "plotQuota": 4,
+      "features": [
+        "campaigns-by-plot",
+        "ndvi-ndwi",
+        "expenses",
+        "unit-cost",
+        "agroclimatic-alerts"
+      ]
+    },
+    {
+      "id": 2,
+      "code": "COOPERATIVE_PRO",
+      "name": "Cooperative Pro",
+      "monthlyPrice": 189,
+      "annualPrice": 1890,
+      "currency": "PEN",
+      "plotQuota": 50,
+      "features": [
+        "members-registry",
+        "ndvi-ndwi",
+        "incidents-inspections",
+        "harvest-lots",
+        "qr-certificates"
+      ]
+    },
+    {
+      "id": 3,
+      "code": "TECHNICAL_ADVISOR",
+      "name": "Technical Advisor",
+      "monthlyPrice": 89,
+      "annualPrice": 890,
+      "currency": "PEN",
+      "plotQuota": 20,
+      "features": [
+        "ndvi-ndwi",
+        "pest-reports",
+        "inspections",
+        "prescriptions",
+        "visit-history"
+      ]
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": 1,
+      "userId": 1,
+      "planId": 1,
+      "status": "ACTIVE",
+      "billingCycle": "MONTHLY",
+      "startDate": "2026-11-15",
+      "endDate": "2026-12-15",
+      "autoRenew": true
+    },
+    {
+      "id": 2,
+      "userId": 3,
+      "planId": 2,
+      "status": "ACTIVE",
+      "billingCycle": "MONTHLY",
+      "startDate": "2026-11-15",
+      "endDate": "2026-12-15",
+      "autoRenew": true
+    },
+    {
+      "id": 3,
+      "userId": 4,
+      "planId": 3,
+      "status": "ACTIVE",
+      "billingCycle": "MONTHLY",
+      "startDate": "2026-10-31",
+      "endDate": "2026-11-30",
+      "autoRenew": true
+    }
+  ],
+  "payments": [
+    {
+      "id": 1,
+      "subscriptionId": 1,
+      "amount": 49,
+      "currency": "PEN",
+      "transactionToken": "demo-tx-0001",
+      "status": "COMPLETED",
+      "paidAt": "2026-10-01T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "subscriptionId": 2,
+      "amount": 189,
+      "currency": "PEN",
+      "transactionToken": "demo-tx-0002",
+      "status": "COMPLETED",
+      "paidAt": "2026-10-01T10:05:00Z"
+    },
+    {
+      "id": 3,
+      "subscriptionId": 3,
+      "amount": 89,
+      "currency": "PEN",
+      "transactionToken": "demo-tx-1793459706235",
+      "status": "COMPLETED",
+      "paidAt": "2026-10-31T15:15:06.235Z"
+    },
+    {
+      "subscriptionId": 1,
+      "amount": 49,
+      "currency": "PEN",
+      "transactionToken": "demo-tx-876ae467-59c3-4963-9869-ab642c91d4cb",
+      "status": "COMPLETED",
+      "paidAt": "2026-11-15T07:10:47.005Z",
+      "id": 4
+    },
+    {
+      "subscriptionId": 2,
+      "amount": 189,
+      "currency": "PEN",
+      "transactionToken": "demo-tx-65f7768f-b2a3-4091-89a3-05147ab4e27a",
+      "status": "COMPLETED",
+      "paidAt": "2026-11-15T07:11:17.485Z",
+      "id": 5
+    }
+  ],
+  "plot-advisor-assignments": [
+    {
+      "id": 1,
+      "plotId": 6,
+      "producerUserId": 1,
+      "advisorUserId": 4,
+      "assignedAt": "2026-10-15T14:00:00Z",
+      "history": [],
+      "status": "ACTIVE"
+    },
+    {
+      "id": 2,
+      "plotId": 7,
+      "producerUserId": 1,
+      "advisorUserId": 4,
+      "assignedAt": "2026-10-15T14:00:00Z",
+      "history": [],
+      "status": "ACTIVE"
+    }
+  ],
+  "treatment-follow-ups": [],
+  "case-assessments": []
 }

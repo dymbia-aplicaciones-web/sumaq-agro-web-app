@@ -1,0 +1,893 @@
+farming front 
+
+@startuml
+' Adapted from D:/sumaq-agro-web-app-frontoscar/src/farming
+' Selected members. Vue components, Pinia stores, JSDoc types and functions are represented by UML classifiers.
+set separator none
+hide empty members
+left to right direction
+skinparam packageStyle folder
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam dpi 110
+scale max 3800*5500
+title SumaqAgro Web Application - Field Management - Complete Class Diagram\nVue 3 | JavaScript | Pinia | Axios | PrimeVue | Leaflet | Chart.js
+
+package "src" as P1 {
+  package "farming" as P2 {
+    package "domain" as P3 {
+      package "model" as P4 {
+        package "entities" as P5 {
+          class "FieldPlot" as FieldPlot <<Entity>> {
+            +id: number
+            +ownerUserId: number
+            +name: string
+            +region: string
+            +status: string
+            +boundary: GeoCoordinate[]
+            +areaHectares: number
+            +agroMonitoringPolygonId: string | null
+            +soilBaseline: SoilBaseline | null
+            +hasPolygon(): boolean
+            +isMonitored(): boolean
+          }
+          class "GeoCoordinate" as GeoCoordinate <<Value object>> {
+            +latitude: number
+            +longitude: number
+          }
+          class "SoilBaseline" as SoilBaseline <<Value object>> {
+            +ph: number
+            +texture: string
+            +organicMatterPercentage: number
+            +recordedAt: Date
+          }
+          class "CropCampaign" as CropCampaign <<Entity>> {
+            +id: number
+            +plotId: number
+            +season: string
+            +cropType: string
+            +seedVariety: string
+            +customSeedVariety: boolean
+            +sowingDate: Date | null
+            +status: string
+            +isActive(): boolean
+          }
+          class "ExpenseEntry" as ExpenseEntry <<Entity>> {
+            +id: number
+            +ledgerId: number
+            +category: string
+            +description: string
+            +quantity: number
+            +unitPrice: Money
+            +expenseDate: Date
+            +notes: string
+            +clientSyncId: string
+            +total(): Money
+          }
+          class "CampaignLedger" as CampaignLedger <<Entity>> {
+            +id: number
+            +campaignId: number
+            +entries: ExpenseEntry[]
+            +expectedYield: number
+            +actualYield: number | null
+            +yieldUnit: string
+            +frozen: boolean
+            +currency: string
+            +expenseHistory(category): ExpenseEntry[]
+            +totalInvestment(): Money
+            +totalByCategory(category): Money
+            +percentageByCategory(category): number
+            +referenceYield(): number
+            +breakevenPrice(): Money
+            +breakevenPriceFor(yieldQuantity): Money
+            +suggestedPrice(marginPercentage): Money
+            +costPerHectare(areaHectares, category): Money
+            +yieldPerHectare(areaHectares): number
+          }
+          class "CropType" as CropType <<Frozen object>> {
+            +{static} ANDEAN_POTATO: string
+            +{static} SPECIALTY_COFFEE: string
+          }
+          class "CampaignStatus" as CampaignStatus <<Frozen object>> {
+            +{static} IN_PROGRESS: string
+            +{static} FINISHED: string
+          }
+          class "PlotStatus" as PlotStatus <<Frozen object>> {
+            +{static} WITHOUT_POLYGON: string
+            +{static} ACTIVE_MONITORING: string
+          }
+          class "ExpenseCategory" as ExpenseCategory <<Frozen object>> {
+            +{static} INPUTS: string
+            +{static} LABOR: string
+            +{static} FREIGHT: string
+          }
+          class "SoilTexture" as SoilTexture <<Frozen object>> {
+            +{static} SANDY: string
+            +{static} LOAMY: string
+            +{static} CLAY: string
+            +{static} SILTY: string
+            +{static} SANDY_LOAM: string
+            +{static} CLAY_LOAM: string
+          }
+          class "YieldUnit" as YieldUnit <<Frozen object>> {
+            +{static} SACK: string
+            +{static} QUINTAL: string
+          }
+        }
+        package "commands" as P6 {
+          class "CloseCropCampaignCommand" as CloseCropCampaignCommand <<Command>> {
+            +campaignId: number
+          }
+          class "DelineatePlotBoundaryCommand" as DelineatePlotBoundaryCommand <<Command>> {
+            +plotId: number
+            +coordinates: GeoCoordinate[]
+            +areaHectares: number
+          }
+          class "ExportCampaignCostReportCommand" as ExportCampaignCostReportCommand <<Command>> {
+            +campaignId: number
+          }
+          class "RecordActualYieldCommand" as RecordActualYieldCommand <<Command>> {
+            +ledgerId: number
+            +actualYield: number
+            +unit: string
+          }
+          class "RecordDailyLaborExpenseCommand" as RecordDailyLaborExpenseCommand <<Command>> {
+            +ledgerId: number
+            +activity: string
+            +workers: number
+            +days: number
+            +dailyWage: number
+            +expenseDate: Date
+            +clientSyncId: string
+          }
+          class "RecordFieldFreightExpenseCommand" as RecordFieldFreightExpenseCommand <<Command>> {
+            +ledgerId: number
+            +route: string
+            +cost: number
+            +expenseDate: Date
+            +clientSyncId: string
+          }
+          class "RecordInputExpenseCommand" as RecordInputExpenseCommand <<Command>> {
+            +ledgerId: number
+            +inputName: string
+            +quantity: number
+            +unitPrice: number
+            +expenseDate: Date
+            +clientSyncId: string
+          }
+          class "RecordSoilBaselineCommand" as RecordSoilBaselineCommand <<Command>> {
+            +plotId: number
+            +ph: number
+            +texture: string
+            +organicMatterPercentage: number
+            +recordedAt: Date
+          }
+          class "RecordSowingDateCommand" as RecordSowingDateCommand <<Command>> {
+            +campaignId: number
+            +sowingDate: Date
+          }
+          class "RegisterFieldPlotCommand" as RegisterFieldPlotCommand <<Command>> {
+            +ownerUserId: number
+            +name: string
+            +region: string
+            +declaredAreaHectares: number
+          }
+          class "SelectCropTypeCommand" as SelectCropTypeCommand <<Command>> {
+            +campaignId: number
+            +cropType: string
+          }
+          class "SetExpectedYieldCommand" as SetExpectedYieldCommand <<Command>> {
+            +ledgerId: number
+            +expectedYield: number
+            +unit: string
+          }
+          class "SpecifySeedVarietyCommand" as SpecifySeedVarietyCommand <<Command>> {
+            +campaignId: number
+            +varietyName: string
+            +custom: boolean
+          }
+          class "StartCropCampaignCommand" as StartCropCampaignCommand <<Command>> {
+            +plotId: number
+            +season: string
+          }
+        }
+      }
+    }
+    package "application" as P7 {
+      class "CropCampaignSetup" as CropCampaignSetup <<JSDoc typedef>> {
+        +start: StartCropCampaignCommand
+        +cropType: SelectCropTypeCommand
+        +seedVariety: SpecifySeedVarietyCommand
+        +sowingDate: RecordSowingDateCommand
+        +expectedYield?: SetExpectedYieldCommand
+      }
+      class "useFarmingStore" as useFarmingStore <<Pinia store>> {
+        +plots: ComputedRef<FieldPlot[]>
+        +plotsLoading: Ref<boolean>
+        +loading: Ref<boolean>
+        +error: Ref<string | null>
+        +online: ComputedRef<boolean>
+        +pendingExpenseCount: ComputedRef<number>
+        +syncing: Ref<boolean>
+        +currentUserId: ComputedRef<number | null>
+        +plotCount: ComputedRef<number>
+        +plotQuota: number = 4
+        +plotQuotaReady: ComputedRef<boolean>
+        +remainingPlotSlots: ComputedRef<number>
+        +plotQuotaReached: ComputedRef<boolean>
+        +registrationIncomplete: Ref<boolean>
+        +canRegisterPlot: ComputedRef<boolean>
+        +selectedPlotId: Ref<number | null>
+        +selectedPlot: ComputedRef<FieldPlot>
+        +campaigns: ComputedRef<CropCampaign[]>
+        +activeCampaign: ComputedRef<CropCampaign>
+        +hasCampaignInProgress: ComputedRef<boolean>
+        +ledger: ComputedRef<CampaignLedger | null>
+        +ledgersByCampaign: Ref<Map>
+        +getPlotById(id): FieldPlot | undefined
+        +getCurrentCampaignOf(plotId): CropCampaign | undefined
+        +loadMyPlots(ownerUserId): void
+        +selectPlotId(plotId): void
+        +selectPlot(plotId): void
+        +registerPlot(command, setup, onRegistered): void
+        +delineateBoundary(command, onDelineated): void
+        +recordSoilBaseline(command, onRecorded)
+        +deletePlot(id): void
+        +startCampaign(setup, onStarted): void
+        +updateCampaign(campaignId, fields, onUpdated): void
+        +openMissingLedger(campaignId): void
+        +closeCampaign(command, actualYield, onClosed): void
+        +recordExpense(command, onRecorded): void
+        +setExpectedYield(command): void
+        +recordActualYield(command, onRecorded): void
+        +exportCostReport(command): Promise<void>
+        +syncPendingExpenses(): void
+        +yieldUnitOf(cropType): string
+        +seasonOf(date): string
+      }
+    }
+    package "infrastructure" as P8 {
+      package "endpoints" as P9 {
+        class "FieldPlotsApiEndpoint" as FieldPlotsApiEndpoint <<Endpoint>> {
+          +getByOwner(ownerUserId): Promise<FieldPlot[]>
+          +getByIds(ids): Promise<FieldPlot[]>
+        }
+        class "CropCampaignsApiEndpoint" as CropCampaignsApiEndpoint <<Endpoint>> {
+          +getByPlot(plotId): Promise<CropCampaign[]>
+          +getCostReport(campaignId): Promise<Blob>
+        }
+        class "CampaignLedgersApiEndpoint" as CampaignLedgersApiEndpoint <<Endpoint>> {
+          +getByCampaign(campaignId): Promise<CampaignLedger | null>
+        }
+      }
+      package "assemblers" as P10 {
+        class "FieldPlotAssembler" as FieldPlotAssembler <<Assembler>> {
+          +{static} toEntitiesFromResponse(response): FieldPlot[]
+          +{static} toEntityFromResource(resource: Object): FieldPlot
+          +{static} toResourceFromEntity(entity: FieldPlot): Object
+        }
+        class "CropCampaignAssembler" as CropCampaignAssembler <<Assembler>> {
+          +{static} toEntitiesFromResponse(response): CropCampaign[]
+          +{static} toEntityFromResource(resource: Object): CropCampaign
+          +{static} toResourceFromEntity(entity: CropCampaign): Object
+        }
+        class "CampaignLedgerAssembler" as CampaignLedgerAssembler <<Assembler>> {
+          +{static} toEntitiesFromResponse(response): CampaignLedger[]
+          +{static} toEntityFromResource(resource: Object): CampaignLedger
+          +{static} toResourceFromEntity(entity: CampaignLedger): Object
+        }
+        class "PendingExpenseAssembler" as PendingExpenseAssembler <<Assembler>> {
+          +{static} toOperation(command): PendingOperation
+          +{static} toCommand(operation: PendingOperation): Object
+        }
+      }
+      package "offline" as P11 {
+        class "OfflineSync" as OfflineSync <<Service>> {
+          -online: Ref<boolean>
+          -operations: Ref<PendingOperation[]>
+          +isOnline: boolean
+          +pendingCount: number
+          +enqueue(operation: PendingOperation): void
+          +pendingOf(type): PendingOperation[]
+          +pendingCountOf(type): ComputedRef<number>
+          +remove(uuids: string[]): void
+          +dispose(): void
+        }
+        class "PendingOperation" as PendingOperation <<JSDoc typedef>> {
+          +uuid: string
+          +type: string
+          +payload: Object
+          +createdAt: string
+        }
+        class "PendingOperationType" as PendingOperationType <<Frozen object>> {
+          +{static} FIELD_EXPENSE: string
+        }
+      }
+      class "FarmingApi" as FarmingApi <<API facade>> {
+        -plotsEndpoint: FieldPlotsApiEndpoint
+        -campaignsEndpoint: CropCampaignsApiEndpoint
+        -ledgersEndpoint: CampaignLedgersApiEndpoint
+        +getPlotsByOwner(ownerUserId): Promise<FieldPlot[]>
+        +getPlotsByIds(ids): Promise<FieldPlot[]>
+        +getPlotById(id): Promise<FieldPlot>
+        +createPlot(plot): Promise<FieldPlot>
+        +updatePlot(plot, operation): Promise<FieldPlot>
+        +deletePlot(id): Promise
+        +getCampaignsByPlot(plotId): Promise<CropCampaign[]>
+        +createCampaign(campaign): Promise<CropCampaign>
+        +updateCampaign(campaign, options): Promise<CropCampaign>
+        +deleteCampaign(id): Promise
+        +downloadCostReport(campaignId): Promise<Blob>
+        +getLedgerByCampaign(campaignId): Promise<CampaignLedger | null>
+        +getLedgerById(id): Promise<CampaignLedger>
+        +createLedger(ledger): Promise<CampaignLedger>
+        +updateLedger(ledger): Promise<CampaignLedger>
+        +deleteLedger(id): Promise
+      }
+      class "buildCostReportPdf" as buildCostReportPdf <<Function>> {
+        +buildCostReportPdf(ledger: CampaignLedger, season, plotName, area): Blob
+      }
+    }
+    package "presentation" as P12 {
+      package "components" as P13 {
+        package "campaign-summary-card" as P14 {
+          class "CampaignSummary" as CampaignSummary <<JSDoc typedef>> {
+            +campaignId: number
+            +plotId: number
+            +season: string
+            +cropType: string
+            +seedVariety: string
+            +sowingDate: Date | null
+            +status: string
+            +isActive: boolean
+            +ledgerId: number | null
+            +totalInvestment: Money
+            +breakevenPrice: Money
+            +expectedYield: number
+            +actualYield: number | null
+            +yieldUnit: string
+            +expenseCount: number
+            +costPerHectare: Money
+            +yieldAchievement: number | null
+          }
+          class "campaignSummaryOf" as campaignSummaryOf <<Function>> {
+            +campaignSummaryOf(store, campaign, ledger, areaHectares): CampaignSummary
+          }
+        }
+        class "ActualYieldCard" as ActualYieldCard <<Vue component>> {
+          +ledger: Object {prop}
+          +saving: boolean {prop}
+          +actualYield: Ref
+          +touched: Ref
+          +pristine: Ref
+          +onSave()
+        }
+        class "BoundarySummaryPanel" as BoundarySummaryPanel <<Vue component>> {
+          +plot: Object {prop}
+          +campaign: Object {prop}
+          +coordinates: Array {prop}
+          +areaHectares: number {prop}
+          +status: string {prop}
+          +saving: boolean {prop}
+        }
+        class "BreakevenPanel" as BreakevenPanel <<Vue component>> {
+          +ledger: Object {prop}
+          +saving: boolean {prop}
+          +expectedYield: Ref
+          +touched: Ref
+          +pristine: Ref
+          +onSave()
+        }
+        class "BreakevenReportCard" as BreakevenReportCard <<Vue component>> {
+          +ledger: Object {prop}
+          +margin: Ref
+          +salePrice: Ref
+          +report: ComputedRef
+        }
+        class "CampaignForm" as CampaignForm <<Vue component>> {
+          +initialCropType: string {prop}
+          +campaign: Object {prop}
+          +saving: boolean {prop}
+          +form: Ref
+          +submitted: Ref
+          +varietySuggestions: Ref
+          +searchVarieties(event)
+          +onSubmit()
+        }
+        class "CampaignKpiCards" as CampaignKpiCards <<Vue component>> {
+          +campaign: Object {prop}
+          +ledger: Object {prop}
+          +observation: Object {prop}
+          +satelliteLoading: boolean {prop}
+          +satelliteError: boolean {prop}
+          +categoryShares: ComputedRef
+        }
+        class "CampaignSummaryCard" as CampaignSummaryCard <<Vue component>> {
+          +summary: Object {prop}
+          +saving: boolean {prop}
+          +unit: ComputedRef
+        }
+        class "CloseCampaignDialog" as CloseCampaignDialog <<Vue component>> {
+          +season: string {prop}
+          +yieldUnit: string {prop}
+          +actualYield: number {prop}
+          +visible: ModelRef
+          +value: Ref
+          +invalid: ComputedRef
+          +onConfirm()
+        }
+        class "CostDistributionCard" as CostDistributionCard <<Vue component>> {
+          +ledger: Object {prop}
+          +categories: ComputedRef
+          +since: ComputedRef
+          +chartData: ComputedRef
+        }
+        class "CostPerHectareCard" as CostPerHectareCard <<Vue component>> {
+          +ledger: Object {prop}
+          +areaHectares: number {prop}
+          +report: ComputedRef
+        }
+        class "ExpenseCategoryFilter" as ExpenseCategoryFilter <<Vue component>> {
+          +selected: string {prop}
+          +value: ComputedRef
+        }
+        class "ExpenseList" as ExpenseList <<Vue component>> {
+          +entries: Array {prop}
+        }
+        class "FieldExpenseForm" as FieldExpenseForm <<Vue component>> {
+          +category: string {prop}
+          +saving: boolean {prop}
+          +form: Ref
+          +submitted: Ref
+          +activities: ComputedRef
+          +onSubmit()
+        }
+        class "LedgerSummaryCards" as LedgerSummaryCards <<Vue component>> {
+          +ledger: Object {prop}
+          +categories: ComputedRef
+        }
+        class "NdviChartCard" as NdviChartCard <<Vue component>> {
+          +observations: Array {prop}
+          +sowingDate: Date {prop}
+          +loading: boolean {prop}
+          +error: boolean {prop}
+          +chartData: ComputedRef
+        }
+        class "OfflineSyncBanner" as OfflineSyncBanner <<Vue component>> {
+          +online: boolean {prop}
+          +pending: number {prop}
+          +syncing: boolean {prop}
+        }
+        class "PlotBoundaryMap" as PlotBoundaryMap <<Vue component>> {
+          +coordinates: Array {prop}
+          +status: string {prop}
+          +mapElement: Ref
+          +layer: Ref
+          +search: Ref
+          +segmentsCross(a, b, c, d)
+          +drawPolygon()
+          +fitTo(coordinates)
+        }
+        class "PlotCadastreCard" as PlotCadastreCard <<Vue component>> {
+          +plot: Object {prop}
+          +campaign: Object {prop}
+        }
+        class "PlotCard" as PlotCard <<Vue component>> {
+          +plot: Object {prop}
+          +campaign: Object {prop}
+          +position: number {prop}
+          +deletionDisabled: boolean {prop}
+          +menu: Ref
+          +menuItems: ComputedRef
+        }
+        class "PlotPolygonViewer" as PlotPolygonViewer <<Vue component>> {
+          +coordinates: Array {prop}
+          +mapElement: Ref
+          +draw()
+        }
+        class "PlotQuotaSummary" as PlotQuotaSummary <<Vue component>> {
+          +refresh()
+        }
+        class "PlotRegistrationForm" as PlotRegistrationForm <<Vue component>> {
+          +saving: boolean {prop}
+          +form: Ref
+          +submitted: Ref
+          +varietySuggestions: Ref
+          +searchVarieties(event)
+          +onSubmit()
+        }
+        class "PlotSavedDialog" as PlotSavedDialog <<Vue component>> {
+          +plot: Object {prop}
+          +seedVariety: string {prop}
+          +plotCount: number {prop}
+          +plotQuota: number {prop}
+          +visible: ModelRef
+          +close(result)
+        }
+        class "PlotSlotCard" as PlotSlotCard <<Vue component>> {
+          +position: number {prop}
+        }
+        class "RegistrationSteps" as RegistrationSteps <<Vue component>> {
+          +current: number {prop}
+        }
+        class "SoilBaselineCard" as SoilBaselineCard <<Vue component>> {
+          +soilBaseline: Object {prop}
+          +cropType: string {prop}
+          +needsLiming(soil, cropType)
+          +isLowInOrganicMatter(soil)
+        }
+        class "SoilBaselineForm" as SoilBaselineForm <<Vue component>> {
+          +current: Object {prop}
+          +saving: boolean {prop}
+          +textures: ComputedRef
+          +form: Ref
+          +submitted: Ref
+          +onSubmit()
+        }
+      }
+      package "views" as P15 {
+        class "CampaignFinances" as CampaignFinances <<Vue component>> {
+          +expenseMenu: Ref
+          +categoryFilter: Ref
+          +expenseHistory: ComputedRef
+          +onExpectedYieldChange(expectedYield)
+        }
+        class "CampaignHistory" as CampaignHistory <<Vue component>> {
+          +editingId: Ref
+          +editingCampaign: ComputedRef
+          +summaries: ComputedRef
+          +saveCampaign(data)
+          +onClose(summary)
+          +onConfirmClose(result)
+        }
+        class "CampaignStart" as CampaignStart <<Vue component>> {
+          +previousCropType: ComputedRef
+          +onCancel()
+          +onStart(data)
+        }
+        class "CostReports" as CostReports <<Vue component>> {
+          +subtitle: ComputedRef
+          +onActualYieldChange(actualYield)
+          +onExport()
+        }
+        class "FieldExpense" as FieldExpense <<Vue component>> {
+          +category: ComputedRef
+          +canRecord: ComputedRef
+          +onCancel()
+          +toCommand(data, ledgerId)
+          +onRecord(data)
+        }
+        class "MyPlotDashboard" as MyPlotDashboard <<Vue component>> {
+          +observations: ComputedRef
+          +latestObservation: ComputedRef
+          +observationsError: ComputedRef
+          +retry()
+        }
+        class "PlotBoundary" as PlotBoundary <<Vue component>> {
+          +boundaryMap: Ref
+          +plotId: ComputedRef
+          +plot: ComputedRef
+          +onAddVertex(coordinate)
+          +onUndo()
+          +onClear()
+        }
+        class "PlotDetail" as PlotDetail <<Vue component>> {
+          +id: ComputedRef
+          +plot: ComputedRef
+          +campaign: ComputedRef
+          +onViewOnDashboard()
+        }
+        class "PlotRegistration" as PlotRegistration <<Vue component>> {
+          +slotNumber: ComputedRef
+          +onRegister(data)
+          +onCancel()
+        }
+        class "RegisteredPlots" as RegisteredPlots <<Vue component>> {
+          +freeSlots: ComputedRef
+          +campaigns: ComputedRef
+          +onRegisterNewPlot()
+          +onSelectPlot(plot)
+          +onViewMonitoring(plot)
+        }
+        class "SoilAnalysis" as SoilAnalysis <<Vue component>> {
+          +id: ComputedRef
+          +plot: ComputedRef
+          +breadcrumbs: ComputedRef
+          +onCancel()
+          +onRecord(data)
+        }
+      }
+    }
+  }
+}
+package "Referenced elements" as P16 {
+  package "shared" as P17 {
+    class "Money" as Money <<Value object>>
+    class "BaseApi" as BaseApi <<Shared>>
+    class "BaseEndpoint" as BaseEndpoint <<Shared>>
+    class "FileDownloader" as FileDownloader <<Shared>>
+    class "resourcesFromResponse" as resourcesFromResponse <<Function>>
+    class "fromApiDate" as fromApiDate <<Function>>
+    class "toApiDate" as toApiDate <<Function>>
+    class "pendingContract" as pendingContract <<Function>>
+    class "PageHeader" as PageHeader <<Vue component>>
+    class "MessageCard" as MessageCard <<Vue component>>
+    class "createBaseLayers" as createBaseLayers <<Function>>
+    class "showBaseLayer" as showBaseLayer <<Function>>
+  }
+  package "iam" as P18 {
+    class "useIamStore" as useIamStore <<Pinia store>>
+  }
+  package "crop" as P19 {
+    class "useCropHealthStore" as useCropHealthStore <<Pinia store>>
+    class "SatelliteObservation" as SatelliteObservation <<Entity>>
+  }
+  package "profiles" as P20 {
+    class "FarmerAdvisoryPanel" as FarmerAdvisoryPanel <<Vue component>>
+  }
+  package "libraries" as P21 {
+    class "Leaflet" as Leaflet <<Library>>
+  }
+  package "vue-chartjs" as P22 {
+    class "Line" as Line <<Chart component>>
+    class "Doughnut" as Doughnut <<Chart component>>
+  }
+}
+
+BreakevenReportCard --> Money : uses
+CampaignForm --> CropType : uses
+CampaignForm --> useFarmingStore : uses
+CampaignKpiCards --> ExpenseCategory : uses
+CampaignSummaryCard --> Money : uses
+CostDistributionCard --> ExpenseCategory : uses
+CostDistributionCard --> Doughnut : uses
+CostPerHectareCard --> ExpenseCategory : uses
+ExpenseCategoryFilter --> ExpenseCategory : uses
+FieldExpenseForm --> ExpenseCategory : uses
+FieldExpenseForm --> Money : uses
+LedgerSummaryCards --> ExpenseCategory : uses
+NdviChartCard --> Line : uses
+PlotBoundaryMap --> GeoCoordinate : uses
+PlotBoundaryMap --> createBaseLayers : uses
+PlotBoundaryMap --> showBaseLayer : uses
+PlotQuotaSummary --> useFarmingStore : uses
+PlotRegistrationForm --> CropType : uses
+PlotRegistrationForm --> useFarmingStore : uses
+SoilBaselineCard --> CropType : uses
+SoilBaselineForm --> SoilTexture : uses
+CampaignFinances --> ExpenseCategory : uses
+CampaignFinances --> SetExpectedYieldCommand : creates
+CampaignFinances --> useFarmingStore : uses
+CampaignFinances --> BreakevenPanel : contains
+CampaignFinances --> ExpenseCategoryFilter : contains
+CampaignFinances --> ExpenseList : contains
+CampaignFinances --> LedgerSummaryCards : contains
+CampaignFinances --> OfflineSyncBanner : contains
+CampaignFinances --> PageHeader : uses
+CampaignFinances --> MessageCard : uses
+CampaignHistory --> CloseCropCampaignCommand : creates
+CampaignHistory --> ExportCampaignCostReportCommand : creates
+CampaignHistory --> RecordActualYieldCommand : creates
+CampaignHistory --> useFarmingStore : uses
+CampaignHistory --> CampaignForm : contains
+CampaignHistory --> CampaignSummaryCard : contains
+CampaignHistory --> CloseCampaignDialog : contains
+CampaignHistory --> campaignSummaryOf : uses
+CampaignHistory --> PageHeader : uses
+CampaignHistory --> MessageCard : uses
+CampaignStart --> CropType : uses
+CampaignStart --> RecordSowingDateCommand : creates
+CampaignStart --> SelectCropTypeCommand : creates
+CampaignStart --> SetExpectedYieldCommand : creates
+CampaignStart --> SpecifySeedVarietyCommand : creates
+CampaignStart --> StartCropCampaignCommand : creates
+CampaignStart --> useFarmingStore : uses
+CampaignStart --> CampaignForm : contains
+CampaignStart --> PageHeader : uses
+CampaignStart --> MessageCard : uses
+CostReports --> ExportCampaignCostReportCommand : creates
+CostReports --> RecordActualYieldCommand : creates
+CostReports --> useFarmingStore : uses
+CostReports --> ActualYieldCard : contains
+CostReports --> BreakevenReportCard : contains
+CostReports --> CostPerHectareCard : contains
+CostReports --> PageHeader : uses
+CostReports --> MessageCard : uses
+FieldExpense --> ExpenseCategory : uses
+FieldExpense --> RecordDailyLaborExpenseCommand : creates
+FieldExpense --> RecordFieldFreightExpenseCommand : creates
+FieldExpense --> RecordInputExpenseCommand : creates
+FieldExpense --> useFarmingStore : uses
+FieldExpense --> FieldExpenseForm : contains
+FieldExpense --> OfflineSyncBanner : contains
+FieldExpense --> PageHeader : uses
+FieldExpense --> MessageCard : uses
+MyPlotDashboard --> useFarmingStore : uses
+MyPlotDashboard --> CampaignKpiCards : contains
+MyPlotDashboard --> CostDistributionCard : contains
+MyPlotDashboard --> NdviChartCard : contains
+MyPlotDashboard --> useIamStore : uses
+MyPlotDashboard --> useCropHealthStore : uses
+MyPlotDashboard --> PageHeader : uses
+MyPlotDashboard --> MessageCard : uses
+PlotBoundary --> DelineatePlotBoundaryCommand : creates
+PlotBoundary --> useFarmingStore : uses
+PlotBoundary --> BoundarySummaryPanel : contains
+PlotBoundary --> PlotBoundaryMap : contains
+PlotBoundary --> PlotSavedDialog : contains
+PlotBoundary --> RegistrationSteps : contains
+PlotBoundary --> PageHeader : uses
+PlotBoundary --> MessageCard : uses
+PlotDetail --> useFarmingStore : uses
+PlotDetail --> PlotCadastreCard : contains
+PlotDetail --> PlotPolygonViewer : contains
+PlotDetail --> SoilBaselineCard : contains
+PlotDetail --> FarmerAdvisoryPanel : uses
+PlotDetail --> PageHeader : uses
+PlotDetail --> MessageCard : uses
+PlotRegistration --> RecordSowingDateCommand : creates
+PlotRegistration --> RegisterFieldPlotCommand : creates
+PlotRegistration --> SelectCropTypeCommand : creates
+PlotRegistration --> SetExpectedYieldCommand : creates
+PlotRegistration --> SpecifySeedVarietyCommand : creates
+PlotRegistration --> StartCropCampaignCommand : creates
+PlotRegistration --> useFarmingStore : uses
+PlotRegistration --> PlotQuotaSummary : contains
+PlotRegistration --> PlotRegistrationForm : contains
+PlotRegistration --> RegistrationSteps : contains
+PlotRegistration --> PageHeader : uses
+PlotRegistration --> MessageCard : uses
+RegisteredPlots --> useFarmingStore : uses
+RegisteredPlots --> PlotCard : contains
+RegisteredPlots --> PlotQuotaSummary : contains
+RegisteredPlots --> PlotSlotCard : contains
+RegisteredPlots --> PageHeader : uses
+RegisteredPlots --> MessageCard : uses
+SoilAnalysis --> RecordSoilBaselineCommand : creates
+SoilAnalysis --> useFarmingStore : uses
+SoilAnalysis --> SoilBaselineForm : contains
+SoilAnalysis --> PageHeader : uses
+SoilAnalysis --> MessageCard : uses
+FieldPlot --> GeoCoordinate
+FieldPlot --> SoilBaseline
+FieldPlot --> PlotStatus
+SoilBaseline --> SoilTexture
+CropCampaign --> CropType
+CropCampaign --> CampaignStatus
+CampaignLedger --> ExpenseEntry
+CampaignLedger --> YieldUnit
+CampaignLedger --> Money
+ExpenseEntry --> Money
+ExpenseEntry --> ExpenseCategory
+DelineatePlotBoundaryCommand --> GeoCoordinate
+RecordSoilBaselineCommand --> SoilTexture
+SelectCropTypeCommand --> CropType
+SetExpectedYieldCommand --> YieldUnit
+RecordActualYieldCommand --> YieldUnit
+FieldPlotAssembler --> GeoCoordinate
+FieldPlotAssembler --> SoilBaseline
+CampaignLedgerAssembler --> ExpenseEntry
+CampaignLedgerAssembler --> Money
+CropCampaignSetup --> StartCropCampaignCommand : start
+CropCampaignSetup --> SelectCropTypeCommand : cropType
+CropCampaignSetup --> SpecifySeedVarietyCommand : seedVariety
+CropCampaignSetup --> RecordSowingDateCommand : sowingDate
+CropCampaignSetup --> SetExpectedYieldCommand : expectedYield
+useFarmingStore --> FarmingApi
+useFarmingStore --> useIamStore
+useFarmingStore --> OfflineSync
+useFarmingStore --> PendingExpenseAssembler
+useFarmingStore --> FileDownloader
+useFarmingStore --> buildCostReportPdf
+useFarmingStore --> FieldPlot
+useFarmingStore --> CropCampaign
+useFarmingStore --> CampaignLedger
+useFarmingStore --> ExpenseEntry
+useFarmingStore --> Money
+useFarmingStore --> PendingOperationType
+useFarmingStore ..> CropCampaignSetup : accepts
+useFarmingStore ..> CloseCropCampaignCommand : coordinates
+useFarmingStore ..> DelineatePlotBoundaryCommand : coordinates
+useFarmingStore ..> ExportCampaignCostReportCommand : coordinates
+useFarmingStore ..> RecordActualYieldCommand : coordinates
+useFarmingStore ..> RecordDailyLaborExpenseCommand : coordinates
+useFarmingStore ..> RecordFieldFreightExpenseCommand : coordinates
+useFarmingStore ..> RecordInputExpenseCommand : coordinates
+useFarmingStore ..> RecordSoilBaselineCommand : coordinates
+useFarmingStore ..> RecordSowingDateCommand : coordinates
+useFarmingStore ..> RegisterFieldPlotCommand : coordinates
+useFarmingStore ..> SelectCropTypeCommand : coordinates
+useFarmingStore ..> SetExpectedYieldCommand : coordinates
+useFarmingStore ..> SpecifySeedVarietyCommand : coordinates
+useFarmingStore ..> StartCropCampaignCommand : coordinates
+FarmingApi --|> BaseApi
+FarmingApi ..> pendingContract : deletions
+FarmingApi --> FieldPlotsApiEndpoint : delegates
+FarmingApi --> FieldPlotAssembler
+FieldPlotsApiEndpoint --|> BaseEndpoint
+FieldPlotsApiEndpoint --> FieldPlotAssembler
+FieldPlotAssembler ..> FieldPlot : builds
+FieldPlotAssembler --> resourcesFromResponse
+FieldPlotAssembler --> fromApiDate
+FieldPlotAssembler --> toApiDate
+FarmingApi --> CropCampaignsApiEndpoint : delegates
+FarmingApi --> CropCampaignAssembler
+CropCampaignsApiEndpoint --|> BaseEndpoint
+CropCampaignsApiEndpoint --> CropCampaignAssembler
+CropCampaignAssembler ..> CropCampaign : builds
+CropCampaignAssembler --> resourcesFromResponse
+CropCampaignAssembler --> fromApiDate
+CropCampaignAssembler --> toApiDate
+FarmingApi --> CampaignLedgersApiEndpoint : delegates
+FarmingApi --> CampaignLedgerAssembler
+CampaignLedgersApiEndpoint --|> BaseEndpoint
+CampaignLedgersApiEndpoint --> CampaignLedgerAssembler
+CampaignLedgerAssembler ..> CampaignLedger : builds
+CampaignLedgerAssembler --> resourcesFromResponse
+CampaignLedgerAssembler --> fromApiDate
+CampaignLedgerAssembler --> toApiDate
+OfflineSync --> PendingOperation : queue
+PendingOperation --> PendingOperationType
+PendingExpenseAssembler ..> PendingOperation : serializes
+PendingExpenseAssembler ..> RecordInputExpenseCommand : restores
+PendingExpenseAssembler ..> RecordDailyLaborExpenseCommand : restores
+PendingExpenseAssembler ..> RecordFieldFreightExpenseCommand : restores
+PendingExpenseAssembler --> ExpenseCategory
+PendingExpenseAssembler --> PendingOperationType
+PendingExpenseAssembler --> fromApiDate
+PendingExpenseAssembler --> toApiDate
+buildCostReportPdf --> CampaignLedger
+buildCostReportPdf --> YieldUnit
+buildCostReportPdf --> ExpenseCategory
+campaignSummaryOf --> CampaignLedger
+campaignSummaryOf --> CropCampaign
+campaignSummaryOf --> Money
+campaignSummaryOf ..> CampaignSummary : builds
+CampaignSummaryCard --> CampaignSummary
+CampaignHistory --> campaignSummaryOf
+CampaignSummary --> Money
+ActualYieldCard --> CampaignLedger
+BoundarySummaryPanel --> FieldPlot
+BoundarySummaryPanel --> CropCampaign
+BoundarySummaryPanel --> GeoCoordinate
+BreakevenPanel --> CampaignLedger
+BreakevenReportCard --> CampaignLedger
+CampaignForm --> CropCampaign
+CampaignKpiCards --> CropCampaign
+CampaignKpiCards --> CampaignLedger
+CampaignKpiCards --> SatelliteObservation
+CostDistributionCard --> CampaignLedger
+CostPerHectareCard --> CampaignLedger
+ExpenseList --> ExpenseEntry
+LedgerSummaryCards --> CampaignLedger
+NdviChartCard --> SatelliteObservation
+PlotBoundaryMap --> GeoCoordinate
+PlotPolygonViewer --> GeoCoordinate
+PlotCadastreCard --> FieldPlot
+PlotCadastreCard --> CropCampaign
+PlotCard --> FieldPlot
+PlotCard --> CropCampaign
+PlotSavedDialog --> FieldPlot
+SoilBaselineCard --> SoilBaseline
+SoilBaselineForm --> SoilBaseline
+PlotBoundaryMap --> Leaflet
+PlotPolygonViewer --> Leaflet
+note right of useFarmingStore
+  plotQuota = SEED_PLAN_PLOT_QUOTA = 4.
+  This store does not import useSubscriptionsStore.
+  deletePlot currently reports a pending integration.
+end note
+note right of OfflineSync
+  Queue stored in localStorage.
+  If storage fails, operations stay in memory.
+  The store attaches ownerUserId to queued records.
+end note
+note right of FarmingApi
+  Delete operations call pendingContract.
+  HTTP requests use Axios and return Promise.
+end note
+note right of PlotBoundaryMap
+  Leaflet uses shared map-layers.js:
+  Esri satellite imagery and OpenStreetMap streets.
+end note
+@enduml

@@ -37,7 +37,7 @@ export class BaseEndpoint {
     }
 
     /**
-     * @param {Object} resource - Resource payload to create. The `id` is removed so json-server assigns one.
+     * @param {Object} resource - Resource payload to create. The `id` is omitted because the backend assigns it.
      * @returns {Promise<import('axios').AxiosResponse>} HTTP response with created resource.
      */
     create(resource) {

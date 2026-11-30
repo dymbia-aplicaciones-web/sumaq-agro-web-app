@@ -1,4 +1,5 @@
 <script setup>
+import BatchWorkbench from "../components/batch-workbench.vue";
 import {computed, onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
 import useHarvestCertificationStore from "../../application/harvest-certification.store.js";
@@ -32,7 +33,7 @@ const draft = ref(null);
 const formError = ref(null);
 const busy = ref(false);
 
-const emptyForm = () => ({ memberId: 1, plotId: 1, grossKg: 0, tareKg: 0, sampleKg: 1, firstPercentage: 72,
+const emptyForm = () => ({ memberId: null, plotId: null, grossKg: 0, tareKg: 0, sampleKg: 1, firstPercentage: 72,
   secondPercentage: 20, thirdPercentage: 8, weevilDamagePercentage: 1.2, scaScore: 85 });
 const form = ref(emptyForm());
 
@@ -43,14 +44,14 @@ const cropOptions = [
 ];
 const qualityOptions = [
   { value: 'ALL', label: 'harvest-certification.filters.all-feminine' },
-  ...['PREMIUM_GOLD', 'STANDARD', 'SPECIALTY_COFFEE', 'COMMERCIAL_COFFEE'].map(value => ({ value, label: `harvest-certification.quality-category.${value}` }))
+  ...['PREMIUM_GOLD', 'STANDARD', 'B_GRADE_REQUIRES_SORTING', 'SPECIALTY_COFFEE', 'COMMERCIAL_COFFEE'].map(value => ({ value, label: `harvest-certification.quality-category.${value}` }))
 ];
 
 onMounted(() => store.load());
 
 /** Certificates of the farmer's own batches. */
 const farmerCertificates = computed(() => store.activeCertificates.flatMap(certificate => {
-  const batch = store.batches.find(item => item.id === certificate.harvestBatchId && item.memberId === iamStore.currentUserId);
+  const batch = store.batches.find(item => item.id === certificate.harvestBatchId);
   return batch ? [{ certificate, batch }] : [];
 }));
 
@@ -79,13 +80,15 @@ const potatoFirstRate = computed(() => {
 });
 const specialtyCoffeeCount = computed(() => store.batches.filter(batch => batch.qualityCategory === 'SPECIALTY_COFFEE').length);
 
-const verificationUrl = certificate => `${window.location.origin}/verify/${encodeURIComponent(certificate.verificationToken)}`;
+const verificationUrl = certificate => `${window.location.origin}/verify/${encodeURIComponent(certificate.certificateNumber)}?hash=${encodeURIComponent(certificate.sha256Hash)}`;
 const farmerQrUrl = certificate => `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(verificationUrl(certificate))}`;
 const toggleFarmerQr = id => visibleQr.value = visibleQr.value === id ? null : id;
 
 /** Opens the evaluation dialog with an empty form. */
 const openNew = () => {
-  form.value = emptyForm();
+  if (!store.canIssue) return;
+  const member = store.members.find(item => item.plots.length);
+  form.value = { ...emptyForm(), memberId: member?.id ?? null, plotId: member?.plots[0]?.id ?? null };
   formError.value = null;
   busy.value = false;
   selectedBatch.value = null;
@@ -146,19 +149,35 @@ const dialogVisible = computed({
   set: visible => { if (!visible) dialog.value = 'closed'; }
 });
 
-const print = () => window.print();
+const printFarmerCertificate = certificate => store.downloadCertificate(certificate).catch(() => {
+  store.error = 'harvest-certification.scope.load-error';
+});
+const print = () => printFarmerCertificate(selectedCertificate.value);
+
+watch(() => iamStore.currentUser, () => {
+  dialog.value = 'closed';
+  selectedBatch.value = null;
+  selectedCertificate.value = null;
+  draft.value = null;
+  visibleQr.value = null;
+});
 </script>
 
 <template>
   <div class="harvest">
+    <batch-workbench v-if="iamStore.currentRole==='COOPERATIVE_DIRECTOR'" :user-id="iamStore.currentUserId" :members="store.members" @changed="store.load"/>
     <pv-progress-bar v-if="store.loading" mode="indeterminate" style="height: 4px" :aria-label="t('harvest-certification.loading')"/>
 
     <!-- Farmer: own certificates with the QR -->
     <div v-if="isFarmer">
+      <div v-if="selectedBatch && selectedCertificate" hidden>
+        <certificate-document :batch="selectedBatch" :certificate="selectedCertificate"/>
+      </div>
       <header class="mb-3">
         <h1 class="farmer-title">{{ t('harvest-certification.farmer.title') }}</h1>
         <p class="farmer-subtitle">{{ t('harvest-certification.farmer.subtitle') }}</p>
       </header>
+      <pv-message v-if="store.notice" severity="info">{{ t(store.notice) }}</pv-message>
       <div v-if="store.error" class="error-banner" role="alert">
         {{ t('harvest-certification.load-save-error') }} {{ t(store.error) }}
         <button type="button" @click="store.load()">{{ t('common.retry') }}</button>
@@ -179,7 +198,7 @@ const print = () => window.print();
         </div>
         <div class="flex flex-wrap align-items-center gap-3 mt-3">
           <pv-button icon="pi pi-qrcode" :label="t('harvest-certification.farmer.show-qr')" @click="toggleFarmerQr(row.certificate.id)"/>
-          <pv-button outlined icon="pi pi-download" :label="t('harvest-certification.farmer.download-pdf')" @click="print"/>
+          <pv-button outlined icon="pi pi-download" :label="t('harvest-certification.farmer.download-pdf')" @click="printFarmerCertificate(row.certificate)"/>
           <a class="p-button p-button-outlined no-underline" :href="verificationUrl(row.certificate)" target="_blank" rel="noopener">{{ t('harvest-certification.farmer.web-record') }}</a>
         </div>
         <div v-if="visibleQr === row.certificate.id" class="farmer-qr-panel">
@@ -201,10 +220,11 @@ const print = () => window.print();
         </div>
         <div class="header-actions">
           <span class="campaign">{{ t('harvest-certification.campaign') }} 2026-I <i class="pi pi-chevron-down" aria-hidden="true"/></span>
-          <pv-button class="primary-action" icon="pi pi-plus" :label="t('harvest-certification.evaluate-new')" :disabled="store.loading || store.members.length === 0" @click="openNew"/>
+          <pv-button class="primary-action" icon="pi pi-plus" :label="t('harvest-certification.evaluate-new')" :disabled="!store.canIssue || store.loading || !store.members.some(member => member.plots.length)" @click="openNew"/>
         </div>
       </header>
 
+      <pv-message v-if="store.notice" severity="info">{{ t(store.notice) }}</pv-message>
       <div v-if="store.error" class="error-banner" role="alert">
         {{ t('harvest-certification.load-save-error') }} {{ t(store.error) }}
         <button type="button" @click="store.load()">{{ t('common.retry') }}</button>
@@ -262,7 +282,7 @@ const print = () => window.print();
           <pv-column :header="t('harvest-certification.table.volume')"><template #body="{ data }">{{ formatNumber(data.batch.netKg, locale) }} kg</template></pv-column>
           <pv-column :header="t('harvest-certification.table.quality')">
             <template #body="{ data }">
-              <template v-if="data.batch.qualityCategory === 'SPECIALTY_COFFEE'">{{ t('harvest-certification.table.sca-points', { score: data.batch.coffeeCupping?.totalScore }) }}</template>
+              <template v-if="data.batch.cropType === 'SPECIALTY_COFFEE'">{{ t('harvest-certification.table.sca-points', { score: data.batch.coffeeCupping?.totalScore }) }}</template>
               <template v-else>{{ t('harvest-certification.table.first-rate', { rate: data.batch.potatoGrading?.firstPercentage }) }}</template>
             </template>
           </pv-column>
@@ -282,7 +302,7 @@ const print = () => window.print();
         </div>
       </div>
 
-      <pv-dialog v-model:visible="dialogVisible" modal class="evaluation-dialog" :style="{ width: '740px', maxWidth: 'calc(100vw - 30px)' }">
+      <pv-dialog v-model:visible="dialogVisible" :closable="!busy" :close-on-escape="!busy" modal class="evaluation-dialog" :style="{ width: '820px', maxWidth: 'calc(100vw - 30px)' }">
         <template #header>
           <div>
             <h2 class="dialog-title">{{ t('harvest-certification.modal.title') }}</h2>
@@ -304,14 +324,15 @@ const print = () => window.print();
           </label>
         </template>
 
+        <pv-message v-if="dialog === 'preview' && store.error" severity="error">{{ t(store.error) }}</pv-message>
         <template #footer>
-          <div class="flex justify-content-between w-full">
+          <div class="flex justify-content-end gap-3 w-full">
             <template v-if="dialog === 'form'">
               <pv-button outlined severity="secondary" :label="t('common.cancel')" @click="dialog = 'closed'"/>
               <pv-button class="primary-action" :label="t('harvest-certification.modal.review')" @click="preview"/>
             </template>
             <template v-else-if="dialog === 'preview'">
-              <pv-button outlined severity="secondary" icon="pi pi-arrow-left" :label="t('harvest-certification.modal.modify')" @click="dialog = 'form'"/>
+              <pv-button outlined severity="secondary" icon="pi pi-arrow-left" :label="t('harvest-certification.modal.modify')" :disabled="busy || !!draft?.savedBatch" @click="dialog = 'form'"/>
               <pv-button class="primary-action" :label="t('harvest-certification.modal.issue')" :disabled="busy || store.loading" @click="issue"/>
             </template>
             <template v-else>
@@ -606,4 +627,13 @@ h1 {
     padding: 0;
   }
 }
+</style>
+
+<style>
+.evaluation-dialog.p-dialog { border-radius: 18px; overflow: hidden; }
+.evaluation-dialog .p-dialog-header, .evaluation-dialog .p-dialog-footer { background: #f3f5f0; padding: 16px 24px; }
+.evaluation-dialog .p-dialog-header { border-bottom: 1px solid #c4cec2; }
+.evaluation-dialog .p-dialog-footer { border-top: 1px solid #c4cec2; }
+.evaluation-dialog .p-dialog-content { padding: 24px; }
+.evaluation-dialog .p-dialog-footer .p-button { border-radius: 999px; }
 </style>

@@ -1,4 +1,5 @@
 {
+  "legalFooter": {"label":"Información legal","rights":"Todos los derechos reservados.","terms":"Términos del servicio","privacy":"Política de privacidad","cookies":"Política de cookies"},
   "app": {
     "title": "SumaqAgro",
     "tagline": "Cultivando un mejor mañana"
@@ -26,10 +27,16 @@
     "cooperative-settings": "Configuración",
     "diagnosis-inbox": "Reportes de plagas",
     "field-inspections": "Inspecciones",
-    "prescriptions": "Recetas técnicas"
+    "prescriptions": "Recetas técnicas",
+    "assigned-plots": "Parcelas asignadas"
   },
   "layout": {
-    "search": "Buscar en mi parcela...",
+    "workspace-search": "Buscar sección o parcela…",
+    "workspace-search-short": "Buscar…",
+    "no-search-matches": "No encontramos coincidencias. Prueba con el nombre de una sección, parcela o región.",
+    "skip-content": "Saltar al contenido",
+    "navigation": "Navegación principal",
+    "search": "Buscar parcela…",
     "menu": "Abrir menú",
     "connection": "Estado de conexión",
     "connected": "Conectado",
@@ -37,7 +44,8 @@
     "notifications": "Notificaciones",
     "profile": "Mi perfil",
     "sign-out": "Cerrar sesión",
-    "offline-mode": "Modo OFFLINE"
+    "offline-mode": "Modo OFFLINE",
+    "no-plot-matches": "No se encontraron parcelas"
   },
   "language": {
     "label": "Idioma",
@@ -74,16 +82,24 @@
   },
   "field-management": {
     "dashboard": {
+      "workspace-intro": "Consulta el estado de tu parcela y continúa con el trabajo de campo.",
+      "first-plot-title": "Registra tu primera parcela",
+      "first-plot-description": "Con tu primera parcela podrás organizar una campaña, registrar gastos y consultar el vigor del cultivo.",
+      "boundary-next": "Dibuja los límites para completar el registro de esta parcela.",
+      "campaign-next": "Inicia una campaña para llevar los gastos y el rendimiento de esta parcela.",
+      "campaign-current": "Campaña {season}",
+      "plot-loading": "Cargando tus parcelas…",
+      "summary-loading": "Actualizando el resumen de la parcela…",
       "good-morning": "¡Buen día, {name}!",
       "good-afternoon": "¡Buenas tardes, {name}!",
       "good-evening": "¡Buenas noches, {name}!",
       "campaign": "Campaña",
-      "view-all-plots": "Ver todos mis lotes",
+      "view-all-plots": "Ver todas mis parcelas",
       "summary": "Resumen de mi parcela",
-      "leaf-health": "Salud Foliar",
+      "leaf-health": "Salud foliar",
       "leaf-health-pending": "El vigor de tu cultivo (NDVI) aparecerá aquí cuando se active el monitoreo satelital.",
       "view-satellite-map": "Ver mapa satelital",
-      "total-spend": "Gasto Total",
+      "total-spend": "Gasto total",
       "total-invested": "Total invertido",
       "view-expenses": "Ver mis gastos",
       "breakeven-title": "Precio para no perder",
@@ -93,14 +109,14 @@
       "minimum-price-hint": "Precio mínimo por unidad para recuperar lo invertido en la campaña.",
       "no-expected-yield": "Ingresa tu rendimiento esperado para calcular el precio para no perder.",
       "no-expenses": "Todavía no hay gastos registrados en esta campaña.",
-      "ndvi-evolution": "Evolución del Vigor Vegetal (NDVI)",
-      "ndvi-pending": "El historial NDVI de tu parcela aparecerá aquí con el monitoreo satelital.",
+      "ndvi-evolution": "Evolución de NDVI y NDWI",
+      "ndvi-pending": "El historial de NDVI y NDWI aparecerá cuando haya observaciones satelitales de tu parcela.",
       "cost-distribution": "Distribución de Costos",
       "since": "Desde el",
       "load-error": "No pudimos cargar tu parcela. Revisa tu conexión e inténtalo de nuevo.",
       "no-plots": "Aún no tienes parcelas registradas.",
       "register-plot": "Registrar mi parcela",
-      "ndvi-subtitle": "Índice NDVI de la campaña actual"
+      "ndvi-subtitle": "Observaciones de la parcela seleccionada"
     },
     "expense-category": {
       "INPUTS": "Insumos",
@@ -119,6 +135,7 @@
     },
     "plot-status": {
       "WITHOUT_POLYGON": "Sin polígono",
+      "BOUNDARY_SAVED": "Lindero guardado · sin sincronizar",
       "ACTIVE_MONITORING": "Monitoreo activo"
     },
     "crop-type": {
@@ -134,7 +151,7 @@
     "plots": {
       "manage": "Administrar Parcelas",
       "title": "Mis Parcelas Registradas",
-      "subtitle": "Gestiona tus lotes bajo monitoreo satelital gratuito ({used} de {quota} cupos utilizados).",
+      "subtitle": "Gestiona tus parcelas con el Plan Semilla ({used} de {quota} cupos utilizados).",
       "plot-number": "Parcela #{number}",
       "crop": "Cultivo",
       "area": "Área",
@@ -147,10 +164,16 @@
       "slot-available": "Cupo Disponible",
       "slot-text": "Habilita el monitoreo satelital de tu lote #{number}. Sin costo adicional.",
       "register": "Registrar Nueva Parcela",
-      "plan-title": "Información de Plan Gratuito",
+      "plan-title": "Información del Plan Semilla",
       "plan-text": "Tu cuenta independiente te permite registrar hasta {quota} parcelas familiares.",
-      "plan-full": "Ya usaste los {quota} cupos de tu plan gratuito. Actualiza tu plan para registrar más parcelas.",
-      "delete-confirm": "¿Eliminar la parcela \"{name}\"? Esta acción no se puede deshacer."
+      "plan-full": "Has alcanzado el límite de {quota} parcelas del Plan Semilla. Un cupo se libera cuando se confirma la eliminación de una parcela.",
+      "delete-confirm": "¿Eliminar la parcela \"{name}\"? Esta acción no se puede deshacer.",
+      "view-detail": "Ver mapa y detalle",
+      "quota-usage": "Plan Semilla: {used} de {quota} parcelas registradas",
+      "quota-remaining": "Cupos disponibles: {remaining}",
+      "quota-counting": "Cada parcela registrada ocupa un cupo, incluso si todavía no tiene polígono o campaña.",
+      "quota-checking": "Comprobando los cupos de tu Plan Semilla…",
+      "quota-refresh": "Actualizar cupos"
     },
     "plot-form": {
       "title": "Registrar Nueva Parcela (Cupo {slot} de {quota})",
@@ -209,6 +232,10 @@
       "quota": "Cupos Ocupados",
       "quota-value": "{used} de {quota} parcelas activas",
       "sync": "Sincronización Satelital",
+      "subtitle-pending": "El lindero se guardó. AgroMonitoring aún no confirmó la vinculación.",
+      "sync-value-pending": "Sin vincular",
+      "next-pending": "Abre el lindero y vuelve a guardar para reintentar la sincronización.",
+      "retry": "Reintentar monitoreo",
       "sync-value": "Activa Sentinel-2/AgroMonitoring",
       "next": "Ya puedes consultar el vigor de las hojas (NDVI) y registrar tus gastos",
       "view-crop-health": "Ver Salud de Cultivos",
@@ -221,15 +248,29 @@
       "quota-reached": "Ya usaste todos los cupos de tu plan.",
       "invalid-polygon": "El polígono no es válido: necesita al menos 3 esquinas y sus lados no pueden cruzarse.",
       "save-polygon": "No pudimos guardar el polígono. Inténtalo de nuevo.",
-      "save-plot-details": "No pudimos guardar los datos de la parcela. Inténtalo de nuevo.",
       "delete-plot": "No pudimos eliminar la parcela.",
       "record-expense": "No pudimos guardar el gasto. Inténtalo de nuevo.",
-      "save-yield": "No pudimos guardar el rendimiento esperado. Inténtalo de nuevo."
+      "save-yield": "No pudimos guardar el rendimiento esperado. Inténtalo de nuevo.",
+      "save-soil": "No pudimos guardar el análisis de suelo. Revisa los valores e inténtalo de nuevo.",
+      "start-campaign": "No pudimos iniciar la campaña. Inténtalo de nuevo.",
+      "update-campaign": "No pudimos guardar los cambios de la campaña. Revisa los datos e inténtalo de nuevo.",
+      "campaign-ledger-pending": "La campaña está guardada. Abre su registro de gastos desde Mis campañas.",
+      "sync-before-close": "Sincroniza los gastos pendientes desde Gastos antes de cerrar la campaña.",
+      "close-campaign": "No pudimos cerrar la campaña. Inténtalo de nuevo.",
+      "save-actual-yield": "No pudimos guardar el rendimiento real. Inténtalo de nuevo.",
+      "export-report": "No pudimos exportar el reporte de costos.",
+      "plot-not-owned": "Esta acción requiere una parcela y una cuenta del productor activo.",
+      "quota-unavailable": "No se pudo confirmar tu cupo. Actualiza los datos antes de registrar otra parcela.",
+      "quota-check": "No se pudo comprobar el cupo con el servidor. No se registró una nueva parcela.",
+      "registration-unconfirmed": "No se pudo confirmar el registro. Actualiza la lista antes de volver a intentarlo: la parcela podría haberse guardado.",
+      "registration-partial": "La parcela ya está registrada y ocupa un cupo, pero no se completó su campaña inicial. Revisa la parcela desde Administrar parcelas antes de volver a registrar.",
+      "save-plot-details": "No pudimos guardar los datos de la parcela. Inténtalo de nuevo."
     },
     "finances": {
       "subtitle": "{plot} {'|'} Campaña {season}",
       "register-expense": "Registrar gasto",
       "no-ledger": "Selecciona una parcela con una campaña activa para ver sus gastos.",
+      "start-campaign": "Inicia una campaña en {plot} para empezar a registrar sus gastos.",
       "select-plot": "Ver mis parcelas",
       "ledger-closed": "Esta campaña está cerrada, por eso no acepta gastos nuevos.",
       "summary": "Resumen de costos",
@@ -249,9 +290,13 @@
       "update-yield": "Actualizar",
       "yield-required": "Ingresa el rendimiento que esperas cosechar para calcular el precio de equilibrio.",
       "actual-yield": "Calculado con la cosecha real: {quantity} {unit}.",
-      "suggested-price": "No vendas por menos de {price}"
+      "suggested-price": "No vendas por menos de {price}",
+      "filter": "Filtrar gastos por tipo",
+      "all-categories": "Todos"
     },
     "expense-form": {
+      "positive-integer": "Ingresa un número entero mayor o igual a 1.",
+      "future-date": "La fecha del gasto debe ser hoy o anterior.",
       "title": "Registrar un gasto",
       "subtitle": "Se suma al libro de costos de {plot}.",
       "types": "Tipo de gasto",
@@ -279,6 +324,91 @@
       "HILLING": "Aporque",
       "SPRAYING": "Fumigación",
       "HARVEST": "Cosecha"
+    },
+    "campaigns": {
+      "choose-plot": "Parcela",
+      "title": "Mis Campañas",
+      "subtitle": "{plot} · {count} campaña(s)",
+      "new": "Iniciar Nueva Campaña",
+      "new-subtitle": "Nueva temporada de cultivo de {plot}. Se abre su bitácora de costos automáticamente.",
+      "start": "Iniciar campaña",
+      "edit": "Editar campaña",
+      "open-ledger": "Abrir registro de gastos",
+      "finish-ledger": "Completar cierre del registro",
+      "season-hint": "Temporada {season}",
+      "sowing-date": "Fecha de siembra",
+      "not-sown": "Aún no sembrado",
+      "expense-count": "{count} gasto(s) registrado(s)",
+      "close": "Cerrar campaña",
+      "close-title": "¿Cerrar la temporada {season}?",
+      "close-warning": "La campaña queda de solo lectura y su bitácora de costos ya no acepta gastos.",
+      "actual-yield-hint": "Opcional: lo que cosechaste. También puedes registrarlo después.",
+      "one-in-progress": "Esta parcela ya tiene una campaña en curso. Ciérrala antes de iniciar otra.",
+      "empty": "Esta parcela aún no tiene campañas."
+    },
+    "reports": {
+      "title": "Reportes de Costos",
+      "export": "Exportar reporte",
+      "cost-per-hectare": "Costo por hectárea",
+      "actual-yield": "Rendimiento real",
+      "actual-yield-subtitle": "Se registra al pesar el lote en el acopio, o puedes escribirlo tú.",
+      "harvested": "Cosechado",
+      "breakeven-title": "Reporte de punto de equilibrio",
+      "breakeven-subtitle": "Precio mínimo por unidad para recuperar lo invertido.",
+      "with-expected-yield": "Con el rendimiento esperado",
+      "with-actual-yield": "Con el rendimiento real",
+      "simulator": "Simulador de precio de venta",
+      "margin": "Margen de ganancia: {margin}%",
+      "suggested": "Precio sugerido: {price} {unit}",
+      "sale-price": "Precio que ofrece el comprador",
+      "profit": "Ganarías {amount} vendiendo toda la cosecha.",
+      "loss": "Perderías {amount} vendiendo toda la cosecha.",
+      "area": "Área de la parcela: {area} ha",
+      "per-hectare": "por hectárea",
+      "yield-per-hectare": "Rendimiento: {quantity} {unit} por hectárea",
+      "no-area": "Delimita la parcela o declara su área para calcular el costo por hectárea."
+    },
+    "offline": {
+      "no-connection": "Estás sin conexión. Tus gastos se guardan en este dispositivo.",
+      "pending": "{count} gasto(s) pendiente(s) de sincronizar.",
+      "syncing": "Sincronizando...",
+      "sync-now": "Sincronizar ahora"
+    },
+    "plot-detail": {
+      "title": "Detalle de la Parcela",
+      "subtitle": "Mapa satelital y datos catastrales de la parcela",
+      "map": "Mapa satelital con el polígono de la parcela",
+      "no-polygon": "El polígono de esta parcela aún no está delimitado.",
+      "cadastre": "Datos catastrales",
+      "vertices": "Vértices",
+      "agromonitoring": "Polígono en AgroMonitoring",
+      "not-found": "No encontramos esta parcela."
+    },
+    "soil": {
+      "title": "Análisis de Suelo",
+      "subtitle": "Análisis inicial del suelo de {plot}",
+      "recorded-at": "Análisis del {date}",
+      "ph": "pH del suelo",
+      "ph-hint": "De 0 (ácido) a 14 (alcalino).",
+      "ph-range": "El pH debe estar entre 0 y 14.",
+      "texture": "Textura",
+      "organic-matter": "Materia orgánica",
+      "percentage-range": "Ingresa un porcentaje entre 0 y 100.",
+      "date": "Fecha del análisis",
+      "needs-liming": "El suelo es demasiado ácido para {crop}: aplica cal antes de sembrar.",
+      "ph-ok": "El pH es adecuado para {crop}.",
+      "low-organic-matter": "Materia orgánica baja: agrega compost o guano.",
+      "empty": "Aún no se registra el análisis de suelo de esta parcela.",
+      "record": "Registrar análisis",
+      "update": "Actualizar análisis"
+    },
+    "soil-texture": {
+      "SANDY": "Arenoso",
+      "LOAMY": "Franco",
+      "CLAY": "Arcilloso",
+      "SILTY": "Limoso",
+      "SANDY_LOAM": "Franco arenoso",
+      "CLAY_LOAM": "Franco arcilloso"
     }
   },
   "crop_health": {
@@ -353,60 +483,14 @@
     "inspections-title": "Inspecciones de Campo",
     "no-alerts": "No hay alertas registradas para esta región.",
     "no-observations": "No hay observaciones satelitales disponibles para esta parcela.",
-    "alert-flow": {
-      "list-title": "Notificaciones y riesgos reportados",
-      "list-subtitle": "Alertas meteorológicas y fitosanitarias relevantes para tu parcela",
-      "groups": {
-        "critical": "Riesgos climáticos",
-        "phytosanitary": "Boletín fitosanitario",
-        "completed": "Alertas atendidas"
-      },
-      "attention": {
-        "NOT_STARTED": "Sin iniciar",
-        "IN_PROGRESS": "En atención",
-        "COMPLETED": "Completada"
-      },
-      "view-plan": "Ver plan de acción",
-      "mark-read": "Marcar como leída",
-      "read": "Leída",
-      "detail-breadcrumb": "Medidas detalladas",
-      "detail-title": "Plan de acción: {alert}",
-      "emergency-risk": "Riesgo de emergencia",
-      "completed-count": "{completed} de {total} medidas completadas",
-      "progress-description": "Avance del plan: {progress}%",
-      "task-completed": "Completada",
-      "task-current": "Tarea actual",
-      "task-pending": "Pendiente",
-      "coverage-visual": "Cobertura recomendada para el cultivo",
-      "monitoring-visual": "Resumen del monitoreo de temperatura",
-      "updated": "Actualizado",
-      "status": "Severidad",
-      "timeline": "Ver cronograma",
-      "timeline-title": "Cronograma: {alert}",
-      "time-window": "Ventana operativa: próximas 3 horas",
-      "finalize": "Finalizar plan de acción",
-      "view-report": "Ver reporte final",
-      "return-detail": "Volver al plan de acción",
-      "report-title": "Plan de acción completado — Reporte de implementación",
-      "report-thanks": "Gracias, {name}. Se completaron todas las medidas para «{alert}».",
-      "report-note": "Todas las tareas del cronograma fueron confirmadas.",
-      "return-alerts": "Volver a Alertas Agrícolas",
-      "not-found": "La alerta solicitada no existe o no corresponde a la parcela seleccionada."
-    },
     "errors": {
       "load-observations": "No se pudieron consultar las observaciones satelitales. Intenta nuevamente más tarde.",
       "load-alerts": "No se pudieron consultar las alertas agrícolas. Intenta nuevamente más tarde.",
-      "save-alert": "No se pudo marcar la alerta como leída.",
-      "save-alert-task": "No se pudo confirmar la medida. Intenta nuevamente.",
-      "finalize-alert": "No se pudo finalizar el plan de acción.",
-      "alert-completed": "Este plan de acción ya fue completado.",
-      "alert-task-not-found": "No se encontró la medida seleccionada.",
-      "alert-task-order": "Completa primero la medida anterior.",
-      "alert-tasks-pending": "Completa todas las medidas antes de finalizar el plan.",
       "load-workflow": "No se pudieron cargar los reportes, inspecciones, recetas o ingenieros agrónomos.",
       "save-report": "No se pudo guardar el reporte. Tus datos se conservaron; intenta nuevamente.",
       "save-inspection": "No se pudo programar la inspección. Tus datos se conservaron; intenta nuevamente.",
       "save-prescription": "No se pudo guardar la receta. Tus datos se conservaron; intenta nuevamente.",
+      "apply-prescription": "No se pudo registrar la aplicación de la prescripción.",
       "session-required": "Selecciona un usuario en el acceso demo para enviar un reporte.",
       "load-plots": "No se pudieron cargar tus parcelas.",
       "not-authorized": "Tu rol no permite esta acción o el registro está fuera de tus parcelas.",
@@ -423,7 +507,19 @@
       "complete-inspection": "No se pudo completar la visita. Conserva tus notas e intenta nuevamente.",
       "inspection-status-partial": "La visita se guardó, pero no se pudo actualizar el reporte. Usa Sincronizar estado del reporte para reintentar.",
       "delete-report": "No se pudo eliminar el reporte. Intenta nuevamente.",
-      "resolve-report": "No se pudo actualizar el reporte. Intenta nuevamente."
+      "resolve-report": "No se pudo actualizar el reporte. Intenta nuevamente.",
+      "evaluation-required": "El cierre necesita una evaluación del agrónomo; emitir una receta no confirma recuperación.",
+      "follow-up-not-ready": "Solo se puede registrar seguimiento de una receta de una incidencia inspeccionada y abierta.",
+      "follow-up-date": "La fecha no puede ser futura ni anterior a la fecha indicada en la receta.",
+      "follow-up-conflict": "Este registro ya existe con otro contenido. Recarga el caso antes de continuar.",
+      "application-exists": "La aplicación de esta receta ya fue confirmada. Recarga el caso.",
+      "application-required": "Confirma primero la aplicación. La evolución no puede tener una fecha anterior.",
+      "save-follow-up": "No se pudo guardar. Conservamos el formulario; vuelve a intentarlo o recarga el caso para comprobar su estado.",
+      "assignment-conflict": "Se detectaron asignaciones duplicadas. Corrige los registros antes de continuar.",
+      "assessment-evidence": "Se requiere aplicación y evolución de la misma receta. Para cerrar, todas las recetas deben tener este seguimiento.",
+      "assessment-conflict": "La evaluación ya guardada difiere de este borrador o del seguimiento actual. Actualiza el caso antes de continuar.",
+      "assessment-partial": "La evaluación se guardó, pero el cierre no se confirmó. Reintenta con el mismo borrador para sincronizar sin duplicarla.",
+      "save-assessment": "No se pudo guardar la evaluación. Conservamos tu borrador para reintentar."
     },
     "no-inspections": "Sin inspecciones",
     "no-prescriptions": "Sin recetas",
@@ -431,7 +527,6 @@
     "prescribe-title": "Formulario de Receta",
     "region": "Región",
     "severity-high": "Alta",
-    "severity-critical": "Crítica",
     "severity-low": "Baja",
     "severity-medium": "Media",
     "status-pending": "Pendiente",
@@ -468,7 +563,7 @@
     "inspection-saved": "La inspección se programó correctamente.",
     "report-status": "Estado",
     "view-photo": "Ver foto",
-    "workflow-demo": "Los datos se guardan en la API de prueba. Las acciones disponibles dependen del rol demo seleccionado.",
+    "applied-at": "Aplicada el",
     "report-statuses": {
       "PENDING": "Pendiente",
       "INSPECTED": "Inspeccionado",
@@ -489,6 +584,7 @@
     "no-data": "Sin datos",
     "observation-pending": "Los valores y la descarga estarán disponibles cuando se registre una observación satelital para esta parcela.",
     "observation-values": "Valores registrados",
+    "select-observation": "Captura satelital",
     "capture-date": "Fecha de captura",
     "inspection-required": "No hay reportes inspeccionados disponibles. Completa una visita antes de emitir una receta.",
     "resolve-report": "Marcar como resuelto",
@@ -500,6 +596,68 @@
     "inspection-statuses": {
       "SCHEDULED": "Programada",
       "COMPLETED": "Completada"
+    },
+    "case": {
+      "open": "Ver caso y seguimiento",
+      "title": "Detalle y seguimiento de incidencia",
+      "no-inspections": "Todavía no se han registrado inspecciones.",
+      "no-prescriptions": "Todavía no se han registrado recetas.",
+      "follow-up": "Aplicación y evolución",
+      "evaluation-notice": "El seguimiento registra lo informado por el agricultor. La recuperación y el cierre requieren evaluación del agrónomo.",
+      "no-follow-up": "Todavía no hay registros de aplicación o evolución.",
+      "record": "Registrar seguimiento",
+      "prescription": "Receta relacionada",
+      "kind": "Tipo de registro",
+      "date": "Fecha del hecho",
+      "notes": "Observaciones (10 a 2000 caracteres)",
+      "notes-validation": "Escribe entre 10 y 2000 caracteres.",
+      "save": "Guardar seguimiento",
+      "saved": "Seguimiento guardado.",
+      "not-found": "No se encontró esta incidencia dentro de tus parcelas autorizadas.",
+      "APPLICATION": "Tratamiento aplicado",
+      "EVOLUTION": "Evolución reportada",
+      "SCHEDULED": "Programada",
+      "COMPLETED": "Completada",
+      "form-validation": "Selecciona una receta, indica una fecha y escribe entre 10 y 2000 caracteres de observaciones."
+    },
+    "advisor": {
+      "plots": "Parcelas asignadas",
+      "scope-notice": "Solo se muestran parcelas con una asignación activa a tu cuenta, pertenezcan o no a una cooperativa.",
+      "refresh": "Actualizar acceso y datos",
+      "producer": "Productor",
+      "responsible": "Agrónomo responsable",
+      "active": "Asignación activa",
+      "pending": "Casos pendientes de atención",
+      "view-work": "Ver casos",
+      "monitor": "Monitorear",
+      "no-plots": "Aún no tienes parcelas asignadas. El productor puede vincularte desde su parcela en esta demostración.",
+      "filters": "Filtros de incidencias",
+      "plot": "Parcela",
+      "all": "Todos",
+      "status": "Estado",
+      "clear-filters": "Limpiar filtros",
+      "results": "Casos mostrados",
+      "no-results": "No hay casos que coincidan. Revisa los filtros o las parcelas asignadas.",
+      "evaluate": "Evaluar seguimiento",
+      "assessments": "Historial de evaluaciones",
+      "evidence-reviewed": "Registros de seguimiento revisados",
+      "no-assessments": "Aún no se ha registrado una evaluación profesional.",
+      "assessment-notice": "Registrar una receta no confirma la recuperación. Revisa la aplicación y la evolución del tratamiento antes de evaluar. Para cerrar se exige seguimiento de todas las recetas del caso.",
+      "conclusion": "Conclusión profesional",
+      "FOLLOW_UP_REQUIRED": "Requiere seguimiento · mantener abierto",
+      "RECOVERED": "Recuperado · cerrar caso",
+      "assessment-notes": "Hallazgos y fundamento de la evaluación",
+      "save-evaluation": "Registrar evaluación",
+      "awaiting-evidence": "Esperando confirmación de aplicación y evolución del agricultor para una misma receta.",
+      "evaluation-saved": "Evaluación guardada. El estado del caso refleja la conclusión registrada."
+    },
+    "inbox-description": "Revisa los reportes de plagas y da seguimiento a las inspecciones y prescripciones.",
+    "alerts-description": "Consulta las alertas agroclimáticas de la parcela seleccionada.",
+    "alert-levels": {
+      "LOW": "Baja",
+      "MEDIUM": "Media",
+      "HIGH": "Alta",
+      "CRITICAL": "Crítica"
     }
   },
   "profiles": {
@@ -532,7 +690,9 @@
         "ruc-error": "El RUC debe tener 11 dígitos.",
         "phone-error": "Ingresa un teléfono válido.",
         "submit": "Registrar cooperativa",
-        "saving": "Registrando..."
+        "saving": "Registrando...",
+        "existing": "Tu cuenta ya tiene una cooperativa registrada.",
+        "error": "No pudimos completar el registro. Inténtalo de nuevo."
       },
       "dashboard": {
         "breadcrumb": "Dashboard",
@@ -568,34 +728,79 @@
         "pending": "Próximamente",
         "no-cooperative-title": "Aún no registras una cooperativa",
         "no-cooperative-message": "Registra los datos institucionales para comenzar a administrar a tus socios.",
-        "register-cooperative": "Registrar cooperativa"
+        "register-cooperative": "Registrar cooperativa",
+        "no-metrics": "Todavía no hay indicadores para esta cooperativa.",
+        "tab-title": "Dashboard institucional"
+      },
+      "members": {
+        "demo-account": "Cuenta de agricultor de prueba",
+        "link-account": "Vincular cuenta",
+        "link-account-error": "No se pudo vincular la cuenta. Verifica que no esté vinculada a otro socio de la cooperativa.",
+        "collection": "Historial de acopio",
+        "net-total": "Peso neto acumulado",
+        "net-weight": "Peso neto",
+        "no-collection": "Este socio todavía no tiene lotes de acopio registrados.",
+        "certificates": "Certificados emitidos",
+        "no-certificates": "Este socio todavía no tiene certificados emitidos.",
+        "verify-certificate": "Verificar certificado",
+        "certificate-ACTIVE": "Vigente",
+        "certificate-REVOKED": "Revocado",
+        "edit": "Editar datos del socio",
+        "link-plot": "Añadir lote",
+        "no-linkable-plots": "No hay parcelas delimitadas disponibles para vincular.",
+        "link-error": "No se pudo vincular la parcela. Comprueba que tenga una campaña activa de papa o café.",
+        "link-account-first": "El socio necesita una cuenta vinculada para incorporar sus parcelas.",
+        "not-found": "No encontramos ese socio en el padrón de tu cooperativa.",
+        "title": "Padrón de socios",
+        "subtitle": "Consulta los socios y las parcelas vinculadas a tu cooperativa.",
+        "search": "Buscar por nombre, DNI o código",
+        "add": "Agregar nuevo socio",
+        "new-title": "Incorporar nuevo socio",
+        "phone": "Contacto",
+        "community": "Sector",
+        "save": "Guardar",
+        "validation": "Completa el nombre, un DNI de 8 dígitos y un teléfono válido.",
+        "duplicate": "Ya existe un socio con ese DNI.",
+        "save-error": "No se pudo guardar el socio.",
+        "back": "Volver al padrón",
+        "dossier": "Expediente del socio",
+        "no-plots": "Este socio aún no tiene parcelas vinculadas.",
+        "view": "Ver",
+        "name": "Socio",
+        "status": "Estado",
+        "plots": "Parcelas",
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "error": "No se pudo cargar el padrón.",
+        "empty": "Todavía no hay socios registrados.",
+        "no-results": "Ningún socio coincide con la búsqueda.",
+        "kpi-total": "Socios registrados",
+        "kpi-active": "Socios activos",
+        "kpi-plots": "Parcelas vinculadas",
+        "filter-all": "Todos",
+        "filter-status": "Filtrar por estado",
+        "clear-search": "Limpiar búsqueda",
+        "error-name": "Ingresa el nombre del socio",
+        "error-dni": "El DNI debe tener 8 dígitos",
+        "error-phone": "Ingresa un teléfono válido",
+        "dni-hint": "8 dígitos"
+      },
+      "supervision": {
+        "in-charge": "Supervisada por",
+        "none": "Sin asesor asignado.",
+        "assign": "Asignar",
+        "release": "Quitar asignación",
+        "no-team": "Invita agrónomos con cuenta vinculada para asignar la supervisión."
       }
     },
     "settings": {
       "title": "Ajustes de Cuenta y Asistencia al Agricultor",
-      "subtitle": "Revisa y actualiza los datos de tu parcela y cuenta.",
-      "plot-tab": "Datos de mi Parcela",
+      "subtitle": "Administra tu cuenta y encuentra orientación para usar SumaqAgro.",
       "account-tab": "Cuenta",
       "help-tab": "Manuales de Ayuda",
-      "select-plot": "Parcela a configurar",
-      "plot-name": "Nombre de la parcela",
-      "primary-crop": "Cultivo principal",
-      "declared-area": "Área total declarada",
-      "location": "Ubicación de la cuenta",
-      "assigned-advisor": "Ingeniero asesor asignado",
-      "no-advisor": "Sin asesor asignado",
-      "support-question": "¿Necesitas ayuda con la plataforma?",
-      "call-support": "Llamar a Soporte SumaqAgro",
-      "support-unavailable": "El número de soporte aún no está configurado.",
-      "save-changes": "Guardar cambios",
-      "plot-required": "Selecciona una parcela.",
-      "name-required": "El nombre de la parcela es obligatorio.",
-      "region-required": "La ubicación es obligatoria.",
-      "plot-saved": "Datos de la parcela guardados.",
-      "no-plots": "Aún no tienes parcelas registradas para configurar.",
-      "contact-title": "Datos de Contacto",
+      "contact-title": "Información personal y de contacto",
       "phone": "Número de teléfono",
-      "email": "Correo electrónico",
+      "email": "Correo de contacto",
       "phone-error": "Ingresa un teléfono válido.",
       "email-error": "Ingresa un correo válido.",
       "saving": "Guardando...",
@@ -603,112 +808,99 @@
       "current-password": "Contraseña actual",
       "new-password": "Nueva contraseña",
       "confirm-password": "Confirmar nueva contraseña",
-      "security-description": "El cambio de contraseña estará disponible cuando se incorpore la autenticación de la plataforma.",
+      "security-description": "Usa tu correo de inicio de sesión para solicitar el restablecimiento de tu contraseña mediante el flujo de recuperación de acceso.",
       "change-password": "Cambiar contraseña",
-      "saved": "Datos de contacto guardados.",
-      "password-unavailable": "El cambio de contraseña estará disponible al implementar IAM."
-    },
-    "help": {
-      "title": "Manuales de ayuda para el agricultor",
-      "subtitle": "Encuentra instrucciones breves para realizar las tareas principales de SumaqAgro.",
-      "search": "Buscar manual...",
-      "reading-time": "{minutes} min de lectura",
-      "step-of": "Paso {current} de {total}",
-      "previous": "Anterior",
-      "next": "Siguiente",
-      "go-to-feature": "Ir a la funcionalidad",
-      "cant-find": "¿No encuentras lo que estás buscando?",
-      "contact-support": "Contactar soporte técnico",
-      "consult-advisor": "Consultar al asesor",
-      "no-results-title": "No encontramos un manual",
-      "no-results-description": "Prueba otra búsqueda o comunícate con soporte.",
-      "status": {
-        "NOT_STARTED": "No consultado",
-        "IN_PROGRESS": "En lectura",
-        "COMPLETED": "Revisado"
-      },
-      "manuals": {
-        "plot": {
-          "title": "Registrar y configurar mi parcela",
-          "description": "Crea una parcela, registra sus datos y delimita el terreno.",
-          "keywords": "parcela terreno mapa área ubicación registro",
-          "objective": "Al terminar tendrás una parcela lista para usar el monitoreo y los demás módulos.",
-          "tip": "Marca el perímetro caminando por el terreno o seleccionando sus esquinas en el mapa.",
-          "steps": {
-            "0": { "title": "Abre Mis Parcelas", "description": "Ingresa a Mi parcela y selecciona Ver todos mis lotes. Allí verás los cupos disponibles de tu plan." },
-            "1": { "title": "Registra los datos generales", "description": "Escribe el nombre, región, cultivo, variedad, fecha de siembra y área estimada." },
-            "2": { "title": "Delimita el terreno", "description": "Marca al menos tres esquinas sobre el mapa hasta formar un perímetro sin cruces." },
-            "3": { "title": "Guarda y selecciona la parcela", "description": "Confirma el registro y elige la parcela para verla en el dashboard, salud de cultivo y alertas." }
-          }
+      "saved": "Datos de tu cuenta guardados.",
+      "profile-title": "Tu cuenta de agricultor",
+      "farmer-role": "Agricultor",
+      "manage-plots": "Administrar mis parcelas",
+      "contact-description": "Actualiza tus datos de contacto. El correo de contacto no modifica el correo con el que inicias sesión.",
+      "preview": "La recuperación funciona actualmente como vista previa: no envía correos ni cambia contraseñas.",
+      "preferences": "Preferencias",
+      "language": "Idioma de la aplicación",
+      "language-description": "El idioma se aplica durante esta visita. Puedes cambiarlo también desde el menú lateral.",
+      "help-title": "Aprende a usar SumaqAgro",
+      "help-description": "Consulta los pasos de cada tarea y abre su sección para ponerlos en práctica.",
+      "search": "Buscar una guía",
+      "clear": "Limpiar búsqueda",
+      "open-section": "Ir a la sección",
+      "no-results": "No encontramos guías. Prueba con parcela, gastos, alertas o conexión.",
+      "faq-title": "Preguntas frecuentes",
+      "guides": {
+        "plots": {
+          "title": "Registrar y consultar parcelas",
+          "summary": "Mantén organizada la información de tus terrenos.",
+          "steps": [
+            "Abre Mis parcelas y selecciona registrar una parcela.",
+            "Completa los datos del terreno y delimita su polígono en el mapa.",
+            "Guarda y consulta el detalle o el análisis de suelo desde la parcela."
+          ]
         },
-        "health": {
-          "title": "Uso de Salud del Cultivo",
-          "description": "Consulta vigor vegetal, observaciones y zonas de posible estrés.",
-          "keywords": "salud ndvi satélite estrés cultivo monitoreo",
-          "objective": "Aprenderás a interpretar el monitoreo sin confundirlo con un diagnóstico agronómico.",
-          "tip": "El NDVI es una señal de apoyo. Si detectas un problema, registra un reporte para que lo revise un asesor.",
-          "steps": {
-            "0": { "title": "Selecciona la parcela", "description": "Usa el selector superior para elegir el lote que deseas revisar." },
-            "1": { "title": "Revisa la observación más reciente", "description": "Consulta la fecha de captura, el vigor vegetal y la superficie registrada con estrés." },
-            "2": { "title": "Observa la evolución", "description": "Compara las observaciones disponibles para detectar cambios durante la campaña." },
-            "3": { "title": "Solicita ayuda cuando sea necesario", "description": "Si observas síntomas o una caída importante, usa Consultar al asesor y describe lo encontrado." }
-          }
+        "campaigns": {
+          "title": "Iniciar una campaña",
+          "summary": "Organiza el ciclo de producción de tu parcela.",
+          "steps": [
+            "Registra primero tu parcela.",
+            "Abre Campañas e inicia una campaña con su parcela, cultivo y fecha de siembra.",
+            "Revisa los datos antes de guardar y consulta el historial para dar seguimiento."
+          ]
         },
         "expenses": {
-          "title": "Gestión de gastos y ganancias",
-          "description": "Registra costos y consulta el precio mínimo para recuperar tu inversión.",
-          "keywords": "gastos ventas costos insumos jornales flete ganancias",
-          "objective": "Mantendrás actualizado el costo de campaña y su punto de equilibrio.",
-          "tip": "Registra los gastos el mismo día para evitar olvidos y conservar fechas correctas.",
-          "steps": {
-            "0": { "title": "Elige una parcela con campaña", "description": "Los gastos se organizan por parcela y por campaña agrícola." },
-            "1": { "title": "Selecciona el tipo de gasto", "description": "Puedes registrar insumos, mano de obra o transporte y flete." },
-            "2": { "title": "Completa el importe", "description": "Ingresa la descripción, cantidad, precio o jornal y la fecha correspondiente." },
-            "3": { "title": "Consulta el resumen", "description": "Revisa el total invertido, la distribución de costos y el precio estimado para no perder." }
-          }
+          "title": "Registrar gastos y consultar costos",
+          "summary": "Controla insumos, jornales y fletes de campaña.",
+          "steps": [
+            "Selecciona la parcela y campaña correspondientes.",
+            "En Mis gastos elige insumos, jornales o fletes y completa el formulario.",
+            "Guarda el gasto y revisa el resumen y los reportes de costos."
+          ]
         },
-        "advisor": {
-          "title": "Consultar al asesor: buenas prácticas",
-          "description": "Envía un reporte claro para recibir orientación técnica.",
-          "keywords": "asesor ingeniero plaga enfermedad consulta reporte foto",
-          "objective": "Prepararás reportes útiles que faciliten la revisión y una recomendación responsable.",
-          "tip": "No apliques productos únicamente por una imagen; espera la evaluación y receta del profesional.",
-          "steps": {
-            "0": { "title": "Describe los síntomas", "description": "Indica qué observas, desde cuándo ocurre y en qué parte del cultivo aparece." },
-            "1": { "title": "Indica la severidad", "description": "Selecciona un nivel acorde con la extensión y el daño que observas." },
-            "2": { "title": "Adjunta una evidencia clara", "description": "Si tienes una fotografía, procura que esté enfocada y muestre hojas, tallos o tubérculos afectados." },
-            "3": { "title": "Sigue el estado del reporte", "description": "Consulta si está pendiente, inspeccionado o resuelto y revisa la receta emitida." }
-          }
-        },
-        "alerts": {
-          "title": "Interpretación de alertas agrícolas",
-          "description": "Atiende riesgos climáticos y fitosanitarios siguiendo un plan ordenado.",
-          "keywords": "alerta helada lluvia sequía gorgojo riesgo cronograma tareas",
-          "objective": "Distinguirás una notificación leída de un riesgo realmente atendido.",
-          "tip": "Completa las medidas en el orden mostrado; el plan solo puede finalizar cuando todas estén confirmadas.",
-          "steps": {
-            "0": { "title": "Selecciona la parcela", "description": "Las alertas se filtran usando la región de la parcela seleccionada." },
-            "1": { "title": "Revisa la severidad", "description": "Lee el origen, la última actualización y el nivel del riesgo antes de actuar." },
-            "2": { "title": "Abre el plan de acción", "description": "Selecciona Ver plan de acción para consultar las medidas recomendadas." },
-            "3": { "title": "Confirma las medidas en orden", "description": "Realiza cada actividad y confírmala. El progreso avanzará automáticamente." },
-            "4": { "title": "Consulta el cronograma", "description": "Revisa las horas y los hitos operativos para saber cuál es la tarea actual." },
-            "5": { "title": "Finaliza y revisa el reporte", "description": "Cuando el progreso llegue al 100 %, finaliza el plan y conserva el resumen de implementación." }
-          }
+        "health": {
+          "title": "Consultar salud y alertas",
+          "summary": "Revisa indicadores y reporta problemas en campo.",
+          "steps": [
+            "Selecciona la parcela que deseas revisar en Salud del cultivo.",
+            "Consulta los indicadores disponibles y las alertas de esa parcela.",
+            "Si detectas un problema, usa Reportar plaga y revisa después el seguimiento del caso."
+          ]
         },
         "certificates": {
-          "title": "Certificados de cosecha",
-          "description": "Consulta y comparte documentos de origen y calidad.",
-          "keywords": "certificado cosecha calidad origen qr comprador",
-          "objective": "Aprenderás a consultar y presentar un certificado verificable de tu cosecha.",
-          "tip": "El comprador puede escanear el código QR para verificar públicamente el documento.",
-          "steps": {
-            "0": { "title": "Abre Certificados de cosecha", "description": "Encontrarás los documentos emitidos para tus lotes evaluados." },
-            "1": { "title": "Selecciona un certificado", "description": "Revisa el producto, lote, fecha, clasificación técnica y entidad emisora." },
-            "2": { "title": "Muestra el código QR", "description": "Permite que el comprador escanee el código para comprobar la autenticidad." },
-            "3": { "title": "Descarga o abre la ficha pública", "description": "Guarda el documento o utiliza el enlace público para compartir la verificación." }
-          }
+          "title": "Consultar certificados",
+          "summary": "Encuentra información de calidad y trazabilidad.",
+          "steps": [
+            "Abre Certificados y revisa los lotes disponibles.",
+            "Selecciona un registro para consultar sus datos y estado.",
+            "Si tiene un certificado emitido, consulta su verificación pública mediante el enlace o QR disponible."
+          ]
+        },
+        "offline": {
+          "title": "Trabajar con conexión inestable",
+          "summary": "Comprueba qué registros están pendientes.",
+          "steps": [
+            "Abre la aplicación con conexión y selecciona la parcela y campaña.",
+            "Al registrar un gasto sin conexión, revisa que aparezca como pendiente de sincronización.",
+            "Al recuperar la conexión, revisa el aviso de sincronización y verifica que no queden operaciones pendientes."
+          ]
         }
-      }
+      },
+      "faq": {
+        "connection": {
+          "question": "¿Puedo usar toda la aplicación sin internet?",
+          "answer": "No. Algunas operaciones de campo, como el registro de gastos, admiten una cola pendiente. Las consultas a la API y la actualización de tu cuenta requieren conexión. Revisa el indicador de sincronización antes de cerrar la aplicación."
+        },
+        "contact": {
+          "question": "¿Cambiar mi correo de contacto cambia mi acceso?",
+          "answer": "No. El correo de contacto pertenece a tu perfil. Para recuperar acceso, utiliza el correo con el que inicias sesión, visible en el resumen de tu cuenta."
+        },
+        "alerts": {
+          "question": "¿Una alerta reemplaza la evaluación de un agrónomo?",
+          "answer": "Las alertas orientan la revisión de tu parcela. Consulta el detalle, verifica las condiciones en campo y solicita asesoría técnica cuando corresponda."
+        }
+      },
+      "first-name": "Nombres",
+      "last-name": "Apellidos",
+      "name-error": "Ingresa un nombre válido de hasta 100 caracteres.",
+      "edit-account": "Editar cuenta",
+      "cancel": "Cancelar"
     },
     "advisors": {
       "invite-title": "Invitar Nuevo Asesor Agronómico",
@@ -762,6 +954,26 @@
       "subscription-title": "Plan de Suscripción Institucional",
       "subscription-description": "Gestión de membresía, límites de hectáreas y facturación",
       "coming-soon": "Próximamente disponible."
+    },
+    "advisory": {
+      "title": "Asesor responsable de la parcela",
+      "unassigned": "Esta parcela todavía no tiene un asesor asignado.",
+      "unavailable": "El profesional asignado no está disponible en el catálogo actual. Puedes seleccionar otro.",
+      "demo-notice": "Vinculación de demostración: no compra ni activa un plan. La validación de acceso y aceptación se implementará en el backend.",
+      "select": "Seleccionar agrónomo",
+      "confirm": "¿Confirmas este responsable para la parcela? Se conservará el historial anterior.",
+      "confirm-button": "Confirmar vinculación",
+      "assign": "Vincular o cambiar asesor",
+      "no-advisors": "No hay profesionales con una cuenta vinculada disponibles.",
+      "saved": "Asesor vinculado correctamente.",
+      "errors": {
+        "load": "No se pudieron consultar los asesores y sus asignaciones.",
+        "save": "No se pudo guardar la vinculación. Conservamos tu selección para reintentar.",
+        "denied": "Solo puedes vincular asesores disponibles a tus propias parcelas.",
+        "conflict": "Hay asignaciones duplicadas para esta parcela. Solicita revisar los datos."
+      },
+      "assignment-read-only": "Aquí puedes consultar tu asignación actual.",
+      "by-director": "La directiva de tu cooperativa asigna el asesor de cada parcela."
     }
   },
   "harvest-certification": {
@@ -931,7 +1143,14 @@
       "potato-grading": "Los porcentajes de calibres deben sumar exactamente 100 % y el daño debe estar entre 0 y 100 %.",
       "sca-score": "El puntaje SCA debe estar entre 0 y 100.",
       "batch-not-graded": "El lote debe estar calificado antes de emitir un certificado.",
-      "already-certified": "Este lote ya tiene un certificado."
+      "already-certified": "Este lote ya tiene un certificado.",
+      "save-batch": "No se pudo guardar el lote. Intenta nuevamente.",
+      "issue-incomplete": "No se completó la emisión y actualización del lote. Recarga para consultar el estado confirmado antes de reintentar."
+    },
+    "scope": {
+      "no-cooperative": "Tu usuario no tiene una cooperativa asignada como director.",
+      "not-authorized": "Esta sección está disponible para productores y directores de cooperativa. La emisión corresponde al director.",
+      "load-error": "No se pudieron consultar tus relaciones con la cooperativa. Intenta nuevamente."
     }
   },
   "routes": {
@@ -949,8 +1168,6 @@
     "fm-expense-freight": "Registrar gasto de flete",
     "ch-monitoring": "Salud del cultivo",
     "ch-alerts": "Alertas agroclimáticas",
-    "ch-alert-detail": "Plan de acción agrícola",
-    "ch-alert-timeline": "Cronograma de tareas",
     "ch-advisor": "Asesor de salud del cultivo",
     "ch-inbox": "Bandeja de diagnósticos",
     "ch-inspections": "Inspecciones de campo",
@@ -959,7 +1176,17 @@
     "ch-prescribe": "Emitir receta técnica",
     "pr-settings": "Configuración y ayuda",
     "pr-cooperative-dashboard": "Dashboard institucional",
-    "pr-cooperative-settings": "Configuración institucional"
+    "pr-cooperative-settings": "Configuración institucional",
+    "fm-plot-detail": "Detalle de la parcela",
+    "fm-plot-soil": "Análisis de suelo",
+    "fm-campaigns": "Mis campañas",
+    "fm-campaign-new": "Iniciar una campaña",
+    "fm-reports": "Reportes de costos",
+    "subscriptions-plans": "Planes",
+    "subscriptions-checkout": "Pago",
+    "subscriptions-billing": "Suscripción y pagos",
+    "ch-assigned-plots": "Parcelas asignadas",
+    "ch-report": "Seguimiento del incidente"
   },
   "errors": {
     "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
@@ -980,9 +1207,330 @@
     "enter": "Ingresar",
     "enter-as": "Ingresar como {name}",
     "roles": {
-      "FARMER": "Agricultor independiente",
-      "COOPERATIVE_DIRECTOR": "Director de cooperativa",
-      "AGRONOMIST": "Ingeniero agrónomo"
+      "FARMER": "Agricultor",
+      "COOPERATIVE_DIRECTOR": "Directivo de cooperativa",
+      "AGRONOMIST": "Asesor agrónomo"
+    },
+    "demoAccounts": {
+      "title": "Prueba con datos de ejemplo",
+      "description": "Explora SumaqAgro con una cuenta de prueba para cada rol.",
+      "hint": "Selecciona una cuenta para completar el formulario y pulsa Iniciar sesión."
+    },
+    "layout": {
+      "brandCaption": "Gestión agrícola conectada",
+      "footer": "Para quienes cultivan el futuro de la papa y el café.",
+      "eyebrow": "Cultiva con información",
+      "title": "Cada decisión cuenta. Cada cosecha también.",
+      "description": "El estado de tus cultivos, tus costos y la calidad de tu cosecha, en un mismo lugar.",
+      "monitor": "Monitorea",
+      "manage": "Gestiona",
+      "certify": "Certifica"
+    },
+    "roleDescriptions": {
+      "FARMER": "Gestiona tus parcelas",
+      "COOPERATIVE_DIRECTOR": "Conecta tu cooperativa",
+      "AGRONOMIST": "Acompaña al productor"
+    },
+    "recovery": {
+      "forgotLink": "¿Olvidaste tu contraseña?",
+      "backToSignIn": "Volver a iniciar sesión",
+      "pending": "Procesando…",
+      "previewNotice": "Vista previa: no se enviarán correos, no se validará el enlace ni se cambiará tu contraseña.",
+      "previewSubmit": "Probar formulario",
+      "previewTitle": "Formulario validado",
+      "previewReset": "Ver formulario de contraseña nueva",
+      "requestNewLink": "Solicitar otro enlace",
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "forgot": {
+        "title": "Recupera tu acceso",
+        "subtitle": "Ingresa el correo asociado a tu cuenta para solicitar un enlace de recuperación.",
+        "submit": "Enviar instrucciones",
+        "successTitle": "Revisa tu correo",
+        "successMessage": "Si existe una cuenta con ese correo, recibirás las instrucciones para restablecer tu contraseña.",
+        "previewResult": "El correo tiene un formato válido. No se envió ningún mensaje. Puedes explorar el formulario de contraseña nueva con el enlace de demostración."
+      },
+      "reset": {
+        "title": "Crea una contraseña nueva",
+        "subtitle": "Elige una contraseña para volver a acceder a tu cuenta.",
+        "newPassword": "Nueva contraseña",
+        "confirmation": "Confirmar contraseña",
+        "submit": "Guardar contraseña",
+        "invalidTitle": "El enlace no está disponible",
+        "successTitle": "Contraseña actualizada",
+        "successMessage": "Ya puedes iniciar sesión con tu contraseña nueva.",
+        "previewResult": "Las contraseñas cumplen la validación del formulario. Tu contraseña actual no se ha cambiado y el enlace no se ha validado."
+      },
+      "errors": {
+        "INVALID_LINK": "El enlace no contiene un token de recuperación o el servidor lo ha rechazado. Solicita uno nuevo.",
+        "RATE_LIMITED": "Has realizado demasiados intentos. Espera un momento antes de volver a intentarlo.",
+        "CONNECTION_ERROR": "No pudimos conectarnos. Revisa tu conexión e inténtalo nuevamente.",
+        "REQUEST_REJECTED": "El servidor rechazó los datos. Revisa el formulario y las condiciones de la contraseña.",
+        "UNEXPECTED_ERROR": "No pudimos completar la solicitud. Inténtalo nuevamente."
+      }
+    },
+    "signIn": {
+      "eyebrow": "Tu espacio agrícola",
+      "title": "¡Bienvenido de nuevo!",
+      "subtitle": "Ingresa tus credenciales para acceder a tu cuenta.",
+      "submit": "Iniciar sesión",
+      "pending": "Ingresando…",
+      "success": "Sesión iniciada correctamente.",
+      "noAccount": "¿No tienes una cuenta?",
+      "register": "Regístrate"
+    },
+    "signUp": {
+      "eyebrow": "Comienza con SumaqAgro",
+      "title": "Crea tu cuenta",
+      "subtitle": "Comienza a gestionar tu actividad agrícola.",
+      "roleLabel": "¿Cuál es tu rol?",
+      "passwordHint": "Utiliza al menos 8 caracteres.",
+      "submit": "Crear cuenta",
+      "pending": "Creando cuenta…",
+      "hasAccount": "¿Ya tienes una cuenta?",
+      "successTitle": "Tu cuenta está lista",
+      "successMessage": "Ahora puedes iniciar sesión con tu correo y contraseña."
+    },
+    "fields": {
+      "email": "Correo electrónico",
+      "password": "Contraseña",
+      "firstName": "Nombres",
+      "lastName": "Apellidos",
+      "confirmPassword": "Confirmar contraseña"
+    },
+    "actions": {
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña"
+    },
+    "validation": {
+      "required": "Este campo es obligatorio.",
+      "email": "Ingresa un correo electrónico válido.",
+      "passwordLength": "La contraseña debe tener entre 8 y 72 bytes UTF-8.",
+      "nameLength": "Utiliza como máximo 100 caracteres.",
+      "passwordMismatch": "Las contraseñas no coinciden."
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "El correo o la contraseña son incorrectos.",
+      "REGISTRATION_CONFLICT": "No se pudo crear la cuenta con esos datos.",
+      "ACCESS_DENIED": "No tienes permiso para realizar esta operación.",
+      "CONNECTION_ERROR": "No pudimos conectarnos. Revisa tu conexión e inténtalo nuevamente.",
+      "UNEXPECTED_ERROR": "Ocurrió un error. Inténtalo nuevamente.",
+      "SERVICE_UNAVAILABLE": "No se pudo conectar con el servicio de cuentas. Verifica que el backend esté iniciado e inténtalo nuevamente.",
+      "REQUEST_REJECTED": "El servicio rechazó los datos de registro. Revisa los campos e inténtalo nuevamente."
     }
+  },
+  "subscriptions": {
+    "nav-title": "Mi suscripción",
+    "plan-code": {
+      "SEED": "Semilla",
+      "COOPERATIVE_PRO": "Cooperativa Pro",
+      "TECHNICAL_ADVISOR": "Asesor Técnico"
+    },
+    "billing-cycle": {
+      "MONTHLY": "Mensual",
+      "ANNUAL": "Anual"
+    },
+    "subscription-status": {
+      "ACTIVE": "Activa",
+      "CANCELLED": "Cancelada"
+    },
+    "payment-status": {
+      "PENDING": "Pendiente",
+      "COMPLETED": "Completado",
+      "REJECTED": "Rechazado"
+    },
+    "features": {
+      "campaigns-by-plot": "Campañas agrícolas por parcela",
+      "ndvi-ndwi": "Monitoreo satelital NDVI y NDWI",
+      "expenses": "Registro de gastos",
+      "unit-cost": "Costo unitario de producción",
+      "agroclimatic-alerts": "Alertas agroclimáticas",
+      "members-registry": "Registro de socios",
+      "incidents-inspections": "Incidencias e inspecciones",
+      "harvest-lots": "Gestión de lotes de cosecha",
+      "qr-certificates": "Certificados con código QR",
+      "pest-reports": "Reportes de plagas",
+      "inspections": "Visitas de campo",
+      "prescriptions": "Recetas técnicas",
+      "visit-history": "Historial de visitas"
+    },
+    "plans": {
+      "current": "Plan actual",
+      "selected": "Plan seleccionado",
+      "annual-savings": "Ahorras {amount} al año",
+      "plot-quota": "Hasta {quota} parcelas",
+      "choose": "Continuar al pago",
+      "cancel-note": "Cancela cuando quieras. Conservas el acceso hasta el final del período pagado."
+    },
+    "catalog": {
+      "title": "Activa tu plan",
+      "subtitle": "Para empezar a usar SumaqAgro necesitas un plan activo. Elige cómo prefieres pagar.",
+      "billing-cycle": "Frecuencia de pago",
+      "empty": "No hay planes disponibles en este momento.",
+      "access-check-failed": "No se pudo verificar el acceso de la suscripción. Inténtalo de nuevo.",
+      "eyebrow": "Último paso",
+      "annual-tag": "Ahorra"
+    },
+    "billing": {
+      "title": "Suscripción y pagos",
+      "subtitle": "Consulta tu plan actual y el historial de pagos.",
+      "unknown-plan": "Plan no disponible",
+      "change-plan": "Cambiar de plan",
+      "cycle": "Frecuencia de pago",
+      "started": "Fecha de inicio",
+      "ends": "Fecha de fin",
+      "no-end-date": "Sin fecha de fin",
+      "plot-quota": "Cuota de parcelas",
+      "cancel": "Cancelar renovación",
+      "cancel-confirmation": "Al cancelar, conservarás el acceso hasta el final del período actual.",
+      "keep": "Mantener suscripción",
+      "confirm-cancel": "Confirmar cancelación",
+      "expired": "Tu suscripción venció. Elige un plan para recuperar el acceso.",
+      "cancelled-until": "La renovación está cancelada; conservarás el acceso hasta la fecha de fin.",
+      "no-subscription": "Todavía no tienes una suscripción.",
+      "browse-plans": "Explorar planes",
+      "payment-history": "Historial de pagos",
+      "amount": "Monto",
+      "date": "Fecha",
+      "status": "Estado",
+      "transaction": "Token de transacción",
+      "no-payments": "Aún no hay pagos registrados.",
+      "download-receipt": "Descargar comprobante"
+    },
+    "checkout": {
+      "title": "Confirmar plan",
+      "subtitle": "Revisa el detalle antes de continuar.",
+      "summary": "Resumen del plan",
+      "plan": "Plan",
+      "billing-cycle": "Frecuencia de pago",
+      "plot-quota": "Cuota de parcelas",
+      "coupon": "Cupón",
+      "coupon-label": "Código promocional",
+      "coupon-required": "Escribe un código promocional.",
+      "apply-coupon": "Aplicar cupón",
+      "total": "Total a pagar",
+      "payment-title": "Pago",
+      "demo-notice": "Los botones de simulación registran pagos de prueba en SumaqAgro sin enviar datos a Mercado Pago.",
+      "back": "Volver a los planes",
+      "simulate-payment": "Simular pago aprobado",
+      "payment-approved": "Pago de demostración aprobado. Tu plan se actualizó.",
+      "payment-rejected": "El pago de demostración fue rechazado. Tu plan no cambió.",
+      "view-billing": "Ver suscripción y pagos",
+      "simulate-rejection": "Simular pago rechazado",
+      "no-plan": "Primero elige un plan para continuar.",
+      "choose-plan": "Ver planes",
+      "go-to-dashboard": "Ir a mi panel"
+    },
+    "errors": {
+      "load-plans": "No se pudieron cargar los planes.",
+      "load-subscription": "No se pudo cargar tu suscripción.",
+      "select-plan": "No se pudo seleccionar el plan.",
+      "invalid-coupon": "El código promocional no es válido.",
+      "payment": "No se pudo procesar el pago. Tu plan no cambió.",
+      "cancel": "No se pudo cancelar la suscripción.",
+      "receipt": "No se encontró el comprobante."
+    },
+    "segment": {
+      "SEED": "Para agricultores independientes",
+      "COOPERATIVE_PRO": "Para cooperativas",
+      "TECHNICAL_ADVISOR": "Para asesores técnicos"
+    }
+  },
+  "integration": {
+    "pending": "Esta acción todavía no está disponible.",
+    "loadError": "No se pudo cargar la información.",
+    "saveError": "No se pudieron guardar los cambios.",
+    "institutionalFields": "Los campos adicionales de contacto institucional no están disponibles en esta versión.",
+    "technicalTeam": "Equipo técnico",
+    "registerCooperative": "Registra primero una cooperativa.",
+    "invitationEmail": "Correo del agrónomo",
+    "invite": "Enviar invitación",
+    "plotChoice": "Parcela del socio",
+    "advisorChoice": "Agrónomo del equipo",
+    "needMemberPlots": "Vincula en el padrón a un socio con parcelas registradas.",
+    "needAdvisor": "Invita a un agrónomo. Podrás seleccionarlo cuando se incorpore al equipo.",
+    "invitationHistory": "Las invitaciones enviadas aquí son confirmadas por el servicio. El historial completo todavía no está disponible.",
+    "assignments": "Asignaciones de parcelas",
+    "plotId": "ID de parcela",
+    "advisorId": "ID de cuenta del agrónomo",
+    "assignedAt": "Fecha de asignación",
+    "reassign": "Reasignar",
+    "assign": "Asignar",
+    "noAssignments": "No hay asignaciones registradas.",
+    "bulletins": "Boletines regionales",
+    "noBulletins": "No hay boletines para esta región.",
+    "title": "Título",
+    "content": "Contenido",
+    "publish": "Publicar boletín",
+    "startDate": "Fecha inicial",
+    "endDate": "Fecha final",
+    "importLatestObservation": "Importar última observación",
+    "importObservations": "Importar observaciones satelitales",
+    "invalidDates": "La fecha inicial no puede ser posterior a la final.",
+    "confirmApplication": "Confirmar aplicación",
+    "applied": "Aplicado",
+    "paymentPending": "El pago en línea todavía no está disponible. Inténtalo cuando se habilite el servicio de pagos.",
+    "pay": "Continuar a Mercado Pago",
+    "checkoutTabBlocked": "Permite que el navegador abra la pestaña de Mercado Pago e inténtalo otra vez.",
+    "checkoutWaiting": "Completa el pago en la pestaña de Mercado Pago. Aquí comprobaremos la confirmación.",
+    "reopenCheckout": "Reabrir Mercado Pago",
+    "checkPayment": "Comprobar pago",
+    "paymentResult": "Resultado del pago",
+    "invalidPayment": "La referencia de pago no es válida.",
+    "batchWorkspace": "Procesamiento de lotes",
+    "status": "Estado",
+    "netWeight": "Peso neto (kg)",
+    "select": "Seleccionar",
+    "operation": "Operación",
+    "save": "Guardar",
+    "search": "Buscar",
+    "noBatches": "No hay lotes registrados.",
+    "confirmRevoke": "Confirmo la revocación del certificado.",
+    "revoke": "Revocar certificado",
+    "invalidWeight": "El peso bruto debe superar la tara.",
+    "invalidMemberPlot": "Selecciona un socio y una de sus parcelas.",
+    "invalidPercentages": "Los porcentajes de calibres deben sumar 100.",
+    "operations": {
+      "register": "Registrar lote",
+      "weight": "Registrar peso",
+      "sample": "Extraer muestra",
+      "potato-calibers": "Clasificar calibres de papa",
+      "coffee-cupping": "Registrar catación de café",
+      "issue": "Emitir certificado"
+    },
+    "batchFields": {
+      "batchCode": "Código de lote",
+      "memberId": "Socio",
+      "plotId": "Parcela",
+      "cropType": "Cultivo",
+      "harvestedOn": "Fecha de cosecha",
+      "grossWeightKg": "Peso bruto (kg)",
+      "tareKg": "Tara (kg)",
+      "sampleIdentifier": "Identificador de muestra",
+      "sampleWeightKg": "Peso de muestra (kg)",
+      "firstPercentage": "Primera (%)",
+      "secondPercentage": "Segunda (%)",
+      "thirdPercentage": "Tercera (%)",
+      "pestDamagePercentage": "Daño por plagas (%)",
+      "aroma": "Aroma",
+      "flavor": "Sabor",
+      "acidity": "Acidez",
+      "body": "Cuerpo",
+      "totalScore": "Puntaje total",
+      "fermentDefect": "Defecto de fermentación",
+      "certificateNumber": "Número de certificado"
+    },
+    "plotDeletionPending": "La eliminación de parcelas todavía no está disponible. Se conservaron las parcelas y campañas existentes.",
+    "caseUnavailable": "El caso no está disponible en tu espacio de trabajo.",
+    "noVisits": "No hay visitas registradas.",
+    "confirmTreatment": "Confirma solo después de aplicar el tratamiento indicado.",
+    "memberAccountsPending": "La búsqueda y vinculación de cuentas todavía no está disponible.",
+    "memberEditPending": "La edición de socios todavía no está disponible.",
+    "imageryPending": "El mapa muestra el lindero de la parcela. Las imágenes satelitales procesadas todavía no están disponibles en esta versión.",
+    "imageryUnavailable": "Esta captura tiene valores registrados, pero no hay capas NDVI o NDWI disponibles.",
+    "imageryError": "No se pudieron cargar las imágenes satelitales.",
+    "forecasts": "Pronósticos registrados",
+    "noForecasts": "No hay pronósticos registrados para esta región.",
+    "invitationAcceptancePending": "Puedes registrar una cuenta, pero la aceptación de esta invitación todavía no está disponible en esta versión.",
+    "assignedAdvisors": "Agrónomos asignados"
   }
 }

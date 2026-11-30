@@ -1,4 +1,5 @@
 {
+  "legalFooter": {"label":"Legal information","rights":"All rights reserved.","terms":"Terms of service","privacy":"Privacy policy","cookies":"Cookie policy"},
   "app": {
     "title": "SumaqAgro",
     "tagline": "Cultivating a better tomorrow"
@@ -26,10 +27,16 @@
     "cooperative-settings": "Settings",
     "diagnosis-inbox": "Pest reports",
     "field-inspections": "Inspections",
-    "prescriptions": "Technical prescriptions"
+    "prescriptions": "Technical prescriptions",
+    "assigned-plots": "Assigned plots"
   },
   "layout": {
-    "search": "Search within my plot...",
+    "workspace-search": "Find a section or plot…",
+    "workspace-search-short": "Search…",
+    "no-search-matches": "No matches found. Try the name of a section, plot, or region.",
+    "skip-content": "Skip to content",
+    "navigation": "Main navigation",
+    "search": "Search plots…",
     "menu": "Open menu",
     "connection": "Connection status",
     "connected": "Connected",
@@ -37,7 +44,8 @@
     "notifications": "Notifications",
     "profile": "My profile",
     "sign-out": "Log Out",
-    "offline-mode": "OFFLINE Mode"
+    "offline-mode": "OFFLINE Mode",
+    "no-plot-matches": "No plots found"
   },
   "language": {
     "label": "Language",
@@ -74,6 +82,14 @@
   },
   "field-management": {
     "dashboard": {
+      "workspace-intro": "See how your plot is doing and pick up your fieldwork.",
+      "first-plot-title": "Register your first plot",
+      "first-plot-description": "Your first plot lets you manage a campaign, record expenses, and check crop vigor.",
+      "boundary-next": "Draw the boundaries to complete this plot’s registration.",
+      "campaign-next": "Start a campaign to track expenses and yield for this plot.",
+      "campaign-current": "Campaign {season}",
+      "plot-loading": "Loading your plots…",
+      "summary-loading": "Updating the plot summary…",
       "good-morning": "Good morning, {name}!",
       "good-afternoon": "Good afternoon, {name}!",
       "good-evening": "Good evening, {name}!",
@@ -93,14 +109,14 @@
       "minimum-price-hint": "Minimum price per unit to recover what you invested in the season.",
       "no-expected-yield": "Enter your expected yield to calculate the break-even price.",
       "no-expenses": "There are no expenses recorded in this season yet.",
-      "ndvi-evolution": "Evolution of Vegetation Vigor (NDVI)",
-      "ndvi-pending": "The NDVI history of your plot will show here with satellite monitoring.",
+      "ndvi-evolution": "NDVI and NDWI over time",
+      "ndvi-pending": "NDVI and NDWI history will appear when your plot has satellite observations.",
       "cost-distribution": "Cost Allocation",
       "since": "Since",
       "load-error": "We couldn't load your plot. Check your connection and try again.",
       "no-plots": "You don't have any registered plots yet.",
       "register-plot": "Register my plot",
-      "ndvi-subtitle": "NDVI index of the current season"
+      "ndvi-subtitle": "Observations for the selected plot"
     },
     "expense-category": {
       "INPUTS": "Inputs",
@@ -119,6 +135,7 @@
     },
     "plot-status": {
       "WITHOUT_POLYGON": "Without polygon",
+      "BOUNDARY_SAVED": "Boundary saved · not synced",
       "ACTIVE_MONITORING": "Active monitoring"
     },
     "crop-type": {
@@ -134,7 +151,7 @@
     "plots": {
       "manage": "Manage Plots",
       "title": "My Registered Plots",
-      "subtitle": "Manage your plots under free satellite monitoring ({used} of {quota} slots used).",
+      "subtitle": "Manage your plots with the Seed plan ({used} of {quota} slots used).",
       "plot-number": "Plot #{number}",
       "crop": "Crop",
       "area": "Area",
@@ -147,10 +164,16 @@
       "slot-available": "Slot Available",
       "slot-text": "Enable the satellite monitoring of your plot #{number}. No extra cost.",
       "register": "Register New Plot",
-      "plan-title": "Free Plan Information",
+      "plan-title": "Seed Plan Information",
       "plan-text": "Your independent account lets you register up to {quota} family plots.",
-      "plan-full": "You already used the {quota} slots of your free plan. Upgrade your plan to register more plots.",
-      "delete-confirm": "Delete the plot \"{name}\"? This action cannot be undone."
+      "plan-full": "You have reached the Seed plan limit of {quota} plots. A slot becomes available when a plot deletion is confirmed.",
+      "delete-confirm": "Delete the plot \"{name}\"? This action cannot be undone.",
+      "view-detail": "View map and details",
+      "quota-usage": "Seed plan: {used} of {quota} registered plots",
+      "quota-remaining": "Available slots: {remaining}",
+      "quota-counting": "Every registered plot occupies a slot, even without a polygon or campaign.",
+      "quota-checking": "Checking your Seed plan capacity…",
+      "quota-refresh": "Refresh capacity"
     },
     "plot-form": {
       "title": "Register New Plot (Slot {slot} of {quota})",
@@ -209,6 +232,10 @@
       "quota": "Slots Used",
       "quota-value": "{used} of {quota} active plots",
       "sync": "Satellite Sync",
+      "subtitle-pending": "The boundary was saved. AgroMonitoring has not confirmed the link.",
+      "sync-value-pending": "Not linked",
+      "next-pending": "Open the boundary and save it again to retry synchronization.",
+      "retry": "Retry monitoring",
       "sync-value": "Active Sentinel-2/AgroMonitoring",
       "next": "You can now check the leaf vigor (NDVI) and record your expenses",
       "view-crop-health": "View Crop Health",
@@ -221,15 +248,29 @@
       "quota-reached": "You already used all the slots of your plan.",
       "invalid-polygon": "The polygon is not valid: it needs at least 3 corners and its sides cannot cross.",
       "save-polygon": "We could not save the polygon. Try again.",
-      "save-plot-details": "We could not save the plot details. Try again.",
       "delete-plot": "We could not delete the plot.",
       "record-expense": "We could not save the expense. Try again.",
-      "save-yield": "We could not save the expected yield. Try again."
+      "save-yield": "We could not save the expected yield. Try again.",
+      "save-soil": "We could not save the soil analysis. Check the values and try again.",
+      "start-campaign": "We could not start the campaign. Try again.",
+      "update-campaign": "Unable to save the campaign changes. Check the details and try again.",
+      "campaign-ledger-pending": "The campaign was saved. Open its expense ledger from My campaigns.",
+      "sync-before-close": "Sync pending expenses from Expenses before closing the campaign.",
+      "close-campaign": "We could not close the campaign. Try again.",
+      "save-actual-yield": "We could not save the actual yield. Try again.",
+      "export-report": "We could not export the cost report.",
+      "plot-not-owned": "This action requires a plot and the active producer account.",
+      "quota-unavailable": "Your capacity could not be confirmed. Refresh the data before registering another plot.",
+      "quota-check": "Could not check capacity with the server. No new plot was registered.",
+      "registration-unconfirmed": "Registration could not be confirmed. Refresh the list before retrying: the plot may have been saved.",
+      "registration-partial": "The plot was registered and occupies a slot, but its initial campaign could not be completed. Review it in Manage Plots before registering again.",
+      "save-plot-details": "We could not save the plot details. Try again."
     },
     "finances": {
       "subtitle": "{plot} {'|'} Season {season}",
       "register-expense": "Register expense",
       "no-ledger": "Select a plot with an active campaign to see its expenses.",
+      "start-campaign": "Start a campaign on {plot} to begin tracking its expenses.",
       "select-plot": "View my plots",
       "ledger-closed": "This campaign is closed, so it does not accept new expenses.",
       "summary": "Cost summary",
@@ -249,9 +290,13 @@
       "update-yield": "Update",
       "yield-required": "Enter the yield you expect to harvest to calculate the breakeven price.",
       "actual-yield": "Calculated with the actual harvest: {quantity} {unit}.",
-      "suggested-price": "Do not sell for less than {price}"
+      "suggested-price": "Do not sell for less than {price}",
+      "filter": "Filter expenses by type",
+      "all-categories": "All"
     },
     "expense-form": {
+      "positive-integer": "Enter a whole number of at least 1.",
+      "future-date": "The expense date must be today or earlier.",
       "title": "Register an expense",
       "subtitle": "It is added to the cost ledger of {plot}.",
       "types": "Expense type",
@@ -279,6 +324,91 @@
       "HILLING": "Hilling",
       "SPRAYING": "Spraying",
       "HARVEST": "Harvest"
+    },
+    "campaigns": {
+      "choose-plot": "Plot",
+      "title": "My Campaigns",
+      "subtitle": "{plot} · {count} campaign(s)",
+      "new": "Start New Campaign",
+      "new-subtitle": "New crop season of {plot}. A cost ledger opens automatically.",
+      "start": "Start campaign",
+      "edit": "Edit campaign",
+      "open-ledger": "Open expense ledger",
+      "finish-ledger": "Finish closing the ledger",
+      "season-hint": "Season {season}",
+      "sowing-date": "Sowing date",
+      "not-sown": "Not sown yet",
+      "expense-count": "{count} expense(s) recorded",
+      "close": "Close campaign",
+      "close-title": "Close the season {season}?",
+      "close-warning": "The campaign becomes read only and its cost ledger stops accepting expenses.",
+      "actual-yield-hint": "Optional: what you harvested. You can also record it later.",
+      "one-in-progress": "This plot already has a campaign in progress. Close it before starting a new one.",
+      "empty": "This plot has no campaigns yet."
+    },
+    "reports": {
+      "title": "Cost Reports",
+      "export": "Export report",
+      "cost-per-hectare": "Cost per hectare",
+      "actual-yield": "Actual yield",
+      "actual-yield-subtitle": "It is recorded when the batch is weighed at the collection center, or you can type it.",
+      "harvested": "Harvested",
+      "breakeven-title": "Breakeven report",
+      "breakeven-subtitle": "Minimum price per unit to recover what you invested.",
+      "with-expected-yield": "With the expected yield",
+      "with-actual-yield": "With the actual yield",
+      "simulator": "Sale price simulator",
+      "margin": "Profit margin: {margin}%",
+      "suggested": "Suggested price: {price} {unit}",
+      "sale-price": "Price offered by the buyer",
+      "profit": "You would earn {amount} selling the whole harvest.",
+      "loss": "You would lose {amount} selling the whole harvest.",
+      "area": "Plot area: {area} ha",
+      "per-hectare": "per hectare",
+      "yield-per-hectare": "Yield: {quantity} {unit} per hectare",
+      "no-area": "Delineate the plot or declare its area to calculate the cost per hectare."
+    },
+    "offline": {
+      "no-connection": "You are offline. Your expenses are kept on this device.",
+      "pending": "{count} expense(s) waiting to be synchronized.",
+      "syncing": "Synchronizing...",
+      "sync-now": "Synchronize now"
+    },
+    "plot-detail": {
+      "title": "Plot Detail",
+      "subtitle": "Satellite map and cadastral data of the plot",
+      "map": "Satellite map with the polygon of the plot",
+      "no-polygon": "The polygon of this plot is not delineated yet.",
+      "cadastre": "Cadastral data",
+      "vertices": "Vertices",
+      "agromonitoring": "AgroMonitoring polygon",
+      "not-found": "We could not find this plot."
+    },
+    "soil": {
+      "title": "Soil Analysis",
+      "subtitle": "Initial soil analysis of {plot}",
+      "recorded-at": "Analysis of {date}",
+      "ph": "Soil pH",
+      "ph-hint": "From 0 (acid) to 14 (alkaline).",
+      "ph-range": "The pH must be between 0 and 14.",
+      "texture": "Texture",
+      "organic-matter": "Organic matter",
+      "percentage-range": "Enter a percentage between 0 and 100.",
+      "date": "Date of the analysis",
+      "needs-liming": "The soil is too acid for {crop}: apply lime before sowing.",
+      "ph-ok": "The pH is suitable for {crop}.",
+      "low-organic-matter": "Low organic matter: add compost or manure.",
+      "empty": "The soil analysis of this plot is not recorded yet.",
+      "record": "Record analysis",
+      "update": "Update analysis"
+    },
+    "soil-texture": {
+      "SANDY": "Sandy",
+      "LOAMY": "Loamy",
+      "CLAY": "Clay",
+      "SILTY": "Silty",
+      "SANDY_LOAM": "Sandy loam",
+      "CLAY_LOAM": "Clay loam"
     }
   },
   "crop_health": {
@@ -353,60 +483,14 @@
     "inspections-title": "Field Inspections",
     "no-alerts": "No alerts are recorded for this region.",
     "no-observations": "No satellite observations are available for this plot.",
-    "alert-flow": {
-      "list-title": "Notifications and reported risks",
-      "list-subtitle": "Weather and phytosanitary alerts relevant to your plot",
-      "groups": {
-        "critical": "Weather risks",
-        "phytosanitary": "Phytosanitary bulletin",
-        "completed": "Addressed alerts"
-      },
-      "attention": {
-        "NOT_STARTED": "Not started",
-        "IN_PROGRESS": "In progress",
-        "COMPLETED": "Completed"
-      },
-      "view-plan": "View action plan",
-      "mark-read": "Mark as read",
-      "read": "Read",
-      "detail-breadcrumb": "Detailed measures",
-      "detail-title": "Action plan: {alert}",
-      "emergency-risk": "Emergency risk",
-      "completed-count": "{completed} of {total} measures completed",
-      "progress-description": "Plan progress: {progress}%",
-      "task-completed": "Completed",
-      "task-current": "Current task",
-      "task-pending": "Pending",
-      "coverage-visual": "Recommended crop coverage",
-      "monitoring-visual": "Temperature monitoring summary",
-      "updated": "Updated",
-      "status": "Severity",
-      "timeline": "View timeline",
-      "timeline-title": "Timeline: {alert}",
-      "time-window": "Operating window: next 3 hours",
-      "finalize": "Finalize action plan",
-      "view-report": "View final report",
-      "return-detail": "Return to action plan",
-      "report-title": "Action plan completed — Implementation report",
-      "report-thanks": "Thank you, {name}. All measures for “{alert}” were completed.",
-      "report-note": "All tasks in the timeline were confirmed.",
-      "return-alerts": "Return to Agricultural Alerts",
-      "not-found": "The requested alert does not exist or does not belong to the selected plot."
-    },
     "errors": {
       "load-observations": "Satellite observations could not be retrieved. Please try again later.",
       "load-alerts": "Agricultural alerts could not be retrieved. Please try again later.",
-      "save-alert": "The alert could not be marked as read.",
-      "save-alert-task": "The measure could not be confirmed. Please try again.",
-      "finalize-alert": "The action plan could not be finalized.",
-      "alert-completed": "This action plan has already been completed.",
-      "alert-task-not-found": "The selected measure could not be found.",
-      "alert-task-order": "Complete the previous measure first.",
-      "alert-tasks-pending": "Complete every measure before finalizing the plan.",
       "load-workflow": "Reports, inspections, prescriptions or agronomists could not be loaded.",
       "save-report": "The report could not be saved. Your data was kept; please try again.",
       "save-inspection": "The inspection could not be scheduled. Your data was kept; please try again.",
       "save-prescription": "The prescription could not be saved. Your data was kept; please try again.",
+      "apply-prescription": "Unable to record the prescription application.",
       "session-required": "Select a user on the demo access page to submit a report.",
       "load-plots": "Your plots could not be loaded.",
       "not-authorized": "Your role does not permit this action or the record is outside your plots.",
@@ -423,7 +507,19 @@
       "complete-inspection": "The visit could not be completed. Keep your notes and try again.",
       "inspection-status-partial": "The visit was saved, but the report could not be updated. Use Synchronize report status to retry.",
       "delete-report": "The report could not be deleted. Please try again.",
-      "resolve-report": "The report could not be updated. Please try again."
+      "resolve-report": "The report could not be updated. Please try again.",
+      "evaluation-required": "Closure requires agronomist assessment; issuing a prescription does not confirm recovery.",
+      "follow-up-not-ready": "Follow-up requires a prescription for an inspected, open incident.",
+      "follow-up-date": "The date cannot be in the future or before the prescription application date.",
+      "follow-up-conflict": "This record already exists with different content. Reload the case before continuing.",
+      "application-exists": "Application of this prescription was already confirmed. Reload the case.",
+      "application-required": "Confirm application first. Evolution cannot have an earlier date.",
+      "save-follow-up": "Could not save. Your form is preserved; retry or reload the case to check its state.",
+      "assignment-conflict": "Duplicate assignments were found. Repair the records before continuing.",
+      "assessment-evidence": "Application and evolution for the same prescription are required. All prescriptions need this follow-up before closure.",
+      "assessment-conflict": "The saved evaluation differs from this draft or the current evidence. Refresh the case before continuing.",
+      "assessment-partial": "The evaluation was saved but closure was not confirmed. Retry the same draft to synchronize without duplicating it.",
+      "save-assessment": "Could not save the evaluation. Your draft is preserved for retry."
     },
     "no-inspections": "No inspections",
     "no-prescriptions": "No prescriptions",
@@ -431,7 +527,6 @@
     "prescribe-title": "Prescription Form",
     "region": "Region",
     "severity-high": "High",
-    "severity-critical": "Critical",
     "severity-low": "Low",
     "severity-medium": "Medium",
     "status-pending": "Pending",
@@ -468,7 +563,7 @@
     "inspection-saved": "The inspection was scheduled successfully.",
     "report-status": "Status",
     "view-photo": "View photo",
-    "workflow-demo": "Records are saved to the test API. Available actions depend on the selected demo role.",
+    "applied-at": "Applied on",
     "report-statuses": {
       "PENDING": "Pending",
       "INSPECTED": "Inspected",
@@ -489,6 +584,7 @@
     "no-data": "No data",
     "observation-pending": "Values and download will be available once a satellite observation is recorded for this plot.",
     "observation-values": "Recorded values",
+    "select-observation": "Satellite capture",
     "capture-date": "Capture date",
     "inspection-required": "No inspected reports are available. Complete a visit before issuing a prescription.",
     "resolve-report": "Mark as resolved",
@@ -500,6 +596,68 @@
     "inspection-statuses": {
       "SCHEDULED": "Scheduled",
       "COMPLETED": "Completed"
+    },
+    "case": {
+      "open": "View case and follow-up",
+      "title": "Incident detail and follow-up",
+      "no-inspections": "No inspections have been recorded yet.",
+      "no-prescriptions": "No prescriptions have been recorded yet.",
+      "follow-up": "Application and evolution",
+      "evaluation-notice": "Follow-up records the farmer’s observations. Recovery and closure require agronomist assessment.",
+      "no-follow-up": "No application or evolution records yet.",
+      "record": "Record follow-up",
+      "prescription": "Related prescription",
+      "kind": "Record type",
+      "date": "Event date",
+      "notes": "Observations (10 to 2000 characters)",
+      "notes-validation": "Enter between 10 and 2000 characters.",
+      "save": "Save follow-up",
+      "saved": "Follow-up saved.",
+      "not-found": "This incident was not found within your authorized plots.",
+      "APPLICATION": "Treatment applied",
+      "EVOLUTION": "Evolution reported",
+      "SCHEDULED": "Scheduled",
+      "COMPLETED": "Completed",
+      "form-validation": "Select a prescription, enter a date and write between 10 and 2000 characters of observations."
+    },
+    "advisor": {
+      "plots": "Assigned plots",
+      "scope-notice": "Only plots actively assigned to your account are displayed, whether or not they belong to a cooperative.",
+      "refresh": "Refresh access and data",
+      "producer": "Producer",
+      "responsible": "Responsible agronomist",
+      "active": "Active assignment",
+      "pending": "Cases awaiting attention",
+      "view-work": "View cases",
+      "monitor": "Monitor",
+      "no-plots": "No plots are assigned to you yet. In this demonstration, producers can link you from their plot.",
+      "filters": "Incident filters",
+      "plot": "Plot",
+      "all": "All",
+      "status": "Status",
+      "clear-filters": "Clear filters",
+      "results": "Cases displayed",
+      "no-results": "No matching cases. Check the filters or assigned plots.",
+      "evaluate": "Evaluate follow-up",
+      "assessments": "Evaluation history",
+      "evidence-reviewed": "Follow-up records reviewed",
+      "no-assessments": "No professional evaluation has been recorded yet.",
+      "assessment-notice": "Issuing a prescription does not confirm recovery. Review treatment application and evolution before evaluating. Closure requires follow-up for every prescription in this case.",
+      "conclusion": "Professional conclusion",
+      "FOLLOW_UP_REQUIRED": "Follow-up required · keep open",
+      "RECOVERED": "Recovered · close case",
+      "assessment-notes": "Findings and evaluation rationale",
+      "save-evaluation": "Record evaluation",
+      "awaiting-evidence": "Waiting for farmer application and evolution records for the same prescription.",
+      "evaluation-saved": "Evaluation saved. The case status reflects the recorded conclusion."
+    },
+    "inbox-description": "Review pest reports and follow up on inspections and prescriptions.",
+    "alerts-description": "Check agroclimatic alerts for your selected plot.",
+    "alert-levels": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical"
     }
   },
   "profiles": {
@@ -532,7 +690,9 @@
         "ruc-error": "The Tax ID must have 11 digits.",
         "phone-error": "Enter a valid phone number.",
         "submit": "Register cooperative",
-        "saving": "Registering..."
+        "saving": "Registering...",
+        "existing": "Your account already has a registered cooperative.",
+        "error": "Registration could not be completed. Try again."
       },
       "dashboard": {
         "breadcrumb": "Dashboard",
@@ -568,34 +728,79 @@
         "pending": "Coming soon",
         "no-cooperative-title": "You have not registered a cooperative yet",
         "no-cooperative-message": "Register the institutional details to start managing your members.",
-        "register-cooperative": "Register cooperative"
+        "register-cooperative": "Register cooperative",
+        "no-metrics": "There are no metrics for this cooperative yet.",
+        "tab-title": "Institutional dashboard"
+      },
+      "members": {
+        "demo-account": "Demo farmer account",
+        "link-account": "Link account",
+        "link-account-error": "Could not link the account. Check whether another member of the cooperative already uses it.",
+        "collection": "Collection history",
+        "net-total": "Total net weight",
+        "net-weight": "Net weight",
+        "no-collection": "No collection batches have been recorded for this member yet.",
+        "certificates": "Issued certificates",
+        "no-certificates": "No certificates have been issued for this member yet.",
+        "verify-certificate": "Verify certificate",
+        "certificate-ACTIVE": "Active",
+        "certificate-REVOKED": "Revoked",
+        "edit": "Edit member details",
+        "link-plot": "Add plot",
+        "no-linkable-plots": "No plots with saved boundaries are available to link.",
+        "link-error": "The plot could not be linked. Check that it has an active potato or coffee campaign.",
+        "link-account-first": "The member needs a linked account before their plots can be added.",
+        "not-found": "This member could not be found in your cooperative directory.",
+        "title": "Member directory",
+        "subtitle": "View the members and plots linked to your cooperative.",
+        "search": "Search by name, ID or code",
+        "add": "Add new member",
+        "new-title": "Register new member",
+        "phone": "Phone",
+        "community": "Sector",
+        "save": "Save",
+        "validation": "Enter a name, an eight-digit ID and a valid phone number.",
+        "duplicate": "A member with this ID already exists.",
+        "save-error": "The member could not be saved.",
+        "back": "Back to directory",
+        "dossier": "Member record",
+        "no-plots": "This member has no linked plots yet.",
+        "view": "View",
+        "name": "Member",
+        "status": "Status",
+        "plots": "Plots",
+        "active": "Active",
+        "inactive": "Inactive",
+        "error": "The member directory could not be loaded.",
+        "empty": "There are no registered members yet.",
+        "no-results": "No members match your search.",
+        "kpi-total": "Registered members",
+        "kpi-active": "Active members",
+        "kpi-plots": "Linked plots",
+        "filter-all": "All",
+        "filter-status": "Filter by status",
+        "clear-search": "Clear search",
+        "error-name": "Enter the member's name",
+        "error-dni": "The ID must have 8 digits",
+        "error-phone": "Enter a valid phone number",
+        "dni-hint": "8 digits"
+      },
+      "supervision": {
+        "in-charge": "Supervised by",
+        "none": "Without an assigned advisor.",
+        "assign": "Assign",
+        "release": "Remove assignment",
+        "no-team": "Invite agronomists with a linked account to assign supervision."
       }
     },
     "settings": {
       "title": "Account Settings and Farmer Support",
-      "subtitle": "Review and update your plot and account information.",
-      "plot-tab": "My Plot Data",
+      "subtitle": "Manage your account and find guidance for using SumaqAgro.",
       "account-tab": "Account",
       "help-tab": "Help Manuals",
-      "select-plot": "Plot to configure",
-      "plot-name": "Plot name",
-      "primary-crop": "Primary crop",
-      "declared-area": "Total declared area",
-      "location": "Account location",
-      "assigned-advisor": "Assigned advisory engineer",
-      "no-advisor": "No advisor assigned",
-      "support-question": "Do you need help with the platform?",
-      "call-support": "Call SumaqAgro Support",
-      "support-unavailable": "The support number has not been configured yet.",
-      "save-changes": "Save changes",
-      "plot-required": "Select a plot.",
-      "name-required": "The plot name is required.",
-      "region-required": "The location is required.",
-      "plot-saved": "Plot details saved.",
-      "no-plots": "You do not have registered plots to configure yet.",
-      "contact-title": "Contact Details",
+      "contact-title": "Personal and contact information",
       "phone": "Phone number",
-      "email": "Email address",
+      "email": "Contact email",
       "phone-error": "Enter a valid phone number.",
       "email-error": "Enter a valid email address.",
       "saving": "Saving...",
@@ -603,112 +808,99 @@
       "current-password": "Current password",
       "new-password": "New password",
       "confirm-password": "Confirm new password",
-      "security-description": "Password changes will be available when platform authentication is added.",
+      "security-description": "Use your sign-in email to request a password reset through the account recovery flow.",
       "change-password": "Change password",
-      "saved": "Contact data saved.",
-      "password-unavailable": "Password change will be available when IAM is implemented."
-    },
-    "help": {
-      "title": "Farmer help manuals",
-      "subtitle": "Find short instructions for SumaqAgro's main tasks.",
-      "search": "Search manuals...",
-      "reading-time": "{minutes} min read",
-      "step-of": "Step {current} of {total}",
-      "previous": "Previous",
-      "next": "Next",
-      "go-to-feature": "Go to feature",
-      "cant-find": "Can't find what you're looking for?",
-      "contact-support": "Contact technical support",
-      "consult-advisor": "Consult the advisor",
-      "no-results-title": "No manual found",
-      "no-results-description": "Try another search or contact support.",
-      "status": {
-        "NOT_STARTED": "Not viewed",
-        "IN_PROGRESS": "Reading",
-        "COMPLETED": "Reviewed"
-      },
-      "manuals": {
-        "plot": {
-          "title": "Register and configure my plot",
-          "description": "Create a plot, enter its details and delineate the land.",
-          "keywords": "plot land map area location registration",
-          "objective": "You will finish with a plot ready for monitoring and the other modules.",
-          "tip": "Mark the perimeter by walking the land or selecting its corners on the map.",
-          "steps": {
-            "0": { "title": "Open My Plots", "description": "Open My Plot and select View all plots to see the available slots in your plan." },
-            "1": { "title": "Enter the general details", "description": "Provide the name, region, crop, variety, sowing date and estimated area." },
-            "2": { "title": "Delineate the land", "description": "Mark at least three corners on the map to form a perimeter without crossing sides." },
-            "3": { "title": "Save and select the plot", "description": "Confirm registration and select the plot for the dashboard, crop health and alerts." }
-          }
+      "saved": "Account details saved.",
+      "profile-title": "Your farmer account",
+      "farmer-role": "Farmer",
+      "manage-plots": "Manage my plots",
+      "contact-description": "Update your contact details. Your contact email does not change your sign-in email.",
+      "preview": "Account recovery currently runs as a preview: it does not send emails or change passwords.",
+      "preferences": "Preferences",
+      "language": "Application language",
+      "language-description": "The language applies during this visit. You can also change it in the side menu.",
+      "help-title": "Learn to use SumaqAgro",
+      "help-description": "Follow the steps for each task and open its section to try it.",
+      "search": "Search guides",
+      "clear": "Clear search",
+      "open-section": "Open section",
+      "no-results": "No guides found. Try plot, expenses, alerts or connection.",
+      "faq-title": "Frequently asked questions",
+      "guides": {
+        "plots": {
+          "title": "Register and view plots",
+          "summary": "Keep your land information organized.",
+          "steps": [
+            "Open My plots and choose to register a plot.",
+            "Enter the plot details and draw its boundary on the map.",
+            "Save and open the plot details or soil analysis."
+          ]
         },
-        "health": {
-          "title": "Using the Crop Health tool",
-          "description": "Review vegetation vigor, observations and possible stress areas.",
-          "keywords": "health ndvi satellite stress crop monitoring",
-          "objective": "Learn to interpret monitoring data without treating it as an agronomic diagnosis.",
-          "tip": "NDVI is a supporting signal. Report visible symptoms so an advisor can review them.",
-          "steps": {
-            "0": { "title": "Select the plot", "description": "Use the top selector to choose the plot you want to inspect." },
-            "1": { "title": "Review the latest observation", "description": "Check its capture date, vegetation vigor and recorded stress area." },
-            "2": { "title": "Observe the trend", "description": "Compare available observations to identify changes during the season." },
-            "3": { "title": "Ask for help when needed", "description": "If you see symptoms or a large decline, consult the advisor and describe your findings." }
-          }
+        "campaigns": {
+          "title": "Start a campaign",
+          "summary": "Organize the production cycle of your plot.",
+          "steps": [
+            "Register your plot first.",
+            "Open Campaigns and start one with its plot, crop and sowing date.",
+            "Check the details before saving and use the history to follow progress."
+          ]
         },
         "expenses": {
-          "title": "Expense and earnings management",
-          "description": "Record costs and calculate the minimum price needed to recover your investment.",
-          "keywords": "expenses sales costs inputs labor freight earnings",
-          "objective": "Keep the campaign cost and breakeven point up to date.",
-          "tip": "Record expenses on the same day to avoid omissions and preserve accurate dates.",
-          "steps": {
-            "0": { "title": "Choose a plot with a campaign", "description": "Expenses are organized by plot and agricultural campaign." },
-            "1": { "title": "Select the expense type", "description": "Record inputs, labor, transport or freight." },
-            "2": { "title": "Enter the amount", "description": "Provide the description, quantity, price or daily wage and its date." },
-            "3": { "title": "Review the summary", "description": "Check total investment, cost distribution and the estimated breakeven price." }
-          }
+          "title": "Record expenses and review costs",
+          "summary": "Track campaign inputs, labor and freight.",
+          "steps": [
+            "Select the relevant plot and campaign.",
+            "In My expenses choose inputs, labor or freight and fill in the form.",
+            "Save the expense and review the summary and cost reports."
+          ]
         },
-        "advisor": {
-          "title": "Consulting advisors: best practices",
-          "description": "Submit a clear report to receive technical guidance.",
-          "keywords": "advisor agronomist pest disease consultation report photo",
-          "objective": "Prepare useful reports that support a responsible technical recommendation.",
-          "tip": "Do not apply products based only on an image; wait for the professional assessment and prescription.",
-          "steps": {
-            "0": { "title": "Describe the symptoms", "description": "Explain what you see, when it started and where it appears on the crop." },
-            "1": { "title": "Indicate severity", "description": "Choose a level that reflects the extent and damage you observe." },
-            "2": { "title": "Attach clear evidence", "description": "If you have a photo, ensure it is focused and shows the affected plant parts." },
-            "3": { "title": "Follow the report", "description": "Check whether it is pending, inspected or resolved and review the issued prescription." }
-          }
-        },
-        "alerts": {
-          "title": "Understanding agricultural alerts",
-          "description": "Address weather and phytosanitary risks through an ordered plan.",
-          "keywords": "alert frost rain drought weevil risk timeline tasks",
-          "objective": "Understand the difference between reading a notification and addressing its risk.",
-          "tip": "Complete measures in order; the plan can only finish after all of them are confirmed.",
-          "steps": {
-            "0": { "title": "Select the plot", "description": "Alerts are filtered using the region of the selected plot." },
-            "1": { "title": "Review severity", "description": "Read the source, latest update and risk level before acting." },
-            "2": { "title": "Open the action plan", "description": "Select View action plan to see the recommended measures." },
-            "3": { "title": "Confirm measures in order", "description": "Perform and confirm each activity. Progress updates automatically." },
-            "4": { "title": "Review the timeline", "description": "Check operating times and milestones to identify the current task." },
-            "5": { "title": "Finalize and review the report", "description": "At 100% progress, finalize the plan and keep its implementation summary." }
-          }
+        "health": {
+          "title": "Review crop health and alerts",
+          "summary": "Review indicators and report field problems.",
+          "steps": [
+            "Select the plot you want to review in Crop health.",
+            "Check available indicators and alerts for that plot.",
+            "If you find a problem, use Report pest and follow up on the case."
+          ]
         },
         "certificates": {
-          "title": "Harvest certificates",
-          "description": "Review and share origin and quality documents.",
-          "keywords": "certificate harvest quality origin qr buyer",
-          "objective": "Learn how to review and present a verifiable harvest certificate.",
-          "tip": "The buyer can scan the QR code to verify the document publicly.",
-          "steps": {
-            "0": { "title": "Open Harvest Certificates", "description": "You will find documents issued for your evaluated batches." },
-            "1": { "title": "Select a certificate", "description": "Review the product, batch, date, technical grading and issuer." },
-            "2": { "title": "Show the QR code", "description": "Let the buyer scan it to confirm authenticity." },
-            "3": { "title": "Download or open the public record", "description": "Save the document or share its public verification link." }
-          }
+          "title": "View certificates",
+          "summary": "Find quality and traceability information.",
+          "steps": [
+            "Open Certificates and review the available batches.",
+            "Select a record to check its information and status.",
+            "If a certificate has been issued, use its available link or QR for public verification."
+          ]
+        },
+        "offline": {
+          "title": "Work with an unstable connection",
+          "summary": "Check which records are pending.",
+          "steps": [
+            "Open the application online and select the plot and campaign.",
+            "When recording an expense offline, check that it appears as pending synchronization.",
+            "When connection returns, check the synchronization notice and verify there are no remaining pending operations."
+          ]
         }
-      }
+      },
+      "faq": {
+        "connection": {
+          "question": "Can I use the whole application offline?",
+          "answer": "No. Some field operations, such as recording expenses, support a pending queue. API queries and account updates need a connection. Check the synchronization indicator before closing the application."
+        },
+        "contact": {
+          "question": "Does changing my contact email change my login?",
+          "answer": "No. Your contact email belongs to your profile. To recover access, use the sign-in email shown in your account summary."
+        },
+        "alerts": {
+          "question": "Does an alert replace an agronomist assessment?",
+          "answer": "Alerts help you decide what to inspect. Read the details, check conditions in the field and seek technical advice when needed."
+        }
+      },
+      "first-name": "First name",
+      "last-name": "Last name",
+      "name-error": "Enter a valid name up to 100 characters.",
+      "edit-account": "Edit account",
+      "cancel": "Cancel"
     },
     "advisors": {
       "invite-title": "Invite New Agronomy Advisor",
@@ -762,6 +954,26 @@
       "subscription-title": "Institutional Subscription Plan",
       "subscription-description": "Membership, hectare limits and billing management",
       "coming-soon": "Coming soon."
+    },
+    "advisory": {
+      "title": "Responsible plot advisor",
+      "unassigned": "This plot has no assigned advisor yet.",
+      "unavailable": "The assigned professional is unavailable in the current catalogue. You may select another.",
+      "demo-notice": "Demo assignment: this does not purchase or activate a plan. Access validation and acceptance will be implemented in the backend.",
+      "select": "Select agronomist",
+      "confirm": "Confirm this responsible advisor? Previous assignments will remain in the history.",
+      "confirm-button": "Confirm assignment",
+      "assign": "Assign or change advisor",
+      "no-advisors": "No professionals with a linked account are available.",
+      "saved": "Advisor assigned successfully.",
+      "errors": {
+        "load": "Advisors and assignments could not be loaded.",
+        "save": "Assignment could not be saved. Your selection is preserved for retry.",
+        "denied": "You may only assign available advisors to your own plots.",
+        "conflict": "Duplicate assignments were found for this plot. Request a data review."
+      },
+      "assignment-read-only": "You can view your current assignment here.",
+      "by-director": "The board of your cooperative assigns the advisor of each plot."
     }
   },
   "harvest-certification": {
@@ -931,7 +1143,14 @@
       "potato-grading": "Grade percentages must total exactly 100%, and damage must be between 0 and 100%.",
       "sca-score": "The SCA score must be between 0 and 100.",
       "batch-not-graded": "The batch must be graded before issuing a certificate.",
-      "already-certified": "This batch already has a certificate."
+      "already-certified": "This batch already has a certificate.",
+      "save-batch": "The batch could not be saved. Please retry.",
+      "issue-incomplete": "Certificate issuance and batch update did not both complete. Reload to check the confirmed state before retrying."
+    },
+    "scope": {
+      "no-cooperative": "Your account is not assigned as a cooperative director.",
+      "not-authorized": "This section is available to producers and cooperative directors. Only the director can issue certificates.",
+      "load-error": "Your cooperative relationships could not be loaded. Please retry."
     }
   },
   "routes": {
@@ -949,8 +1168,6 @@
     "fm-expense-freight": "Register a Freight Expense",
     "ch-monitoring": "Crop Health",
     "ch-alerts": "Agroclimatic Alerts",
-    "ch-alert-detail": "Agricultural action plan",
-    "ch-alert-timeline": "Task timeline",
     "ch-advisor": "Crop Health Advisor",
     "ch-inbox": "Diagnosis Inbox",
     "ch-inspections": "Field Inspections",
@@ -959,7 +1176,17 @@
     "ch-prescribe": "Issue Technical Prescription",
     "pr-settings": "Settings and Help",
     "pr-cooperative-dashboard": "Institutional Dashboard",
-    "pr-cooperative-settings": "Institutional Settings"
+    "pr-cooperative-settings": "Institutional Settings",
+    "fm-plot-detail": "Plot Detail",
+    "fm-plot-soil": "Soil Analysis",
+    "fm-campaigns": "My Campaigns",
+    "fm-campaign-new": "Start a Campaign",
+    "fm-reports": "Cost Reports",
+    "subscriptions-plans": "Plans",
+    "subscriptions-checkout": "Payment",
+    "subscriptions-billing": "Subscription and payments",
+    "ch-assigned-plots": "Assigned plots",
+    "ch-report": "Incident follow-up"
   },
   "errors": {
     "network": "Could not reach the server. Check your connection and try again.",
@@ -980,9 +1207,330 @@
     "enter": "Enter",
     "enter-as": "Enter as {name}",
     "roles": {
-      "FARMER": "Independent farmer",
+      "FARMER": "Farmer",
       "COOPERATIVE_DIRECTOR": "Cooperative director",
-      "AGRONOMIST": "Agricultural engineer"
+      "AGRONOMIST": "Agronomic advisor"
+    },
+    "demoAccounts": {
+      "title": "Try with sample data",
+      "description": "Explore SumaqAgro with a test account for each role.",
+      "hint": "Select an account to fill the form, then press Sign in."
+    },
+    "layout": {
+      "brandCaption": "Connected agricultural management",
+      "footer": "For those growing the future of potatoes and coffee.",
+      "eyebrow": "Grow with insight",
+      "title": "Every decision matters. Every harvest, too.",
+      "description": "Your crop health, production costs and harvest quality, together in one place.",
+      "monitor": "Monitor",
+      "manage": "Manage",
+      "certify": "Certify"
+    },
+    "roleDescriptions": {
+      "FARMER": "Manage your plots",
+      "COOPERATIVE_DIRECTOR": "Connect your cooperative",
+      "AGRONOMIST": "Support the grower"
+    },
+    "recovery": {
+      "forgotLink": "Forgot your password?",
+      "backToSignIn": "Back to sign in",
+      "pending": "Processing…",
+      "previewNotice": "Preview: no emails will be sent, the link will not be verified, and your password will not change.",
+      "previewSubmit": "Try form",
+      "previewTitle": "Form validated",
+      "previewReset": "Preview the new password form",
+      "requestNewLink": "Request another link",
+      "passwordMismatch": "The passwords do not match.",
+      "forgot": {
+        "title": "Recover your access",
+        "subtitle": "Enter your account email to request a recovery link.",
+        "submit": "Send instructions",
+        "successTitle": "Check your email",
+        "successMessage": "If an account exists with that email, you will receive instructions to reset your password.",
+        "previewResult": "The email format is valid. No message was sent. You can explore the new password form using the demonstration link."
+      },
+      "reset": {
+        "title": "Create a new password",
+        "subtitle": "Choose a password to access your account again.",
+        "newPassword": "New password",
+        "confirmation": "Confirm password",
+        "submit": "Save password",
+        "invalidTitle": "This link is unavailable",
+        "successTitle": "Password updated",
+        "successMessage": "You can now sign in with your new password.",
+        "previewResult": "The passwords pass form validation. Your current password has not changed and the link has not been verified."
+      },
+      "errors": {
+        "INVALID_LINK": "The link has no recovery token or the server rejected it. Request a new link.",
+        "RATE_LIMITED": "Too many attempts. Please wait before trying again.",
+        "CONNECTION_ERROR": "We could not connect. Check your connection and try again.",
+        "REQUEST_REJECTED": "The server rejected the details. Review the form and password requirements.",
+        "UNEXPECTED_ERROR": "We could not complete your request. Please try again."
+      }
+    },
+    "signIn": {
+      "eyebrow": "Your agricultural workspace",
+      "title": "Welcome back!",
+      "subtitle": "Enter your credentials to access your account.",
+      "submit": "Sign in",
+      "pending": "Signing in…",
+      "success": "You have signed in successfully.",
+      "noAccount": "Don't have an account?",
+      "register": "Sign up"
+    },
+    "signUp": {
+      "eyebrow": "Get started with SumaqAgro",
+      "title": "Create your account",
+      "subtitle": "Start managing your agricultural activity.",
+      "roleLabel": "What is your role?",
+      "passwordHint": "Use at least 8 characters.",
+      "submit": "Create account",
+      "pending": "Creating account…",
+      "hasAccount": "Already have an account?",
+      "successTitle": "Your account is ready",
+      "successMessage": "You can now sign in with your email and password."
+    },
+    "fields": {
+      "email": "Email address",
+      "password": "Password",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "confirmPassword": "Confirm password"
+    },
+    "actions": {
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "validation": {
+      "required": "This field is required.",
+      "email": "Enter a valid email address.",
+      "passwordLength": "Use 8 to 72 UTF-8 bytes for the password.",
+      "nameLength": "Use no more than 100 characters.",
+      "passwordMismatch": "The passwords do not match."
+    },
+    "errors": {
+      "INVALID_CREDENTIALS": "The email or password is incorrect.",
+      "REGISTRATION_CONFLICT": "The account could not be created with those details.",
+      "ACCESS_DENIED": "You do not have permission to perform this action.",
+      "CONNECTION_ERROR": "We could not connect. Check your connection and try again.",
+      "UNEXPECTED_ERROR": "Something went wrong. Please try again.",
+      "SERVICE_UNAVAILABLE": "Unable to connect to the account service. Check that the backend is running and try again.",
+      "REQUEST_REJECTED": "The service rejected the registration data. Review the fields and try again."
     }
+  },
+  "subscriptions": {
+    "nav-title": "My subscription",
+    "plan-code": {
+      "SEED": "Seed",
+      "COOPERATIVE_PRO": "Cooperative Pro",
+      "TECHNICAL_ADVISOR": "Technical Advisor"
+    },
+    "billing-cycle": {
+      "MONTHLY": "Monthly",
+      "ANNUAL": "Annual"
+    },
+    "subscription-status": {
+      "ACTIVE": "Active",
+      "CANCELLED": "Cancelled"
+    },
+    "payment-status": {
+      "PENDING": "Pending",
+      "COMPLETED": "Completed",
+      "REJECTED": "Rejected"
+    },
+    "features": {
+      "campaigns-by-plot": "Crop campaigns per plot",
+      "ndvi-ndwi": "NDVI and NDWI satellite monitoring",
+      "expenses": "Expense tracking",
+      "unit-cost": "Production unit cost",
+      "agroclimatic-alerts": "Agroclimatic alerts",
+      "members-registry": "Member directory",
+      "incidents-inspections": "Incidents and inspections",
+      "harvest-lots": "Harvest batch management",
+      "qr-certificates": "QR-code certificates",
+      "pest-reports": "Pest reports",
+      "inspections": "Field visits",
+      "prescriptions": "Technical prescriptions",
+      "visit-history": "Visit history"
+    },
+    "plans": {
+      "current": "Current plan",
+      "selected": "Plan selected",
+      "annual-savings": "Save {amount} per year",
+      "plot-quota": "Up to {quota} plots",
+      "choose": "Continue to payment",
+      "cancel-note": "Cancel anytime. You keep access until the end of the paid period."
+    },
+    "catalog": {
+      "title": "Activate your plan",
+      "subtitle": "You need an active plan to start using SumaqAgro. Choose how you'd like to pay.",
+      "billing-cycle": "Billing cycle",
+      "empty": "No plans are available right now.",
+      "access-check-failed": "Could not verify subscription access. Try again.",
+      "eyebrow": "Last step",
+      "annual-tag": "Save"
+    },
+    "billing": {
+      "title": "Subscription and payments",
+      "subtitle": "Review your current plan and payment history.",
+      "unknown-plan": "Plan unavailable",
+      "change-plan": "Change plan",
+      "cycle": "Billing cycle",
+      "started": "Start date",
+      "ends": "End date",
+      "no-end-date": "No end date",
+      "plot-quota": "Plot quota",
+      "cancel": "Cancel renewal",
+      "cancel-confirmation": "When you cancel, you will keep access until the end of the current period.",
+      "keep": "Keep subscription",
+      "confirm-cancel": "Confirm cancellation",
+      "expired": "Your subscription has expired. Choose a plan to restore access.",
+      "cancelled-until": "Renewal is cancelled; you will keep access until the end date.",
+      "no-subscription": "You do not have a subscription yet.",
+      "browse-plans": "Browse plans",
+      "payment-history": "Payment history",
+      "amount": "Amount",
+      "date": "Date",
+      "status": "Status",
+      "transaction": "Transaction token",
+      "no-payments": "There are no payments recorded yet.",
+      "download-receipt": "Download receipt"
+    },
+    "checkout": {
+      "title": "Confirm your plan",
+      "subtitle": "Review the details before continuing.",
+      "summary": "Plan summary",
+      "plan": "Plan",
+      "billing-cycle": "Billing cycle",
+      "plot-quota": "Plot quota",
+      "coupon": "Coupon",
+      "coupon-label": "Promotional code",
+      "coupon-required": "Enter a promotional code.",
+      "apply-coupon": "Apply coupon",
+      "total": "Total due",
+      "payment-title": "Payment",
+      "demo-notice": "The simulation buttons record test payments in SumaqAgro without sending data to Mercado Pago.",
+      "back": "Back to plans",
+      "simulate-payment": "Simulate approved payment",
+      "payment-approved": "Demo payment approved. Your plan has been updated.",
+      "payment-rejected": "Demo payment rejected. Your plan was not changed.",
+      "view-billing": "View subscription and payments",
+      "simulate-rejection": "Simulate rejected payment",
+      "no-plan": "Choose a plan before continuing.",
+      "choose-plan": "Browse plans",
+      "go-to-dashboard": "Go to my dashboard"
+    },
+    "errors": {
+      "load-plans": "The plans could not be loaded.",
+      "load-subscription": "Your subscription could not be loaded.",
+      "select-plan": "The plan could not be selected.",
+      "invalid-coupon": "The promotional code is not valid.",
+      "payment": "The payment could not be processed. Your plan was not changed.",
+      "cancel": "The subscription could not be cancelled.",
+      "receipt": "The receipt could not be found."
+    },
+    "segment": {
+      "SEED": "For independent farmers",
+      "COOPERATIVE_PRO": "For cooperatives",
+      "TECHNICAL_ADVISOR": "For technical advisors"
+    }
+  },
+  "integration": {
+    "pending": "This action is not available yet.",
+    "loadError": "Unable to load the information.",
+    "saveError": "Unable to save the changes.",
+    "institutionalFields": "Additional institutional contact fields are not available in this version.",
+    "technicalTeam": "Technical team",
+    "registerCooperative": "Register a cooperative first.",
+    "invitationEmail": "Agronomist email",
+    "invite": "Send invitation",
+    "plotChoice": "Member plot",
+    "advisorChoice": "Team agronomist",
+    "needMemberPlots": "Link a member with registered plots in the roster.",
+    "needAdvisor": "Invite an agronomist. You can select them once they join the team.",
+    "invitationHistory": "Invitations sent here are confirmed by the service. The complete invitation history is not available yet.",
+    "assignments": "Plot assignments",
+    "plotId": "Plot ID",
+    "advisorId": "Agronomist account ID",
+    "assignedAt": "Assigned at",
+    "reassign": "Reassign",
+    "assign": "Assign",
+    "noAssignments": "No assignments registered.",
+    "bulletins": "Regional bulletins",
+    "noBulletins": "No bulletins for this region.",
+    "title": "Title",
+    "content": "Content",
+    "publish": "Publish bulletin",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "importLatestObservation": "Import latest observation",
+    "importObservations": "Import satellite observations",
+    "invalidDates": "Start date must not follow end date.",
+    "confirmApplication": "Confirm application",
+    "applied": "Applied",
+    "paymentPending": "Online payment is not available yet. Please try again when the payment service is enabled.",
+    "pay": "Continue to Mercado Pago",
+    "checkoutTabBlocked": "Allow the browser to open the Mercado Pago tab and try again.",
+    "checkoutWaiting": "Complete your payment in the Mercado Pago tab. We will check for confirmation here.",
+    "reopenCheckout": "Reopen Mercado Pago",
+    "checkPayment": "Check payment",
+    "paymentResult": "Payment result",
+    "invalidPayment": "The payment reference is invalid.",
+    "batchWorkspace": "Batch processing",
+    "status": "Status",
+    "netWeight": "Net weight (kg)",
+    "select": "Select",
+    "operation": "Operation",
+    "save": "Save",
+    "search": "Search",
+    "noBatches": "No batches registered.",
+    "confirmRevoke": "I confirm certificate revocation.",
+    "revoke": "Revoke certificate",
+    "invalidWeight": "Gross weight must exceed tare.",
+    "invalidMemberPlot": "Select a member and one of their plots.",
+    "invalidPercentages": "Caliber percentages must add up to 100.",
+    "operations": {
+      "register": "Register batch",
+      "weight": "Record weight",
+      "sample": "Extract sample",
+      "potato-calibers": "Grade potato calibers",
+      "coffee-cupping": "Record coffee cupping",
+      "issue": "Issue certificate"
+    },
+    "batchFields": {
+      "batchCode": "Batch code",
+      "memberId": "Member",
+      "plotId": "Plot",
+      "cropType": "Crop",
+      "harvestedOn": "Harvest date",
+      "grossWeightKg": "Gross weight (kg)",
+      "tareKg": "Tare (kg)",
+      "sampleIdentifier": "Sample identifier",
+      "sampleWeightKg": "Sample weight (kg)",
+      "firstPercentage": "First caliber (%)",
+      "secondPercentage": "Second caliber (%)",
+      "thirdPercentage": "Third caliber (%)",
+      "pestDamagePercentage": "Pest damage (%)",
+      "aroma": "Aroma",
+      "flavor": "Flavor",
+      "acidity": "Acidity",
+      "body": "Body",
+      "totalScore": "Total score",
+      "fermentDefect": "Ferment defect",
+      "certificateNumber": "Certificate number"
+    },
+    "plotDeletionPending": "Plot deletion is not available yet. Existing plots and campaigns have been preserved.",
+    "caseUnavailable": "The case is not available in your workspace.",
+    "noVisits": "No field visits registered.",
+    "confirmTreatment": "Confirm only after applying the prescribed treatment.",
+    "memberAccountsPending": "Account search and linking are not available yet.",
+    "memberEditPending": "Member editing is not available yet.",
+    "imageryPending": "The map shows the plot boundary. Satellite raster imagery is not available in this version.",
+    "imageryUnavailable": "This capture has recorded values, but no NDVI or NDWI map layers are available.",
+    "imageryError": "Unable to load the satellite imagery.",
+    "forecasts": "Saved weather forecasts",
+    "noForecasts": "No saved forecasts for this region.",
+    "invitationAcceptancePending": "Account registration is available, but accepting this invitation is not supported by this version yet.",
+    "assignedAdvisors": "Assigned agronomists"
   }
 }

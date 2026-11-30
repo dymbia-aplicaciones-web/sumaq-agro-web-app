@@ -1,0 +1,410 @@
+Font crop
+
+@startuml
+' Source: D:/sumaq-agro-web-app-frontoscar/src/crop
+' Selected members. Vue components, composables, functions and Pinia stores use UML classifiers.
+set separator none
+hide empty members
+left to right direction
+skinparam packageStyle folder
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+skinparam dpi 110
+scale max 3800*5500
+title SumaqAgro Web Application - Crop Health - Complete Diagram\nVue 3 | JavaScript | Pinia | Axios | PrimeVue | Leaflet
+
+package "src" as P1 {
+  package "crop" as P2 {
+    package "domain.model" as P3 {
+      package "entities" as P4 {
+        class "SatelliteObservation" as SatelliteObservation <<Entity>> {
+          +id: number
+          +plotId: number
+          +date: string
+          +ndviMean: number | null
+          +ndwiMean: number | null
+          +surfaceTempKelvin: number | null
+          +cloudCoveragePercent: number
+          +stressAreaHectares: number | null
+          +recommendation: string
+        }
+        class "ClimateForecast" as ClimateForecast <<Entity>> {
+          +id: number
+          +region: string
+          +temperature: number
+          +rainChance: number
+          +forecastDate: string
+          +source: string
+        }
+        class "AgroclimaticAlert" as AgroclimaticAlert <<Entity>> {
+          +id: number
+          +title: string
+          +description: string
+          +severity: string
+          +region: string
+          +issuedAt: string
+          +source: string
+        }
+        class "PestReport" as PestReport <<Entity>> {
+          +id: number
+          +plotId: number
+          +plotName: string
+          +reporterId: number
+          +description: string
+          +severity: string
+          +status: string
+          +photo: string
+          +clientSyncId: string
+          +markInspected()
+          +resolve()
+        }
+        class "FieldInspection" as FieldInspection <<Entity>> {
+          +id: number
+          +reportId: number
+          +scheduledAt: string
+          +notes: string
+          +status: string
+          +completedAt: string | null
+          +inspectorUserId: number | null
+          +complete(notes, inspectorUserId, completedAt)
+        }
+        class "TechnicalPrescription" as TechnicalPrescription <<Entity>> {
+          +id: number
+          +reportId: number
+          +plotId: number | null
+          +agronomistId: number
+          +recommendedProducts: string
+          +dosageInstructions: string
+          +applicationDate: string
+          +status: string
+          +appliedAt: string | null
+        }
+        class "CaseAssessment" as CaseAssessment <<Validated model>> {
+          +data: Object
+          +constructor(data)
+        }
+        class "TreatmentFollowUp" as TreatmentFollowUp <<Validated model>> {
+          +data: Object
+          +constructor(data)
+        }
+      }
+      package "commands" as P5 {
+        class "RecordSatelliteObservationCommand" as RecordSatelliteObservationCommand <<Command>> {
+          +plotId: number
+          +date: string
+          +ndviMean: number
+          +ndwiMean: number
+          +surfaceTempKelvin: number
+          +cloudCoveragePercent: number
+        }
+        class "RecordClimateForecastCommand" as RecordClimateForecastCommand <<Command>> {
+          +region: string
+          +temperature: number
+          +rainChance: number
+          +forecastDate: string
+          +source: string
+        }
+        class "IssueAgroclimaticAlertCommand" as IssueAgroclimaticAlertCommand <<Command>> {
+          +title: string
+          +description: string
+          +severity: string
+          +region: string
+          +source: string
+        }
+        class "RecordPestReportCommand" as RecordPestReportCommand <<Command>> {
+          +plotId: number
+          +plotName: string
+          +reporterId: number
+          +description: string
+          +severity: string
+          +photo: string
+          +clientSyncId: string
+        }
+        class "ScheduleFieldInspectionCommand" as ScheduleFieldInspectionCommand <<Command>> {
+          +reportId: number
+          +scheduledAt: string
+          +notes: string
+        }
+        class "IssueTechnicalPrescriptionCommand" as IssueTechnicalPrescriptionCommand <<Command>> {
+          +reportId: number
+          +agronomistId: number
+          +recommendedProducts: string
+          +dosage: string
+          +instructions: string
+          +dosageInstructions: string
+          +applicationDate: string
+        }
+      }
+    }
+    package "application" as P6 {
+      class "useCropHealthStore" as useCropHealthStore <<Pinia store>> {
+        +plots
+        +selectedPlot
+        +observations
+        +latestObservation
+        +pestReports
+        +alerts
+        +forecasts
+        +inspections
+        +prescriptions
+        +followUps
+        +assessments
+        +currentAdvisor
+        +scopeReady
+        +canReport / canSchedule / canPrescribe
+        +saving / loading / error
+        +retryScope()
+        +selectPlot(id)
+        +loadObservations()
+        +loadAlerts()
+        +loadClinicalData()
+        +recordReport(...)
+        +scheduleInspection(...)
+        +completeInspection(...)
+        +issuePrescription(...)
+        +recordAssessment(...)
+        +recordFollowUp(...)
+        +deleteReport(...)
+        +applyPrescription(...)
+      }
+      class "useSatelliteImageryStore" as useSatelliteImageryStore <<Pinia store>> {
+        +enabled
+        +metadata
+        +error
+        +load(plotId, observationId)
+        +tile(index, coords, signal)
+        +reset()
+      }
+    }
+    package "infrastructure" as P7 {
+      class "CropHealthApi" as CropHealthApi <<API facade>> {
+        +getObservationsByPlot(plotId)
+        +getAlertsByRegion(region)
+        +getForecastsByRegion(region)
+        +getPestReportsByPlot(plotId)
+        +getInspectionsByPlot(plotId)
+        +getPrescriptionsByPlot(plotId)
+        +recordReport(command)
+        +updateReport(report)
+        +deleteReport(id)
+        +scheduleInspection(command, agronomistId)
+        +completeInspection(id, findings)
+        +issuePrescription(command)
+        +applyPrescription(id)
+        +importObservation(plotId, start, end)
+        +importForecasts(plotId)
+        +getBulletinsByRegion(region)
+        +publishBulletin(data)
+        +getSatelliteImagery(plotId, observationId, signal)
+        +getSatelliteTile(plotId, observationId, index, zoom, x, y, signal)
+      }
+      class "CaseAssessmentsApi" as CaseAssessmentsApi <<API client>> {
+        +getByReport(reportId)
+        +record(data)
+      }
+      class "TreatmentFollowUpsApi" as TreatmentFollowUpsApi <<API client>> {
+        +getByReport(reportId)
+        +record(data)
+      }
+      class "createSatelliteIndexTileLayer" as createSatelliteIndexTileLayer <<Function>> {
+        +createSatelliteIndexTileLayer(index, loadTile)
+      }
+      package "endpoints" as P8 {
+        class "SatelliteObservationsApiEndpoint" as SatelliteObservationsApiEndpoint <<Endpoint>> {
+          +getByPlot(plotId)
+        }
+        class "ClimateForecastsApiEndpoint" as ClimateForecastsApiEndpoint <<Endpoint>> {
+          +getByRegion(region)
+        }
+        class "AgroclimaticAlertsApiEndpoint" as AgroclimaticAlertsApiEndpoint <<Endpoint>> {
+          +getByRegion(region)
+        }
+        class "PestReportsApiEndpoint" as PestReportsApiEndpoint <<Endpoint>> {
+          +getByPlot(plotId)
+        }
+        class "FieldInspectionsApiEndpoint" as FieldInspectionsApiEndpoint <<Endpoint>> {
+          +getByPlot(plotId)
+        }
+        class "TechnicalPrescriptionsApiEndpoint" as TechnicalPrescriptionsApiEndpoint <<Endpoint>> {
+          +getByPlot(plotId)
+        }
+      }
+      package "assemblers" as P9 {
+        class "SatelliteObservationAssembler" as SatelliteObservationAssembler <<Assembler>> {
+          +{static} toEntityFromResource(resource)
+          +{static} toResourceFromEntity(entity)
+          +{static} toEntitiesFromResponse(response)
+        }
+        class "ClimateForecastAssembler" as ClimateForecastAssembler <<Assembler>> {
+          +{static} toEntityFromResource(resource)
+          +{static} toResourceFromEntity(entity)
+          +{static} toEntitiesFromResponse(response)
+        }
+        class "AgroclimaticAlertAssembler" as AgroclimaticAlertAssembler <<Assembler>> {
+          +{static} toEntityFromResource(resource)
+          +{static} toResourceFromEntity(entity)
+          +{static} toEntitiesFromResponse(response)
+        }
+        class "PestReportAssembler" as PestReportAssembler <<Assembler>> {
+          +{static} toEntityFromResource(resource)
+          +{static} toResourceFromEntity(entity)
+          +{static} toEntitiesFromResponse(response)
+        }
+        class "FieldInspectionAssembler" as FieldInspectionAssembler <<Assembler>> {
+          +{static} toEntityFromResource(resource)
+          +{static} toResourceFromEntity(entity)
+          +{static} toEntitiesFromResponse(response)
+        }
+        class "TechnicalPrescriptionAssembler" as TechnicalPrescriptionAssembler <<Assembler>> {
+          +{static} toEntityFromResource(resource)
+          +{static} toResourceFromEntity(entity)
+          +{static} toEntitiesFromResponse(response)
+        }
+      }
+    }
+    package "presentation" as P10 {
+      package "components" as P11 {
+        class "PlotSelector" as PlotSelector <<Vue component>>
+        class "SatelliteImport" as SatelliteImport <<Vue component>>
+        class "RegionalBulletins" as RegionalBulletins <<Vue component>>
+        package "satellite-import" as P12 {
+          class "useSatelliteImport" as useSatelliteImport <<Vue composable>> {
+            +start / end / busy / error
+            +run()
+          }
+        }
+        package "regional-bulletins" as P13 {
+          class "useRegionalBulletins" as useRegionalBulletins <<Vue composable>> {
+            +items / title / content
+            +loading / busy / error
+            +publish()
+          }
+        }
+      }
+      package "views" as P14 {
+        class "CropHealth" as CropHealth <<Vue component>>
+        class "AgriculturalAlerts" as AgriculturalAlerts <<Vue component>>
+        class "PestReportForm" as PestReportForm <<Vue component>>
+        class "DiagnosisInbox" as DiagnosisInbox <<Vue component>>
+        class "FarmerCase" as FarmerCase <<Vue component>>
+        class "FieldInspections" as FieldInspections <<Vue component>>
+        class "PrescriptionForm" as PrescriptionForm <<Vue component>>
+        class "Prescriptions" as Prescriptions <<Vue component>>
+        class "AdvisorPlots" as AdvisorPlots <<Vue component>>
+      }
+      package "utils" as P15 {
+        class "observationImage" as observationImage <<Function>> {
+          +observationImage(plot, observation, labels, locale)
+        }
+      }
+    }
+  }
+}
+package "Referenced elements" as Refs {
+package "shared/infrastructure" as P16 {
+  class "BaseApi" as BaseApi <<Shared>>
+  class "BaseEndpoint" as BaseEndpoint <<Shared>>
+}
+package "iam/application" as P17 {
+  class "useIamStore" as useIamStore <<Pinia store>>
+}
+package "farming/application" as P18 {
+  class "useFarmingStore" as useFarmingStore <<Pinia store>>
+}
+package "farming/infrastructure" as P19 {
+  class "FarmingApi" as FarmingApi <<API client>>
+}
+package "profiles/infrastructure" as P20 {
+  class "ProfilesApi" as ProfilesApi <<API client>>
+  class "PlotAdvisorAssignmentsApi" as PlotAdvisorAssignmentsApi <<API client>>
+}
+package "profiles/presentation/components" as P21 {
+  class "FarmerAdvisoryPanel" as FarmerAdvisoryPanel <<Vue component>>
+}
+package "leaflet" as P22 {
+  class "Leaflet" as Leaflet <<Library>>
+}
+package "shared/presentation" as P23 {
+  class "map-layers.js" as mapLayers <<ES module>>
+}
+}
+CropHealthApi --> SatelliteObservationsApiEndpoint : delegates to
+SatelliteObservationsApiEndpoint --|> BaseEndpoint : extends
+SatelliteObservationsApiEndpoint --> SatelliteObservationAssembler : uses
+SatelliteObservationAssembler --> SatelliteObservation : builds
+CropHealthApi --> ClimateForecastsApiEndpoint : delegates to
+ClimateForecastsApiEndpoint --|> BaseEndpoint : extends
+ClimateForecastsApiEndpoint --> ClimateForecastAssembler : uses
+ClimateForecastAssembler --> ClimateForecast : builds
+CropHealthApi --> AgroclimaticAlertsApiEndpoint : delegates to
+AgroclimaticAlertsApiEndpoint --|> BaseEndpoint : extends
+AgroclimaticAlertsApiEndpoint --> AgroclimaticAlertAssembler : uses
+AgroclimaticAlertAssembler --> AgroclimaticAlert : builds
+CropHealthApi --> PestReportsApiEndpoint : delegates to
+PestReportsApiEndpoint --|> BaseEndpoint : extends
+PestReportsApiEndpoint --> PestReportAssembler : uses
+PestReportAssembler --> PestReport : builds
+CropHealthApi --> FieldInspectionsApiEndpoint : delegates to
+FieldInspectionsApiEndpoint --|> BaseEndpoint : extends
+FieldInspectionsApiEndpoint --> FieldInspectionAssembler : uses
+FieldInspectionAssembler --> FieldInspection : builds
+CropHealthApi --> TechnicalPrescriptionsApiEndpoint : delegates to
+TechnicalPrescriptionsApiEndpoint --|> BaseEndpoint : extends
+TechnicalPrescriptionsApiEndpoint --> TechnicalPrescriptionAssembler : uses
+TechnicalPrescriptionAssembler --> TechnicalPrescription : builds
+CaseAssessmentsApi --|> BaseApi : extends
+CaseAssessmentsApi --> CaseAssessment : validates / builds
+TreatmentFollowUpsApi --|> BaseApi : extends
+TreatmentFollowUpsApi --> TreatmentFollowUp : validates / builds
+CropHealth --> useCropHealthStore : uses
+AgriculturalAlerts --> useCropHealthStore : uses
+PestReportForm --> useCropHealthStore : uses
+DiagnosisInbox --> useCropHealthStore : uses
+FarmerCase --> useCropHealthStore : uses
+FieldInspections --> useCropHealthStore : uses
+PrescriptionForm --> useCropHealthStore : uses
+Prescriptions --> useCropHealthStore : uses
+AdvisorPlots --> useCropHealthStore : uses
+CropHealthApi --|> BaseApi : extends
+useCropHealthStore --> CropHealthApi : uses
+useCropHealthStore --> CaseAssessmentsApi : uses
+useCropHealthStore --> TreatmentFollowUpsApi : uses
+useCropHealthStore --> useIamStore : uses
+useCropHealthStore --> useFarmingStore : uses
+useCropHealthStore --> FarmingApi : uses
+useCropHealthStore --> ProfilesApi : uses
+useCropHealthStore --> PlotAdvisorAssignmentsApi : uses
+useCropHealthStore --> PestReport : validates / manages
+useCropHealthStore --> FieldInspection : validates / manages
+useCropHealthStore --> TechnicalPrescription : validates / manages
+useCropHealthStore --> CaseAssessment : validates / manages
+useCropHealthStore --> TreatmentFollowUp : validates / manages
+useCropHealthStore --> RecordPestReportCommand : creates
+useSatelliteImageryStore --> CropHealthApi : uses
+CropHealth --> useSatelliteImageryStore : uses
+CropHealth --> createSatelliteIndexTileLayer : uses
+CropHealth --> observationImage : uses
+CropHealth --> SatelliteImport : contains
+CropHealth --> PlotSelector : contains
+CropHealth --> mapLayers : uses
+createSatelliteIndexTileLayer --> Leaflet : creates GridLayer
+SatelliteImport --> useSatelliteImport : uses
+useSatelliteImport --> CropHealthApi : imports observations
+AgriculturalAlerts --> RegionalBulletins : contains
+AgriculturalAlerts --> CropHealthApi : imports forecasts
+AgriculturalAlerts --> PlotSelector : contains
+RegionalBulletins --> useRegionalBulletins : uses
+useRegionalBulletins --> CropHealthApi : reads / publishes
+DiagnosisInbox --> FarmerAdvisoryPanel : contains
+DiagnosisInbox --> PlotSelector : contains
+PestReportForm ..> RecordPestReportCommand : creates
+FieldInspections ..> ScheduleFieldInspectionCommand : creates
+PrescriptionForm ..> IssueTechnicalPrescriptionCommand : creates
+legend bottom left
+Members shown are selected from the JavaScript implementation.
+Referenced elements are shown without their internal members.
+endlegend
+@enduml
+
+

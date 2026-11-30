@@ -1,30 +1,35 @@
 <script setup>
 import {onMounted, ref, watch} from "vue";
 import {useI18n} from "vue-i18n";
-import {useConfirm} from "primevue";
 import useProfilesStore from "../../application/profiles.store.js";
 import useIamStore from "../../../iam/application/iam.store.js";
+import TechnicalTeam from "../components/technical-team.vue";
 import AdvisorDialog from "../components/advisor-dialog.vue";
+import ConfirmDeleteDialog from "../components/confirm-delete-dialog.vue";
+import {UpdateCooperativeCommand} from "../../domain/model/commands/update-cooperative.command.js";
+import {InviteTechnicalAdvisorCommand} from "../../domain/model/commands/invite-technical-advisor.command.js";
+import {ReassignTechnicalAdvisorCommand} from "../../domain/model/commands/reassign-technical-advisor.command.js";
 
 /**
  * Institutional settings of the cooperative: institutional data, technical
- * team and subscription (Angular `CooperativeSettingsView`).
+ * team (Angular `CooperativeSettingsView`).
  */
 const { t } = useI18n();
-const confirm = useConfirm();
 const store = useProfilesStore();
 const iamStore = useIamStore();
 
-const tabs = ['cooperative', 'technical-team', 'subscription'];
+const tabs = ['cooperative', 'technical-team'];
 const activeTab = ref('technical-team');
-const fields = ['legalName', 'ruc', 'region', 'headquartersAddress', 'institutionalEmail', 'switchboardPhone', 'legalRepresentative'];
+const fields = ['legalName', 'ruc', 'region'];
 const form = ref(Object.fromEntries(fields.map(field => [field, ''])));
 const submitted = ref(false);
 const dialogVisible = ref(false);
 const editedAdvisor = ref(null);
+const deleteVisible = ref(false);
+const advisorToRemove = ref(null);
 
 onMounted(() => {
-  if (iamStore.currentRole === 'COOPERATIVE_DIRECTOR') store.loadInstitutionalData(iamStore.currentUserId);
+  if (iamStore.currentRole === 'COOPERATIVE_DIRECTOR') store.loadInstitutionalDashboard(iamStore.currentUserId);
 });
 
 watch(() => store.cooperative, cooperative => {
@@ -46,7 +51,7 @@ const invalid = (field) => {
 const saveCooperative = () => {
   submitted.value = true;
   if (fields.some(invalid)) return;
-  store.saveCooperative({ ...form.value });
+  store.saveCooperative(new UpdateCooperativeCommand({ ...form.value }));
 };
 
 /** @param {Object|null} advisor - Advisor to edit, or `null` to invite. */
@@ -57,20 +62,23 @@ const openAdvisorDialog = (advisor) => {
 
 /** @param {Object} data - Data of the dialog. */
 const onSaveAdvisor = (data) => {
-  if (editedAdvisor.value) store.reassignTechnicalAdvisor(editedAdvisor.value, data);
-  else store.inviteTechnicalAdvisor(data);
+  const { name, cipCode, phone, assignedPlotsCount } = data;
+  if (editedAdvisor.value)
+    store.reassignTechnicalAdvisor(new ReassignTechnicalAdvisorCommand(editedAdvisor.value.id, name, cipCode, phone, assignedPlotsCount));
+  else if (store.cooperative)
+    store.inviteTechnicalAdvisor(new InviteTechnicalAdvisorCommand(store.cooperative.id, name, cipCode, phone, assignedPlotsCount));
 };
 
 /** @param {Object} advisor - Advisor to remove. */
 const confirmRemove = (advisor) => {
-  confirm.require({
-    header: t('profiles.advisors.remove-title'),
-    message: t('profiles.advisors.remove-message', { name: advisor.name }),
-    icon: 'pi pi-exclamation-triangle',
-    acceptProps: { label: t('profiles.advisors.remove'), severity: 'danger' },
-    rejectProps: { label: t('common.cancel'), severity: 'secondary', text: true },
-    accept: () => store.removeTechnicalAdvisor(advisor.id)
-  });
+  advisorToRemove.value = advisor;
+  deleteVisible.value = true;
+};
+
+/** Removes the advisor after the director confirmed it. */
+const onConfirmRemove = () => {
+  if (advisorToRemove.value) store.removeTechnicalAdvisor(advisorToRemove.value.id);
+  advisorToRemove.value = null;
 };
 </script>
 
@@ -109,48 +117,14 @@ const confirmRemove = (advisor) => {
       </template>
     </pv-card>
 
-    <pv-card v-if="activeTab === 'technical-team'" class="settings-card">
-      <template #content>
-        <div class="flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-          <div>
-            <h2>{{ t('profiles.advisors.team-title') }}</h2>
-            <p class="sa-muted mt-1 mb-0">{{ t('profiles.advisors.team-description') }}</p>
-          </div>
-          <pv-button class="btn-invite" icon="pi pi-plus" :label="t('profiles.advisors.invite')" @click="openAdvisorDialog(null)"/>
-        </div>
-        <pv-data-table :value="store.technicalAdvisors" data-key="id" class="advisor-table" table-style="min-width: 640px">
-          <pv-column field="name" :header="t('profiles.advisors.name')" body-class="font-semibold"/>
-          <pv-column :header="t('profiles.advisors.cip')">
-            <template #body="{ data }">{{ data.cipCode.startsWith('CIP:') ? data.cipCode : `CIP: ${data.cipCode}` }}</template>
-          </pv-column>
-          <pv-column field="phone" :header="t('profiles.advisors.phone-column')"/>
-          <pv-column :header="t('profiles.advisors.plots-column')">
-            <template #body="{ data }">{{ t('profiles.advisors.plots-count', { count: data.assignedPlotsCount }, data.assignedPlotsCount) }}</template>
-          </pv-column>
-          <pv-column :header="t('profiles.advisors.actions')" header-class="text-right" body-class="text-right">
-            <template #body="{ data }">
-              <div class="flex justify-content-end gap-2">
-                <pv-button outlined size="small" :label="t('profiles.advisors.reassign')" @click="openAdvisorDialog(data)"/>
-                <pv-button outlined size="small" severity="danger" :label="t('profiles.advisors.remove')" @click="confirmRemove(data)"/>
-              </div>
-            </template>
-          </pv-column>
-          <template #empty><span class="sa-muted font-italic">{{ t('profiles.advisors.empty') }}</span></template>
-        </pv-data-table>
-      </template>
-    </pv-card>
+    <technical-team v-if="activeTab === 'technical-team'" :cooperative-id="store.cooperative?.id"/>
+    <pv-message v-if="activeTab === 'cooperative'" severity="info">{{ t('integration.institutionalFields') }}</pv-message>
 
-    <pv-card v-if="activeTab === 'subscription'" class="settings-card">
-      <template #content>
-        <h2>{{ t('profiles.institutional.subscription-title') }}</h2>
-        <p class="sa-muted mt-1 mb-4">{{ t('profiles.institutional.subscription-description') }}</p>
-        <p>{{ t('profiles.institutional.coming-soon') }}</p>
-      </template>
-    </pv-card>
 
     <p v-if="store.error" class="sa-error m-0" role="alert">{{ store.error }}</p>
 
     <advisor-dialog v-model:visible="dialogVisible" :advisor="editedAdvisor" @save="onSaveAdvisor"/>
+    <confirm-delete-dialog v-model:visible="deleteVisible" :advisor-name="advisorToRemove?.name ?? ''" @confirm="onConfirmRemove"/>
   </div>
 </template>
 
@@ -159,6 +133,7 @@ const confirmRemove = (advisor) => {
   max-width: 1160px;
   margin: 0 auto;
   width: 100%;
+  gap: 24px;
 }
 
 .breadcrumb {
@@ -243,7 +218,11 @@ h2 {
   border-radius: 10px;
 }
 
+.settings-card :deep(.p-card-body) { padding: clamp(16px, 3vw, 32px); }
+.advisor-table { margin-top: 32px; overflow: hidden; border: 1px solid #dbe3ed; border-radius: 12px; }
+.advisor-table :deep(tbody td) { padding: 16px 20px; }
 .advisor-table :deep(thead th) {
+  padding: 16px 20px;
   background: #006152;
   color: #fff;
 }
